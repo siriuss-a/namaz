@@ -2,7 +2,8 @@
 const CONFIG = {
   appName: 'Намаз',
   beta: true,                  // бета-тест: экран условий при входе, оплата отключена
-  docsV: '1',                  // версия соглашения тестера и согласия
+  docsV: '1',
+  testersChat: 'https://t.me/+fUTLqknEQLk3ODFi', // чат тестеров для отзывов                  // версия соглашения тестера и согласия
   botAppUrl: 'https://t.me/Namaztreker_bot/app',
   apiUrl: 'https://namaz-treker.netlify.app/api',              // сервер бота (Netlify Functions): азан в Telegram, донат звёздами
   donateUrl: '',               // ссылка для доната создателю картой/СБП (CloudTips, Boosty…) — вставь свою, пусто = скрыто
@@ -350,7 +351,7 @@ function drawerHTML(){ const cur=stack.length?'sub:'+stack[stack.length-1]:'tab:
   <div class="dsec">Поклонение</div>${it('book','Азкары','tab:azkar')}${it('beads','Тасбих','tab:tasbih')}${it('sparkle','99 имён Аллаха','sub:names')}${it('star','Исламский календарь','sub:calendar',ev&&ev.days<=14?daysLeft(ev.days):'')}${it('moon','Пост','sub:fast',fastInfo().length?'сегодня':'')}${it('crescent','Рамадан','sub:ramadan',ramadanInfo().on?'идёт':'')}${it('star','Достижения','sub:ach')}
   <div class="dsec">Рядом и в пути</div>${it('mosque','Мечети и места для намаза','sub:mosques')}${it('compass','Кибла','sub:qibla')}${it('route','Намаз путника','sub:safar',S.travel?'вкл':'')}
   <div class="dsec">Садака</div>${it('heart','Сборы в Газу','tab:gaza')}${it('sparkle','Поддержать создателя','support')}
-  <div class="dsec">Приложение</div>${CONFIG.beta?it('chat','Сообщить об ошибке','feedback','бета'):''}${it('user','Настройки','tab:profile')}${it('sound','Звуки','sounds')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
+  <div class="dsec">Приложение</div>${CONFIG.beta?it('chat','Сообщить об ошибке','feedback','бета')+it('users','Чат тестеров','testersChat'):''}${it('user','Настройки','tab:profile')}${it('sound','Звуки','sounds')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
   <p class="dver">«Намаз» ${APPV} · бесплатно и без рекламы<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`; }
 function openDrawer(){ const d=document.getElementById('drawer'); d.querySelector('.dp').innerHTML=drawerHTML(); d.querySelector('.dp').scrollTop=0; d.classList.add('open'); d.setAttribute('aria-hidden','false'); snd('swipe'); hap('light'); try{ if(tgv('6.1')) tg.BackButton.show(); }catch(e){} }
 function closeDrawer(){ const d=document.getElementById('drawer'); if(!d.classList.contains('open')) return; d.classList.remove('open'); d.setAttribute('aria-hidden','true'); try{ if(tgv('6.1')&&!stack.length) tg.BackButton.hide(); }catch(e){} }
@@ -1236,7 +1237,7 @@ function betaSheet(){ const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</di
    ${li('sparkle','<b>Это тестовая версия.</b> Возможны ошибки, а функции ещё будут меняться.')}
    ${li('lock','<b>Оплата отключена.</b> Ничего оплачивать не нужно — ни сборы, ни поддержку.')}
    ${li('clock','<b>Время намаза</b> пока сверяй с расписанием своей мечети. Видишь разницу — напиши.')}
-   ${li('chat','<b>Нашёл ошибку или есть идея?</b> Меню → «Сообщить об ошибке». Читаю каждое сообщение.')}
+   ${li('chat','<b>Нашёл ошибку или есть идея?</b> Пиши в чат тестеров или через меню → «Сообщить об ошибке». Читаю каждое сообщение.')}
    ${li('list','<b>Данные теста</b> (отметки, серии) могут обнулиться перед запуском.')}
    ${li('share','<b>Пока не делись ссылкой</b> широко — до официального запуска.')}
   </ul>
@@ -1251,7 +1252,8 @@ function feedbackSheet(kind){ kind=kind||'bug';
   <div class="seg" style="margin:0 0 10px">${[['bug','Ошибка'],['idea','Идея'],['other','Другое']].map(([k,l])=>`<button class="${kind===k?'on':''}" data-a="fbKind" data-v="${k}">${l}</button>`).join('')}</div>
   <textarea id="fbText" class="inp" rows="5" maxlength="2000" placeholder="Например: «Азан пришёл на 3 минуты позже, Казань»" style="height:auto;min-height:130px;padding:14px;resize:none;line-height:1.45;font:inherit;font-size:15px"></textarea>
   <div class="err" id="fbErr"></div>
-  <button class="btn gold" data-a="fbSend" style="margin-top:6px">${ic('check',18,2.2)}Отправить</button>`); fbKind=kind; }
+  <button class="btn gold" data-a="fbSend" style="margin-top:6px">${ic('check',18,2.2)}Отправить</button>
+  <button class="btn ghost" data-a="testersChat" style="margin-top:8px">${ic('users',18)}Обсудить в чате тестеров</button>`); fbKind=kind; }
 let fbKind='bug';
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
@@ -1324,7 +1326,7 @@ const A={
  tab:v=>go(v), back:()=>pop(), push:v=>push(v), closeSheet,
  drawer:()=>openDrawer(), drawerX:()=>closeDrawer(),
  dgo:v=>{ closeDrawer(); setTimeout(()=>{ const [k,x]=String(v).split(':');
-   if(k==='tab') go(x); else if(k==='sub'){ tab='home'; stack=[]; push(x); } else if(v==='support') supportSheet(); else if(v==='sounds') soundSheet(); else if(v==='share') A.share(); else if(v==='shareTimes') shareTimes(); else if(v==='shareDay') shareDay(); else if(v==='privacy') openExt('https://namaz-treker.netlify.app/privacy.html'); else if(v==='feedback') feedbackSheet(); },120); },
+   if(k==='tab') go(x); else if(k==='sub'){ tab='home'; stack=[]; push(x); } else if(v==='support') supportSheet(); else if(v==='sounds') soundSheet(); else if(v==='share') A.share(); else if(v==='shareTimes') shareTimes(); else if(v==='shareDay') shareDay(); else if(v==='privacy') openExt('https://namaz-treker.netlify.app/privacy.html'); else if(v==='feedback') feedbackSheet(); else if(v==='testersChat') A.testersChat(); },120); },
  setSpack:v=>{ S.spack=v; regPack(v); save(); loadSounds(); soundSheet(); setTimeout(()=>{ snd('mark2'); setTimeout(()=>snd('done'),380); },150); },
  share:v=>{ S.flags=S.flags||{}; S.flags.share=1; save(); shareApp(v==='gaza'?'Я помогаю Газе через проверенные фонды — присоединяйся. А ещё тут время намаза, азан и кибла, бесплатно:':null); },
  gzLog:()=>{ sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:12px"><span class="gold">${ic('heart',34,1.6)}</span><h2 class="h1">Ты помог Газе</h2><span class="muted" style="font-size:14px">Запиши сумму, если хочешь видеть свой вклад. Это видишь только ты.</span></div>
@@ -1333,6 +1335,7 @@ const A={
  gzPick:v=>{ const i=document.getElementById('gzSum'); if(i) i.value=v; hap('select'); },
  gzSave:()=>{ const v=Math.max(0,Math.min(1e7,+(document.getElementById('gzSum').value||0)||0)); S.gz=S.gz||{n:0,sum:0}; S.gz.n++; S.gz.sum+=Math.round(v); S.gz.last=Date.now(); save(); closeSheet(); render(); setTimeout(celebrate,200); },
  sounds:()=>soundSheet(),
+ testersChat:()=>{ if(tg&&tgv('6.1')){ try{ tg.openTelegramLink(CONFIG.testersChat); return; }catch(e){} } openExt(CONFIG.testersChat); },
  notifHide:()=>{ S.notifHide=1; save(); render(); },
  betaChk:(v,el)=>{ betaChecked=!betaChecked; const c=document.getElementById('betaChk'), b=document.getElementById('betaGo'); if(c) c.classList.toggle('on',betaChecked); if(b) b.disabled=!betaChecked; hap('select'); snd(betaChecked?'toggle':'toggleOff'); },
  betaAccept:()=>{ if(!betaChecked) return; S.betaOK={v:CONFIG.docsV,ts:Date.now()}; S.seenV=APPV; save();
