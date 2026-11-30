@@ -583,6 +583,7 @@ home(){
       <span class="muted" style="font-size:12px">${esc(hijri())}</span>
     </div>
   </div>
+  ${tg&&tg.initData&&!S.notify&&!S.notifHide?`<div class="banner notifb"><span class="gold">${ic('bell',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Включи азан от бота</b><span class="muted" style="font-size:12px">Придёт в Telegram в начале каждого намаза, даже если приложение закрыто</span></div><button class="btn gold" data-a="notify" style="height:38px;width:auto;padding:0 14px;font-size:13px">Включить</button><button class="nb-x" data-a="notifHide" aria-label="Скрыть">${ic('plus',16,2)}</button></div>`:''}
   ${fri?`<button class="banner tap" data-a="tab" data-v="gaza"><span class="gold">${ic('crescent',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Джума мубарак</b><span class="muted" style="font-size:12px">Сура аль-Кахф, салават и садака — сегодня особенно ценны</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   ${S.travel?`<button class="banner tap" data-a="push" data-v="safar"><span class="gold">${ic('route',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Режим путника включён</b><span class="muted" style="font-size:12px">Зухр, Аср и Иша — по 2 ракаата</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   <div class="arch h-${S.hero||'sky'}" id="arch">
@@ -1332,6 +1333,7 @@ const A={
  gzPick:v=>{ const i=document.getElementById('gzSum'); if(i) i.value=v; hap('select'); },
  gzSave:()=>{ const v=Math.max(0,Math.min(1e7,+(document.getElementById('gzSum').value||0)||0)); S.gz=S.gz||{n:0,sum:0}; S.gz.n++; S.gz.sum+=Math.round(v); S.gz.last=Date.now(); save(); closeSheet(); render(); setTimeout(celebrate,200); },
  sounds:()=>soundSheet(),
+ notifHide:()=>{ S.notifHide=1; save(); render(); },
  betaChk:(v,el)=>{ betaChecked=!betaChecked; const c=document.getElementById('betaChk'), b=document.getElementById('betaGo'); if(c) c.classList.toggle('on',betaChecked); if(b) b.disabled=!betaChecked; hap('select'); snd(betaChecked?'toggle':'toggleOff'); },
  betaAccept:()=>{ if(!betaChecked) return; S.betaOK={v:CONFIG.docsV,ts:Date.now()}; S.seenV=APPV; save();
    if(tg&&tg.initData&&CONFIG.apiUrl) fetch(API()+'/consent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,docs:CONFIG.docsV,adult:true})}).catch(()=>{});
