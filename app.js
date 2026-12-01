@@ -577,10 +577,28 @@ function pop(){ navDir='fl'; stack.pop(); render(); window.scrollTo(0,0); }
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
 let lastTabI=0, navDir='';
 addEventListener('resize',()=>{ const i=document.querySelector('#tabs .in'); if(i){ i._idx=null; renderTabs(); } });
+// «жидкая выпуклость»: при переходе капля растекается низким широким бугром от старой вкладки к новой, собирается и поднимается
+let bulgeX=null;
+function bulgeTo(x,instant){ const els=[...document.querySelectorAll('#tabs .tbg,#tabs .tbl')]; if(!els.length) return;
+  const P=(px,py)=>`0 25px, ${px}px ${py}px`, Z=(w,h)=>`100% calc(100% - 25px), ${w}px ${h}px`;
+  const fin={maskPosition:P(x,0),webkitMaskPosition:P(x,0),maskSize:Z(90,26),webkitMaskSize:Z(90,26)};
+  if(!instant&&x===bulgeX) return;
+  if(instant||bulgeX==null||RM()){ els.forEach(e=>{ e.getAnimations().forEach(a=>a.cancel()); Object.assign(e.style,fin); }); bulgeX=x; return; }
+  if(x===bulgeX) return;
+  // текущее (возможно, на полпути) — чтобы новое нажатие продолжало с места
+  const cs=getComputedStyle(els[0]); const curPos=cs.maskPosition||cs.webkitMaskPosition, curSize=cs.maskSize||cs.webkitMaskSize;
+  const m=/,\s*(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(curPos||''), n=/,\s*([\d.]+)px\s+([\d.]+)px/.exec(curSize||'');
+  const x0=m?+m[1]:bulgeX, y0=m?+m[2]:0, w0=n?+n[1]:90, h0=n?+n[2]:26;
+  const L=Math.min(x0,x), W=Math.abs(x-x0)+Math.max(90,w0*.6), H=12;
+  const kf=[{maskPosition:P(x0,y0),webkitMaskPosition:P(x0,y0),maskSize:Z(w0,h0),webkitMaskSize:Z(w0,h0),easing:'cubic-bezier(.33,0,.2,1)'},
+            {offset:.42,maskPosition:P(L,26-H),webkitMaskPosition:P(L,26-H),maskSize:Z(W,H),webkitMaskSize:Z(W,H),easing:'cubic-bezier(.2,.9,.25,1)'},
+            {maskPosition:P(x,0),webkitMaskPosition:P(x,0),maskSize:Z(90,26),webkitMaskSize:Z(90,26)}];
+  els.forEach(e=>{ e.getAnimations().forEach(a=>a.cancel()); Object.assign(e.style,fin); try{ e.animate(kf,{duration:520}); }catch(_){} });
+  bulgeX=x; }
 function renderTabs(){ const inn=document.querySelector('#tabs .in'), sig=(S.ui.labels?1:0)+':'+curTheme; let btns=inn.querySelectorAll('button');
   if(inn._sig!==sig||btns.length!==TABS.length){ inn.innerHTML='<i class="tpill" aria-hidden="true"><svg viewBox="0 0 112 30"><path class="bf" d="M0 28.5C22 28.5 28 1.5 56 1.5S90 28.5 112 28.5V31H0Z"/><path class="bs" d="M0 27.5C22 27.5 28 .5 56 .5S90 27.5 112 27.5"/></svg></i>'+TABS.map(([id,i,l])=>`<button data-a="tab" data-v="${id}" aria-label="${l}">${ic(i,S.ui.labels?19:20)}${S.ui.labels?l:''}</button>`).join(''); inn._sig=sig; inn._idx=null; inn.classList.toggle('lb',!!S.ui.labels); btns=inn.querySelectorAll('button'); }
   const idx=TABS.findIndex(t=>t[0]===tab); btns.forEach((b,i)=>{ b.classList.toggle('on',i===idx); b.setAttribute('aria-current',i===idx?'page':'false'); });
-  try{ const tb=document.getElementById('tabs'), r0=tb.getBoundingClientRect(), ri=inn.getBoundingClientRect(), x=Math.round(ri.left-r0.left+(idx+.5)*ri.width/TABS.length-45)+'px'; const pos=`0 25px, ${x} 0`; tb.querySelectorAll('.tbg,.tbl').forEach(e=>{ if(inn._idx==null){ e.style.transition='none'; } e.style.webkitMaskPosition=pos; e.style.maskPosition=pos; if(inn._idx==null){ void e.offsetWidth; e.style.transition=''; } }); }catch(e){}
+  try{ const tb=document.getElementById('tabs'), r0=tb.getBoundingClientRect(), ri=inn.getBoundingClientRect(), x=Math.round(ri.left-r0.left+(idx+.5)*ri.width/TABS.length-45); bulgeTo(x, inn._idx==null); }catch(e){}
   const p=inn.querySelector('.tpill'); if(inn._idx!==idx){ if(inn._idx!=null){ p.classList.remove('mv'); void p.offsetWidth; p.classList.add('mv'); } else { p.style.transition='none'; } p.style.transform=`translateX(${idx*100}%)`; if(inn._idx==null){ void p.offsetWidth; p.style.transition=''; } inn._idx=idx; } }
 function render(){
   const v=document.getElementById('view'), sub=stack[stack.length-1];

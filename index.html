@@ -391,6 +391,7 @@ a{color:var(--gold)}
 #tabs button svg{transition:transform .32s var(--ease-in-out)}
 #tabs button.on svg{transform:translateY(-10px) scale(1.1)}
 #tabs .in:not(.lb) button.on svg{transform:translateY(-12px) scale(1.1)}
+#tabs button.on svg{transition-delay:.14s}
 @media (prefers-reduced-motion:reduce){#tabs .tpill{transition:none}#tabs .tpill.mv:before{animation:none}}
 
 .switch:after{left:3px;transform:translateX(0);box-shadow:0 2px 5px rgba(0,0,0,.18)}
@@ -633,9 +634,9 @@ html[data-scheme=light] body.hs-glass #view .card,html[data-scheme=light] body.h
 /* нижнее меню: фон и выпуклость — одна поверхность */
 #tabs,body.hs-glass #tabs{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:0!important}
 #tabs .tbg,#tabs .tbl{position:absolute;left:0;right:0;top:-25px;bottom:0;pointer-events:none;
- -webkit-mask:linear-gradient(#000,#000) 0 25px/100% calc(100% - 25px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='26' viewBox='0 0 90 26'%3E%3Cpath d='M0 26C20 26 25 1.5 45 1.5S70 26 90 26Z'/%3E%3C/svg%3E") var(--bx,0px) 0/90px 26px no-repeat;
- mask:linear-gradient(#000,#000) 0 25px/100% calc(100% - 25px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='26' viewBox='0 0 90 26'%3E%3Cpath d='M0 26C20 26 25 1.5 45 1.5S70 26 90 26Z'/%3E%3C/svg%3E") var(--bx,0px) 0/90px 26px no-repeat;
- transition:-webkit-mask-position .32s var(--ease-in-out),mask-position .32s var(--ease-in-out)}
+ -webkit-mask:linear-gradient(#000,#000) 0 25px/100% calc(100% - 25px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='26' viewBox='0 0 90 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26C20 26 25 1.5 45 1.5S70 26 90 26Z'/%3E%3C/svg%3E") var(--bx,0px) 0/90px 26px no-repeat;
+ mask:linear-gradient(#000,#000) 0 25px/100% calc(100% - 25px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='26' viewBox='0 0 90 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26C20 26 25 1.5 45 1.5S70 26 90 26Z'/%3E%3C/svg%3E") var(--bx,0px) 0/90px 26px no-repeat;
+ }
 #tabs .tbl{background:rgb(var(--accc) / .22);transform:translateY(-1px)}
 #tabs .tbg{background:rgb(var(--bgc) / .9);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
 #tabs .in{z-index:1}
