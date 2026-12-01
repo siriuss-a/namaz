@@ -211,7 +211,8 @@ Object.assign(SOUNDS,{pop:'snd/pop.mp3',drop:'snd/drop.mp3',pluck:'snd/pluck.mp3
 // SND-киты подключаются после объявления наборов (см. regPack в init)
 const BEAD_SOUNDS={wood_soft:'Мягкое дерево',tap_light:'Лёгкий стук',bead_wood:'Щелчок',bead_soft:'Мягкий щелчок',bead_click:'Тонкий щелчок'};
 const BEAD_SET={wood_soft:['bw0','bw1','bw2','bw3','bw4'],tap_light:['bg0','bg1','bg2','bg3','bg4']};
-['0','1','2','3','4'].forEach(i=>{ SOUNDS['bw'+i]='snd/bead/w'+i+'.mp3'; SOUNDS['bg'+i]='snd/bead/g'+i+'.mp3'; }); SOUNDS.wh2='snd/ui/whoosh_02.mp3'; SOUNDS.wh4='snd/ui/whoosh_04.mp3';
+const GHS=location.hostname.endsWith('github.io')||location.hostname==='127.0.0.1'||location.protocol==='file:'?'':'https://siriuss-a.github.io/namaz/'; // новые звуки лежат на GitHub Pages
+['0','1','2','3','4'].forEach(i=>{ SOUNDS['bw'+i]=GHS+'snd/bead/w'+i+'.mp3'; SOUNDS['bg'+i]=GHS+'snd/bead/g'+i+'.mp3'; }); SOUNDS.wh2=GHS+'snd/ui/whoosh_02.mp3'; SOUNDS.wh4=GHS+'snd/ui/whoosh_04.mp3';
 let AC=null, unlocked=false; const BUF={}, POOL={};
 function setSession(){ try{ if(navigator.audioSession) navigator.audioSession.type=S.soundSilent?'playback':'ambient'; }catch(e){} }
 function ac(){ return AC; }
