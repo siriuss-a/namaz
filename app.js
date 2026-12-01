@@ -179,7 +179,7 @@ const KAABA={lat:21.4225,lng:39.8262};
 /* ---------- состояние ---------- */
 const KEY='namaz_v1';
 const DEF={ v:4, onboarded:false, city:'krasnodar', geo:null, qloc:null, method:'auto', madhab:'hanafi', adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},
-  log:{}, pro:false, proUntil:null, demo:false, sound:true, vibro:true, theme:'desert', hero:'sky', spack:'soft', az:false, fri:true, autoNight:false, fast:{log:{},qada:0}, ach:{}, flags:{}, beadSnd:'wood_soft', soundSilent:false, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['sunnah','calendar']}, ramPreview:false, khatm:[],
+  log:{}, pro:false, proUntil:null, demo:false, sound:true, vibro:true, theme:'desert', hero:'sky', spack:'soft', az:false, fri:true, autoNight:false, fast:{log:{},qada:0}, ach:{}, flags:{}, beadSnd:'wood_soft', soundSilent:false, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['sunnah','calendar'],style:'glass'}, ramPreview:false, khatm:[],
   tasbih:{n:0,target:33,phase:0,total:0,custom:[],customSel:null}, zk:{}, qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0,witr:0},
   travel:false, remind:{on:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},before:0}, adhan:{voice:'',app:true}, notify:false, celebrate:false, updated:0 };
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -201,7 +201,7 @@ const THEMES={
  sand:{ru:'Песок',bg:'#F4EEE3',bg2:'#FBF7F0',card:'#FFFDF8',card2:'#F1E8DA',bgc:'244 238 227',fgc:'30 38 33',accc:'169 82 46',gold:'#A9522E',gold2:'#8A3F20',onacc:'#FFFDF8',text:'#1E2621',muted:'#5F625C',muted2:'#85877F',tilef:'saturate(.7) sepia(.12)'}
 };
 let curTheme='emerald', previewT=null;
-function applyTheme(id){ const t=THEMES[id]||THEMES.desert; curTheme=id; const st=document.documentElement.style; for(const k in t){ if(k!=='ru') st.setProperty('--'+k,t[k]); } document.documentElement.style.colorScheme=(id==='sand'||id==='white')?'light':'dark'; try{ const SA=NP('SafeArea'); if(SA) SA.setSystemBarsStyle({style:(id==='sand'||id==='white')?'LIGHT':'DARK'}); }catch(e){} applyTgColors(); }
+function applyTheme(id){ const t=THEMES[id]||THEMES.desert; curTheme=id; const st=document.documentElement.style; for(const k in t){ if(k!=='ru') st.setProperty('--'+k,t[k]); } document.documentElement.style.colorScheme=(id==='sand'||id==='white')?'light':'dark'; document.documentElement.dataset.scheme=(id==='sand'||id==='white')?'light':'dark'; try{ const SA=NP('SafeArea'); if(SA) SA.setSystemBarsStyle({style:(id==='sand'||id==='white')?'LIGHT':'DARK'}); }catch(e){} applyTgColors(); }
 function applyTgColors(){ if(!tgv('6.1')) return; const t=THEMES[curTheme]||THEMES.emerald; try{ tg.setHeaderColor(t.bg); tg.setBackgroundColor(t.bg); if(tgv('7.10')) tg.setBottomBarColor(t.bg2); }catch(e){} }
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
@@ -319,13 +319,14 @@ function moonSvg(){ const ph=fix((Date.now()/864e5+2440587.5-2451550.1)/29.53058
 function paintSky(){
   const bg=document.getElementById('skybg'); if(!bg) return;
   const s=sunNow(), [top,bot]=skyColors(s.alt);
-  bg.style.background=`radial-gradient(120% 90% at 50% 100%, ${bot} 0%, ${top} 70%)`;
+  bg.style.background=`radial-gradient(120% 90% at 50% 100%, ${bot} 0%, ${top} 70%)`; const ar=document.getElementById('arch'); if(ar){ ar.classList.toggle('isnight',s.alt<-6); ar.classList.toggle('isdusk',s.alt>=-6&&s.alt<2); }
   document.getElementById('stars').style.opacity=Math.max(0,Math.min(1,(-s.alt-3)/9)).toFixed(2);
   const T=today(), t=times(T.y,T.m,T.d), h=T.min/60, orb=document.getElementById('orb'); const L=loc();
   if(s.alt>-4){ const p=Math.max(0,Math.min(1,(h-t.sunrise)/(t.sunset-t.sunrise))); const maxA=90-Math.abs(L.lat-s.decl);
     orb.className='orb sun'; orb.innerHTML=''; orb.style.left=(10+80*p)+'%'; orb.style.top=((50-36*Math.max(-.1,s.alt/maxA))*(S.hero==='window'?.72:1))+'%'; }
   else { const nl=24-(t.sunset-t.sunrise); let p=(h>=t.sunset?h-t.sunset:h+24-t.sunset)/nl; p=Math.max(0,Math.min(1,p));
     orb.className='orb moon'; orb.innerHTML=moonSvg(); orb.style.left=(12+76*p)+'%'; orb.style.top=((46-30*Math.sin(p*Math.PI))*(S.hero==='window'?.72:1))+'%'; }
+  const arc=document.getElementById('arch'); if(arc){ arc.style.setProperty('--sx',orb.style.left); arc.style.setProperty('--sy',orb.style.top); }
 }
 
 /* ---------- моушн-эффекты ---------- */
@@ -357,7 +358,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.3-beta';
+const APPV='2.4-beta';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -587,6 +588,7 @@ function render(){
   renderTabs();
   if(changed&&!sub){ const b=document.querySelector('#tabs button.on'); if(b) b.classList.add('bump'); }
   if(tgv('6.1')){ try{ sub?tg.BackButton.show():tg.BackButton.hide(); }catch(e){} }
+  v.classList.toggle('vhome',!sub&&tab==='home');
   if(!sub&&tab==='home'){ paintSky(); mqNearCard(); setTimeout(maybeTour,900); }
   if(!sub&&tab==='tasbih') bindBeads();
   if(sub==='qibla') afterQibla();
@@ -1033,6 +1035,7 @@ themes(){
   <div class="grid3" style="margin-bottom:4px">${[['sky','Небо'],['window','Окно'],['minimal','Минимал']].map(([k,l])=>`<button class="card tap col" data-a="setHero" data-v="${k}" style="padding:8px;gap:6px;align-items:center;${(S.hero||'sky')===k?'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)':''}">${heroSw(k)}<b style="font-size:13px">${l}</b></button>`).join('')}</div>
   <div class="h2">Главный экран</div>
   <div class="list">
+    <button class="li" data-a="uiStyle"><span class="ico">${ic('sparkle',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Стиль «Стекло»</span><span class="s">Матовые карточки и арка в цвет темы</span></div><span class="switch ${(S.ui.style||'glass')==='glass'?'on':''}"></span></button>
     <button class="li" data-a="wSheet"><span class="ico">${ic('plus',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Виджеты на главной</span><span class="s">${S.ui.w.length?S.ui.w.length+' добавлено':'ничего не добавлено'}</span></div><span class="chev">${ic('chev',16)}</span></button>
     ${[['quick','Кнопки «После намаза» и «Кибла»'],['jamaat','Блок «Джамаат»'],['labels','Подписи в нижнем меню']].map(([k,l])=>`<button class="li" data-a="uiToggle" data-v="${k}"><span class="t" style="font-size:14px">${l}</span><span class="switch ${S.ui[k]?'on':''}"></span></button>`).join('')}
   </div>`; },
@@ -1291,12 +1294,12 @@ let fbKind='bug';
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('plus','<b>Главная под себя</b> — через «+» добавляй календарь, сунна-намазы, расписание на завтра.')}
-   ${li('sun','<b>Сунна-намазы</b> — ратибат до и после фарда по твоему мазхабу, с отметками.')}
-   ${li('book','<b>Азкары</b> — суры аль-Ихлас, аль-Фаляк и ан-Нас теперь написаны полностью.')}
-   ${li('clock','<b>Время для Дагестана</b> — метод ДУМ РД. И можно отправить поправки своей мечети, чтобы время стало точнее для всех.')}
-   ${li('beads','<b>Тасбих на весь экран</b> — кольцо прогресса и мягкий звук.')}
-   ${li('menu','<b>Новое меню</b> — плавающее, открывается и закрывается одним касанием.')}
+   ${li('sparkle','<b>Новый стиль «Стекло»</b> — матовые карточки, тёплое свечение, меню-стекло с разделами.')}
+   ${li('sun','<b>Живая арка</b> — свет идёт от солнца: днём ярко с лучами, на закате тёплое солнце, ночью луна и звёзды. В цвете твоей темы.')}
+   ${li('moon','<b>День и ночь</b> — смена темы расходится кругом от касания.')}
+   ${li('menu','<b>Нижнее меню</b> — компактнее, выпуклость плавно едет к вкладке.')}
+   ${li('beads','<b>Тасбих</b> — кольцо, три этапа зикра и мягкий звук дерева.')}
+   ${li('plus','<b>Главная под себя</b> и <b>сунна-намазы</b> — через «+» на главной.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function soundSheet(){ regPack(S.spack); sheet(`<h2 class="h1" style="margin-bottom:4px">Звуки</h2><p class="muted" style="font-size:13px;margin:0 0 14px">Нажми на набор — сразу услышишь, как он звучит. Чётки звучат отдельно — их звук в настройках тасбиха.</p>
   ${Object.entries(SPACKS).map(([k,p])=>`<button class="spk ${S.spack===k?'on':''}" data-a="setSpack" data-v="${k}"><span class="rad"></span><div class="col" style="flex:1;gap:2px"><b style="font-size:15px">${p.ru}</b><span class="muted" style="font-size:12px">${p.d}</span></div>${ic('sound',18)}</button>`).join('')}
@@ -1472,15 +1475,16 @@ const A={
  setMadhab:(v,el)=>{ S.madhab=v; if(el.dataset.f==='1'){ S.onboarded=true; save(); citySheet(); return; } save(); closeSheet(); render(); },
  setMethod:v=>{ S.method=v; save(); closeSheet(); render(); },
  adj:(v,el)=>{ S.adj[v]=(S.adj[v]||0)+(+el.dataset.d); save(); adjustSheet(); render(); hap('light'); },
- setTheme:v=>{ if(isPro()){ S.theme=v; save(); const want=nightTheme(); if(want!==curTheme) themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} render(); }); else render(); snd('toggle'); hap('select'); return; }
+ setTheme:v=>{ if(isPro()){ S.theme=v; save(); const want=nightTheme(); if(want!==curTheme){ document.querySelectorAll('[data-a="setTheme"]').forEach(b=>{ b.setAttribute('aria-pressed',b.dataset.v===v); b.style.borderColor=b.dataset.v===v?'var(--gold)':''; b.style.boxShadow=b.dataset.v===v?'0 0 0 1px var(--gold)':''; }); themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },null,()=>render()); } else render(); snd('toggle'); hap('select'); return; }
    applyTheme(v); render(); toast('Предпросмотр · темы доступны в PRO'); clearTimeout(previewT); previewT=setTimeout(()=>{ applyTheme(isPro()?S.theme:'desert'); render(); },5000); },
  uiToggle:v=>{ S.ui[v]=!S.ui[v]; save(); render(); snd('toggle'); hap('light'); },
+ uiStyle:()=>{ S.ui.style=(S.ui.style||'glass')==='glass'?'classic':'glass'; save(); themeReveal(()=>{ applyStyle(); },null,()=>render()); snd('toggle'); hap('light'); },
  beadSheet:()=>sheet(`<h2 class="h1" style="margin-bottom:6px">Звук чёток</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Нажми, чтобы послушать</p><div class="list">${Object.entries(BEAD_SOUNDS).map(([k,l])=>`<button class="li" data-a="setBead" data-v="${k}"><span class="t">${l}</span>${S.beadSnd===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}</div>`),
  setBead:v=>{ S.beadSnd=v; save(); A.beadSheet(); snd('bead'); hap('light'); render(); },
  testSound:()=>{ unlockAudio(); const was=S.sound; S.sound=true; setTimeout(()=>{ snd('bead'); setTimeout(()=>snd('bead'),220); setTimeout(()=>snd('done'),480); S.sound=was;
    const st=AC?AC.state:'нет Web Audio', n=Object.values(BUF).filter(Boolean).length;
    toast(st==='running'&&n?'Звук работает. Не слышно — проверь беззвучный режим и громкость':'Звук запускается через запасной режим ('+st+', '+n+'/'+Object.keys(SOUNDS).length+')'); },120); hap('light'); },
- toggle:v=>{ S[v]=!S[v]; save(); if(v==='autoNight'){ const want=nightTheme(); if(want!==curTheme){ themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} render(); }); return; } } render(); if(v==='soundSilent'){ setSession(); } if(v==='sound'&&S.sound) snd('bead'); else snd('toggle'); if(v==='vibro'&&S.vibro) hap('medium'); if(v==='demo'){ applyTheme(isPro()?S.theme:'desert'); render(); toast(S.demo?'Демо PRO включено':'Демо PRO выключено'); } },
+ toggle:v=>{ S[v]=!S[v]; save(); if(v==='autoNight'){ const want=nightTheme(); if(want!==curTheme){ const sw=document.querySelector('[data-a="toggle"][data-v="autoNight"] .switch'); if(sw) sw.classList.toggle('on',S.autoNight); themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },null,()=>render()); snd('toggle'); hap('light'); return; } } render(); if(v==='soundSilent'){ setSession(); } if(v==='sound'&&S.sound) snd('bead'); else snd('toggle'); if(v==='vibro'&&S.vibro) hap('medium'); if(v==='demo'){ applyTheme(isPro()?S.theme:'desert'); render(); toast(S.demo?'Демо PRO включено':'Демо PRO выключено'); } },
  nudge:v=>{ const f=friends()[+v]; hap('medium'); snd('tap'); if(!CONFIG.apiUrl){ toast('Демо: '+f.name+' получил бы мягкое напоминание'); return; } fetch(CONFIG.apiUrl.replace(/\/$/,'')+'/nudge',{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':tg?tg.initData:''},body:JSON.stringify({to:f.id})}).then(()=>toast('Напоминание отправлено')).catch(()=>toast('Не получилось отправить')); },
  invite:()=>{ const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.id:'';
    const link=CONFIG.botAppUrl?CONFIG.botAppUrl+(uid?'?startapp=ref_'+uid:''):location.href.split('#')[0];
@@ -1604,14 +1608,16 @@ function tourEnd(done){ const o=document.getElementById('tour'); if(o) o.remove(
 
 /* ---------- старт ---------- */
 let lastPt={x:innerWidth-40,y:80}; document.addEventListener('pointerdown',e=>{ lastPt={x:e.clientX,y:e.clientY}; },true);
-function themeReveal(fn,pt){ pt=pt||lastPt; if(!document.startViewTransition||RM()){ fn(); return; }
+// смена темы: внутри перехода — только перекраска (дёшево), тяжёлая перерисовка — после; круг стартует сразу (сильный ease-out)
+function themeReveal(fn,pt,after){ pt=pt||lastPt; if(!document.startViewTransition||RM()){ fn(); if(after) after(); return; }
   const r=Math.hypot(Math.max(pt.x,innerWidth-pt.x),Math.max(pt.y,innerHeight-pt.y));
-  try{ const t=document.startViewTransition(fn); t.ready.then(()=>{ document.documentElement.animate({clipPath:[`circle(0px at ${pt.x}px ${pt.y}px)`,`circle(${r}px at ${pt.x}px ${pt.y}px)`]},{duration:650,easing:'cubic-bezier(.77,0,.175,1)',pseudoElement:'::view-transition-new(root)'}); }).catch(()=>{}); }catch(e){ fn(); } }
+  try{ const t=document.startViewTransition(fn); t.ready.then(()=>{ document.documentElement.animate({clipPath:[`circle(0px at ${pt.x}px ${pt.y}px)`,`circle(${r}px at ${pt.x}px ${pt.y}px)`]},{duration:500,easing:'cubic-bezier(.23,1,.32,1)',pseudoElement:'::view-transition-new(root)'}); }).catch(()=>{}); if(after) t.finished.then(after,after); }catch(e){ fn(); if(after) after(); } }
 function nightTheme(){ if(!S.autoNight) return S.theme; const T=today(), t=times(T.y,T.m,T.d); return (T.min>=t.isha*60||T.min<t.fajr*60)?'desert':S.theme; }
-function syncNight(pt,instant){ const want=nightTheme(); if(want!==curTheme){ if(instant||!lastVK){ applyTheme(want); try{ applyTgColors(); }catch(e){} return; } themeReveal(()=>{ applyTheme(want); try{ applyTgColors(); }catch(e){} if(pt) render(); },pt||{x:innerWidth/2,y:0}); } }
+function syncNight(pt,instant){ const want=nightTheme(); if(want!==curTheme){ if(instant||!lastVK){ applyTheme(want); try{ applyTgColors(); }catch(e){} return; } themeReveal(()=>{ applyTheme(want); try{ applyTgColors(); }catch(e){} },pt||{x:innerWidth/2,y:0},()=>{ if(tab==='home'&&!stack.length) paintSky(); }); } }
 function tick(){ try{ adhanCheck(); syncNight(); }catch(e){} if(tab!=='home'||stack.length) return; const np=nextPrayer(), n=document.getElementById('np-name'); if(!n) return;
   if(n.textContent!==np.p.ru){ render(); return; } document.getElementById('np-time').textContent=hm(np.at); document.getElementById('np-left').textContent=leftStr(np.left); paintSky(); }
-function init(){
+function applyStyle(){ const g=(S.ui.style||'glass')==='glass'; document.body.classList.toggle('hs-glass',g); document.body.classList.toggle('hs-arT',g); }
+function init(){ applyStyle();
   regPack(S.spack||'soft'); applyTheme(isPro()?S.theme:'desert'); setSession();
   if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes(); if(tgv('8.0')) tg.onEvent('activated',()=>setTimeout(gzResume,400)); }catch(e){} cloudPull(); }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }
