@@ -624,15 +624,27 @@ html[data-scheme=light] body.hs-glass #view .card,html[data-scheme=light] body.h
 
 /* снимок старой темы на время смены (не ловит касания) */
 .thx{position:fixed;inset:0;z-index:150;pointer-events:none;overflow:hidden;background:var(--bg);color:var(--text)}
-.thx *{pointer-events:none!important;animation:none!important;transition:none!important}
-.thx .thxg{position:absolute;inset:-20%;background:radial-gradient(38% 26% at 12% 30%,rgb(var(--accc) / .55),transparent 70%),radial-gradient(34% 26% at 92% 58%,rgb(222 110 60 / .5),transparent 70%),radial-gradient(42% 26% at 25% 88%,rgb(var(--accc) / .4),transparent 70%);filter:blur(6px)}
+.thx *{pointer-events:none!important;animation:none!important;transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;box-shadow:none!important}
+.thx{will-change:mask-image;contain:strict}
+.thx .thxg{position:absolute;inset:-20%;background:radial-gradient(38% 26% at 12% 30%,rgb(var(--accc) / .55),transparent 70%),radial-gradient(34% 26% at 92% 58%,rgb(222 110 60 / .5),transparent 70%),radial-gradient(42% 26% at 25% 88%,rgb(var(--accc) / .4),transparent 70%)}
 .thx:not(.hs-glass) .thxg{display:none}
 .thx #tabs,.thx [data-id="tabs"]{position:absolute;left:0;right:0;bottom:0}
+
+/* нижнее меню: фон и выпуклость — одна поверхность */
+#tabs,body.hs-glass #tabs{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:0!important}
+#tabs .tbg,#tabs .tbl{position:absolute;left:0;right:0;top:-25px;bottom:0;pointer-events:none;
+ -webkit-mask:linear-gradient(#000,#000) 0 25px/100% calc(100% - 25px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='26' viewBox='0 0 90 26'%3E%3Cpath d='M0 26C20 26 25 1.5 45 1.5S70 26 90 26Z'/%3E%3C/svg%3E") var(--bx,0px) 0/90px 26px no-repeat;
+ mask:linear-gradient(#000,#000) 0 25px/100% calc(100% - 25px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='26' viewBox='0 0 90 26'%3E%3Cpath d='M0 26C20 26 25 1.5 45 1.5S70 26 90 26Z'/%3E%3C/svg%3E") var(--bx,0px) 0/90px 26px no-repeat;
+ transition:-webkit-mask-position .32s var(--ease-in-out),mask-position .32s var(--ease-in-out)}
+#tabs .tbl{background:rgb(var(--accc) / .22);transform:translateY(-1px)}
+#tabs .tbg{background:rgb(var(--bgc) / .9);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+#tabs .in{z-index:1}
+#tabs .tpill svg{display:none}
 </style>
 </head>
 <body>
 <div id="app"><main id="view"></main></div>
-<nav id="tabs" aria-label="Главное меню"><div class="in"></div></nav>
+<nav id="tabs" aria-label="Главное меню"><i class="tbl" aria-hidden="true"></i><i class="tbg" aria-hidden="true"></i><div class="in"></div></nav>
 <div id="sheet" role="dialog" aria-modal="true"><div class="sc" data-a="closeSheet"></div><div class="sb"></div></div>
 <div id="drawer" aria-hidden="true"><div class="dc"></div><nav class="dp" aria-label="Меню"></nav></div>
 <div id="toast" role="status" aria-live="polite"></div>
