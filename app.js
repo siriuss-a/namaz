@@ -212,7 +212,7 @@ Object.assign(SOUNDS,{pop:'snd/pop.mp3',drop:'snd/drop.mp3',pluck:'snd/pluck.mp3
 const BEAD_SOUNDS={wood_soft:'Мягкое дерево',tap_light:'Лёгкий стук',bead_wood:'Щелчок',bead_soft:'Мягкий щелчок',bead_click:'Тонкий щелчок'};
 const BEAD_SET={wood_soft:['bw0','bw1','bw2','bw3','bw4'],tap_light:['bg0','bg1','bg2','bg3','bg4']};
 const GHS=location.hostname.endsWith('github.io')||location.hostname==='127.0.0.1'||location.protocol==='file:'?'':'https://siriuss-a.github.io/namaz/'; // новые звуки лежат на GitHub Pages
-['0','1','2','3','4'].forEach(i=>{ SOUNDS['bw'+i]=GHS+'snd/bead/w'+i+'.mp3'; SOUNDS['bg'+i]=GHS+'snd/bead/g'+i+'.mp3'; }); SOUNDS.wh2=GHS+'snd/ui/whoosh_02.mp3'; SOUNDS.wh4=GHS+'snd/ui/whoosh_04.mp3';
+['0','1','2','3','4'].forEach(i=>{ SOUNDS['bw'+i]=GHS+'snd/bead/w'+i+'.mp3'; SOUNDS['bg'+i]=GHS+'snd/bead/g'+i+'.mp3'; }); ['A','B','C','E'].forEach(k=>{ SOUNDS['sw'+k]=GHS+'snd/ui/sw_'+k+'.mp3'; });
 let AC=null, unlocked=false; const BUF={}, POOL={};
 function setSession(){ try{ if(navigator.audioSession) navigator.audioSession.type=S.soundSilent?'playback':'ambient'; }catch(e){} }
 function ac(){ return AC; }
@@ -247,7 +247,8 @@ function sfx(ev,vol){ const p=SPACKS[S.spack]?S.spack:'soft';
   const k=SPACKS[p].k; let n=PACKMAP[ev]; if(!n) return; if(Array.isArray(n)) n=n[Math.floor(Math.random()*n.length)]; play(k+'/'+n,(vol||1)*(SVOL[ev]||.5)); }
 function snd(k){ if(!S.sound) return; try{
   if(k==='bead'){ const set=BEAD_SET[S.beadSnd], key=set?set[Math.floor(Math.random()*set.length)]:(S.beadSnd||'bead_soft'), r=.96+Math.random()*.08, v=set?.95:.75; if(document.getElementById('tbfs')) playSoft(key,v,r); else play(key,v,0,r); return; }
-  if(k==='whoosh'){ play(Math.random()<.5?'wh2':'wh4',.5,0,.97+Math.random()*.06); return; }
+  if(k==='whoosh'){ play(Math.random()<.5?'swA':'swE',.42,0,.98+Math.random()*.04); return; }
+  if(k==='swipeIn'){ play('swB',.5,0,1); return; } if(k==='swipeOut'){ play('swC',.38,0,1); return; }
   const M={tap:'tap',toggle:'toggleOn',toggleOff:'toggleOff',mark:'milestone',done:'complete',ok:'success',mark2:'mark',all:'celebrate',pop:'open',drop:'success',close:'close',warn:'warn',select:'select',swipe:'swipe'};
   sfx(M[k]||k); }catch(e){} }
 function hap(k){ if(!S.vibro) return; try{
@@ -367,8 +368,8 @@ function drawerHTML(){ const cur=stack.length?'sub:'+stack[stack.length-1]:'tab:
   <div class="dsec">Садака</div>${it('heart','Сборы в Газу','tab:gaza')}${it('sparkle','Поддержать создателя','support')}
   <div class="dsec">Приложение</div>${CONFIG.beta?it('chat','Сообщить об ошибке','feedback','бета')+it('users','Чат тестеров','testersChat'):''}${it('user','Настройки','tab:profile')}${it('sparkle','Как пользоваться','tourStart')}${it('sound','Звуки','sounds')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
   <p class="dver">«Намаз» ${APPV} · бесплатно и без рекламы<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`; }
-function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySelector('.dp'); dp.innerHTML=drawerHTML(); dp.scrollTop=0; [...dp.children].forEach((e,i)=>{ e.style.transitionDelay=Math.round(Math.min(260,60+i*34*Math.pow(.86,i)))+'ms'; }); void dp.offsetWidth; d.classList.add('open'); d.setAttribute('aria-hidden','false'); snd('swipe'); hap('light'); try{ if(tgv('6.1')) tg.BackButton.show(); }catch(e){} }
-function closeDrawer(){ const d=document.getElementById('drawer'); if(!d.classList.contains('open')) return; [...d.querySelector('.dp').children].forEach(e=>{ e.style.transitionDelay='0ms'; }); d.classList.remove('open'); snd('close'); d.setAttribute('aria-hidden','true'); try{ if(tgv('6.1')&&!stack.length) tg.BackButton.hide(); }catch(e){} }
+function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySelector('.dp'); dp.innerHTML=drawerHTML(); dp.scrollTop=0; [...dp.children].forEach((e,i)=>{ e.style.transitionDelay=Math.round(Math.min(260,60+i*34*Math.pow(.86,i)))+'ms'; }); void dp.offsetWidth; d.classList.add('open'); d.setAttribute('aria-hidden','false'); snd('swipeIn'); hap('light'); try{ if(tgv('6.1')) tg.BackButton.show(); }catch(e){} }
+function closeDrawer(){ const d=document.getElementById('drawer'); if(!d.classList.contains('open')) return; [...d.querySelector('.dp').children].forEach(e=>{ e.style.transitionDelay='0ms'; }); d.classList.remove('open'); snd('swipeOut'); d.setAttribute('aria-hidden','true'); try{ if(tgv('6.1')&&!stack.length) tg.BackButton.hide(); }catch(e){} }
 const menuB=()=>`<button class="menub" data-a="drawer" aria-label="Меню">${ic('menu',22,2)}</button>`;
 
 /* ---------- сбор в Газу: общая статистика (как в Tooba) ---------- */
@@ -475,8 +476,8 @@ function tbFull(){ if(tab!=='tasbih') go('tasbih'); const w=document.createEleme
   w.innerHTML=`<button class="x" aria-label="Закрыть">${ic('plus',26,2)}</button><span class="ar" id="fsAr">${ph[0]}</span><span class="ru" id="fsRu">${esc(ph[1])}</span><div class="ring" id="fsRing"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="fsArc" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,S.tasbih.n/S.tasbih.target))}"/></svg><b id="fsN">${S.tasbih.n}</b></div><span class="of" id="fsOf">из ${S.tasbih.target}</span><span class="hint">Касайся в любом месте экрана</span>`;
   w.addEventListener('pointerdown',e=>{ if(e.target.closest('.x')){ w.remove(); render(); return; } e.preventDefault(); tbTick(); const n=document.getElementById('fsN'), rg=document.getElementById('fsRing'), arc=document.getElementById('fsArc'), tb=S.tasbih;
     if(n){ n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick'); }
-    const full=tb.n>=tb.target; if(arc){ arc.style.strokeDashoffset=C*(1-Math.min(1,tb.n/tb.target)); }
-    if(rg){ rg.classList.remove('pulse'); void rg.offsetWidth; rg.classList.add('pulse'); rg.classList.toggle('full',full); if(full) setTimeout(()=>{ rg.classList.remove('full'); if(arc) arc.style.strokeDashoffset=C; },700); }
+    const full=tb.n===0&&tb.total>0; if(arc){ arc.style.strokeDashoffset=full?0:C*(1-Math.min(1,tb.n/tb.target)); }
+    if(rg){ rg.classList.remove('pulse'); void rg.offsetWidth; rg.classList.add('pulse'); rg.classList.toggle('full',full); if(full){ clearTimeout(rg._t); rg._t=setTimeout(()=>{ rg.classList.remove('full'); if(arc&&S.tasbih.n===0) arc.style.strokeDashoffset=C; },420); } }
     if(!RM()){ const wv=document.createElement('i'); wv.className='wave'; wv.style.left=e.clientX+'px'; wv.style.top=e.clientY+'px'; w.appendChild(wv); setTimeout(()=>wv.remove(),720); } });
   document.body.appendChild(w); hap('medium'); }
 
@@ -558,7 +559,7 @@ const SAFAR={
 let lastVK='', tab='home', stack=[], zkTab='after', zkCount={};
 const TABS=[['home','home','Сегодня'],['azkar','book','Азкары'],['tasbih','beads','Тасбих'],['gaza','heart','Сборы'],['profile','user','Профиль']];
 function go_t(t){ tab=t; stack=[]; render(); }
-function go(t){ if(tab!==t){ snd('whoosh'); hap('select'); } tab=t; stack=[]; render(); window.scrollTo(0,0); }
+function go(t){ const ch=tab!==t; if(ch){ snd('whoosh'); hap('select'); } tab=t; stack=[]; if(ch){ renderTabs(); requestAnimationFrame(()=>requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); })); } else { render(); window.scrollTo(0,0); } }
 function push(s){ stack.push(s); render(); window.scrollTo(0,0); snd('tap'); hap('select'); }
 function pop(){ stack.pop(); render(); window.scrollTo(0,0); }
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
@@ -781,20 +782,21 @@ let bAnim=null;
 function bindBeads(){ const b=document.getElementById('beads'); if(!b) return;
   b.addEventListener('pointerdown',e=>{ e.preventDefault(); tbTick(); });
   b.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tbTick(); } }); }
+let tbDoneT=null;
 function tbTick(){
   const tb=S.tasbih, strip=document.getElementById('strip'); if(!strip) return;
   if(bAnim){ clearTimeout(bAnim); bAnim=null; strip.classList.remove('anim'); strip.style.transform=''; strip.innerHTML=beadsHTML(); void strip.offsetWidth; }
   tb.n++; tb.total++; if(tb.customSel!=null&&tb.custom[tb.customSel]) tb.custom[tb.customSel].n=(tb.custom[tb.customSel].n||0)+1;
   let complete=false, phaseChanged=false;
-  if(tb.n>=tb.target){ complete=true; if(tb.target===33&&tb.customSel==null){ tb.phase=(tb.phase+1)%3; phaseChanged=true; } }
+  if(tb.n>=tb.target){ complete=true; tb.n=0; if(tb.target===33&&tb.customSel==null){ tb.phase=(tb.phase+1)%3; phaseChanged=true; } }
   if(complete){ snd('done'); hap('ok'); setTimeout(()=>fxAt(document.getElementById('tb-n'),16,true),30); } else if(tb.n%33===0){ snd('mark'); hap('medium'); setTimeout(()=>fxAt(document.getElementById('tb-n'),10),30); } else { snd('bead'); hap('light'); }
   strip.classList.add('anim'); strip.style.transform=`translateY(${SP}px)`;
-  bAnim=setTimeout(()=>{ bAnim=null; strip.classList.remove('anim'); if(complete) tb.n=0; strip.style.transform=''; strip.innerHTML=beadsHTML(); updTb(); save(); },170);
-  updTb(complete?tb.target:tb.n);
+  bAnim=setTimeout(()=>{ bAnim=null; strip.classList.remove('anim'); strip.style.transform=''; strip.innerHTML=beadsHTML(); updTb(); save(); },170);
+  updTb(complete?tb.target:tb.n); if(complete){ clearTimeout(tbDoneT); tbDoneT=setTimeout(()=>updTb(),420); }
   if(phaseChanged) setTimeout(()=>{ const ph=tbPhrase(); document.getElementById('tb-ar').innerHTML=ph[0]; document.getElementById('tb-ru').textContent=ph[1]; toast('Следующий зикр: '+ph[1]); },200);
   else if(complete) toast(tb.customSel!=null?'Круг завершён':'Готово — '+tb.target);
 }
-function updTb(v){ const tb=S.tasbih, n=v==null?tb.n:v; const el=document.getElementById('tb-n'); if(el) el.textContent=n; const arc=document.getElementById('tb-arc'); if(arc) arc.style.strokeDashoffset=(2*Math.PI*45*(1-Math.min(1,n/tb.target))).toFixed(2); const fc=document.getElementById('tb-focus'); if(fc&&v!=null){ fc.classList.remove('hit'); void fc.offsetWidth; fc.classList.add('hit'); } const fs=document.getElementById('fsN'); if(fs){ fs.textContent=n; const ph=tbPhrase(), a=document.getElementById('fsAr'), r=document.getElementById('fsRu'); if(a) a.innerHTML=ph[0]; if(r) r.textContent=ph[1]; } const b=document.getElementById('tb-bar'); if(b) b.style.width=Math.round(Math.min(1,n/tb.target)*100)+'%'; const t=document.getElementById('tb-total'); if(t) t.textContent=fmtNum(tb.total); }
+function updTb(v){ const tb=S.tasbih, n=v==null?tb.n:v; const ph3=document.querySelector('.tbph'); if(ph3) ph3.innerHTML=STD.map((x,i)=>`<i class="${i<tb.phase%3?'done':i===tb.phase%3?'on':''}"></i>`).join(''); const el=document.getElementById('tb-n'); if(el) el.textContent=n; const arc=document.getElementById('tb-arc'); if(arc) arc.style.strokeDashoffset=(2*Math.PI*45*(1-Math.min(1,n/tb.target))).toFixed(2); const fc=document.getElementById('tb-focus'); if(fc&&v!=null){ fc.classList.remove('hit'); void fc.offsetWidth; fc.classList.add('hit'); } const fs=document.getElementById('fsN'); if(fs){ fs.textContent=n; const ph=tbPhrase(), a=document.getElementById('fsAr'), r=document.getElementById('fsRu'); if(a) a.innerHTML=ph[0]; if(r) r.textContent=ph[1]; } const b=document.getElementById('tb-bar'); if(b) b.style.width=Math.round(Math.min(1,n/tb.target)*100)+'%'; const t=document.getElementById('tb-total'); if(t) t.textContent=fmtNum(tb.total); }
 
 /* ---------- кибла ---------- */
 /* Магнитное склонение: модель WMM2025 (пакет magvar, MIT, © 2025 Darren Yeates) */
@@ -1493,7 +1495,7 @@ function afterFx(a,v,r,d){ const x=r.left+r.width/2, y=r.top+r.height/2;
   else if(a==='juz'&&S.khatm.includes(+v)) fxBurst(x,y,10,S.khatm.length===30);
   else if(a==='saveMapPt'||a==='key'||a==='custom') fxBurst(x,y,12); }
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-a]'); if(!el) return; const f=A[el.dataset.a]; if(f){ e.preventDefault(); const a=el.dataset.a, v=el.dataset.v, d=el.dataset.d, sw=el.querySelector('.switch'), r=(sw||el).getBoundingClientRect(); f(v,el); try{ afterFx(a,v,r,d); }catch(_){} if(sw) swAnim(a,v,sw); } });
-function swAnim(a,v,old){ requestAnimationFrame(()=>{ let n=old.isConnected?old:document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${CSS.escape(v)}"]`:''} .switch`); if(!n) return; n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); clearTimeout(n._at); n._at=setTimeout(()=>n.classList.remove('anim'),520); }); }
+function swAnim(a,v,old){ let n=old.isConnected?old:document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${CSS.escape(v)}"]`:''} .switch`); if(!n) return; n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); clearTimeout(n._at); n._at=setTimeout(()=>n.classList.remove('anim'),520); }
 document.addEventListener('submit',e=>{ const f=FORMS[e.target.dataset.f]; if(f){ e.preventDefault(); f(); } });
 document.addEventListener('input',e=>{ if(e.target.id==='addr') addrInput(); if(e.target.id==='cityq'){ const r=document.getElementById('cityres'); if(r) r.innerHTML=cityList(e.target.value); } const m={kin:'kerr',cz:'czerr',addr:'addrErr'}[e.target.id]; if(m){ const el=document.getElementById(m); if(el) el.textContent=''; } });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
