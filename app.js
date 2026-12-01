@@ -1608,10 +1608,24 @@ function tourEnd(done){ const o=document.getElementById('tour'); if(o) o.remove(
 
 /* ---------- старт ---------- */
 let lastPt={x:innerWidth-40,y:80}; document.addEventListener('pointerdown',e=>{ lastPt={x:e.clientX,y:e.clientY}; },true);
-// смена темы: внутри перехода — только перекраска (дёшево), тяжёлая перерисовка — после; круг стартует сразу (сильный ease-out)
-function themeReveal(fn,pt,after){ pt=pt||lastPt; if(!document.startViewTransition||RM()){ fn(); if(after) after(); return; }
-  const r=Math.hypot(Math.max(pt.x,innerWidth-pt.x),Math.max(pt.y,innerHeight-pt.y));
-  try{ const t=document.startViewTransition(fn); t.ready.then(()=>{ document.documentElement.animate({clipPath:[`circle(0px at ${pt.x}px ${pt.y}px)`,`circle(${r}px at ${pt.x}px ${pt.y}px)`]},{duration:500,easing:'cubic-bezier(.23,1,.32,1)',pseudoElement:'::view-transition-new(root)'}); }).catch(()=>{}); if(after) t.finished.then(after,after); }catch(e){ fn(); if(after) after(); } }
+// смена темы: новая тема применяется сразу к живому интерфейсу (всё нажимается), а сверху на полсекунды
+// лежит снимок старого вида, в котором от точки касания растёт круглое «окно» — как в референсе, но без блокировки
+function themeReveal(fn,pt,after){ pt=pt||lastPt; const old=curTheme;
+  if(RM()||!document.body.animate){ fn(); if(after) after(); return; }
+  document.querySelectorAll('.thx').forEach(e=>e.remove());
+  const ov=document.createElement('div'); ov.className='thx'+(document.body.classList.contains('hs-glass')?' hs-glass':'');
+  const T=THEMES[old]||{}; for(const k in T){ if(k!=='ru') ov.style.setProperty('--'+k,T[k]); }
+  const glow=document.createElement('div'); glow.className='thxg'; ov.appendChild(glow);
+  const sy=window.scrollY, app=document.getElementById('app').cloneNode(true); app.style.cssText=`position:absolute;left:0;right:0;top:${-sy}px`; ov.appendChild(app);
+  const tb=document.getElementById('tabs').cloneNode(true); ov.appendChild(tb);
+  ov.querySelectorAll('[id]').forEach(e=>e.setAttribute('data-id',e.id)); ['app','tabs'].forEach(i=>{});
+  document.body.appendChild(ov);
+  fn(); if(after) after();
+  const R=Math.hypot(Math.max(pt.x,innerWidth-pt.x),Math.max(pt.y,innerHeight-pt.y))+4, t0=performance.now(), D=520;
+  const ease=t=>1-Math.pow(1-t,3.4);
+  (function step(now){ const p=Math.min(1,(now-t0)/D), r=R*ease(p);
+    const m=`radial-gradient(circle at ${pt.x}px ${pt.y}px, transparent ${r}px, #000 ${r+1.5}px)`; ov.style.webkitMaskImage=m; ov.style.maskImage=m;
+    if(p<1) requestAnimationFrame(step); else ov.remove(); })(t0); }
 function nightTheme(){ if(!S.autoNight) return S.theme; const T=today(), t=times(T.y,T.m,T.d); return (T.min>=t.isha*60||T.min<t.fajr*60)?'desert':S.theme; }
 function syncNight(pt,instant){ const want=nightTheme(); if(want!==curTheme){ if(instant||!lastVK){ applyTheme(want); try{ applyTgColors(); }catch(e){} return; } themeReveal(()=>{ applyTheme(want); try{ applyTgColors(); }catch(e){} },pt||{x:innerWidth/2,y:0},()=>{ if(tab==='home'&&!stack.length) paintSky(); }); } }
 function tick(){ try{ adhanCheck(); syncNight(); }catch(e){} if(tab!=='home'||stack.length) return; const np=nextPrayer(), n=document.getElementById('np-name'); if(!n) return;

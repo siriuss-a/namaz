@@ -621,6 +621,13 @@ html[data-scheme=light] body.hs-glass:before{opacity:.55}
 html[data-scheme=light] body.hs-glass #view .card,html[data-scheme=light] body.hs-glass #view .list,html[data-scheme=light] body.hs-glass #view .zk,html[data-scheme=light] body.hs-glass #view .seg,html[data-scheme=light] body.hs-glass #view .wcard{background:rgb(var(--bgc) / .62);box-shadow:inset 0 1px 0 rgb(255 255 255 / .6),0 10px 30px rgb(80 50 20 / .08)}
 #view,#tabs,#drawer,#sheet{position:relative;z-index:1}
 #tabs{position:fixed;z-index:20}#drawer{position:fixed;z-index:60}#sheet{position:fixed;z-index:70}
+
+/* снимок старой темы на время смены (не ловит касания) */
+.thx{position:fixed;inset:0;z-index:150;pointer-events:none;overflow:hidden;background:var(--bg);color:var(--text)}
+.thx *{pointer-events:none!important;animation:none!important;transition:none!important}
+.thx .thxg{position:absolute;inset:-20%;background:radial-gradient(38% 26% at 12% 30%,rgb(var(--accc) / .55),transparent 70%),radial-gradient(34% 26% at 92% 58%,rgb(222 110 60 / .5),transparent 70%),radial-gradient(42% 26% at 25% 88%,rgb(var(--accc) / .4),transparent 70%);filter:blur(6px)}
+.thx:not(.hs-glass) .thxg{display:none}
+.thx #tabs,.thx [data-id="tabs"]{position:absolute;left:0;right:0;bottom:0}
 </style>
 </head>
 <body>
