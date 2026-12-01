@@ -1472,7 +1472,7 @@ const A={
  setMadhab:(v,el)=>{ S.madhab=v; if(el.dataset.f==='1'){ S.onboarded=true; save(); citySheet(); return; } save(); closeSheet(); render(); },
  setMethod:v=>{ S.method=v; save(); closeSheet(); render(); },
  adj:(v,el)=>{ S.adj[v]=(S.adj[v]||0)+(+el.dataset.d); save(); adjustSheet(); render(); hap('light'); },
- setTheme:v=>{ if(isPro()){ S.theme=v; save(); applyTheme(v); render(); snd('toggle'); hap('select'); return; }
+ setTheme:v=>{ if(isPro()){ S.theme=v; save(); const want=nightTheme(); if(want!==curTheme) themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} render(); }); else render(); snd('toggle'); hap('select'); return; }
    applyTheme(v); render(); toast('Предпросмотр · темы доступны в PRO'); clearTimeout(previewT); previewT=setTimeout(()=>{ applyTheme(isPro()?S.theme:'desert'); render(); },5000); },
  uiToggle:v=>{ S.ui[v]=!S.ui[v]; save(); render(); snd('toggle'); hap('light'); },
  beadSheet:()=>sheet(`<h2 class="h1" style="margin-bottom:6px">Звук чёток</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Нажми, чтобы послушать</p><div class="list">${Object.entries(BEAD_SOUNDS).map(([k,l])=>`<button class="li" data-a="setBead" data-v="${k}"><span class="t">${l}</span>${S.beadSnd===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}</div>`),
@@ -1480,7 +1480,7 @@ const A={
  testSound:()=>{ unlockAudio(); const was=S.sound; S.sound=true; setTimeout(()=>{ snd('bead'); setTimeout(()=>snd('bead'),220); setTimeout(()=>snd('done'),480); S.sound=was;
    const st=AC?AC.state:'нет Web Audio', n=Object.values(BUF).filter(Boolean).length;
    toast(st==='running'&&n?'Звук работает. Не слышно — проверь беззвучный режим и громкость':'Звук запускается через запасной режим ('+st+', '+n+'/'+Object.keys(SOUNDS).length+')'); },120); hap('light'); },
- toggle:v=>{ S[v]=!S[v]; save(); if(v==='autoNight'){ syncNight(); if(!S.autoNight){ applyTheme(S.theme); try{applyTgColors()}catch(e){} } } render(); if(v==='soundSilent'){ setSession(); } if(v==='sound'&&S.sound) snd('bead'); else snd('toggle'); if(v==='vibro'&&S.vibro) hap('medium'); if(v==='demo'){ applyTheme(isPro()?S.theme:'desert'); render(); toast(S.demo?'Демо PRO включено':'Демо PRO выключено'); } },
+ toggle:v=>{ S[v]=!S[v]; save(); if(v==='autoNight'){ const want=nightTheme(); if(want!==curTheme){ themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} render(); }); return; } } render(); if(v==='soundSilent'){ setSession(); } if(v==='sound'&&S.sound) snd('bead'); else snd('toggle'); if(v==='vibro'&&S.vibro) hap('medium'); if(v==='demo'){ applyTheme(isPro()?S.theme:'desert'); render(); toast(S.demo?'Демо PRO включено':'Демо PRO выключено'); } },
  nudge:v=>{ const f=friends()[+v]; hap('medium'); snd('tap'); if(!CONFIG.apiUrl){ toast('Демо: '+f.name+' получил бы мягкое напоминание'); return; } fetch(CONFIG.apiUrl.replace(/\/$/,'')+'/nudge',{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':tg?tg.initData:''},body:JSON.stringify({to:f.id})}).then(()=>toast('Напоминание отправлено')).catch(()=>toast('Не получилось отправить')); },
  invite:()=>{ const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.id:'';
    const link=CONFIG.botAppUrl?CONFIG.botAppUrl+(uid?'?startapp=ref_'+uid:''):location.href.split('#')[0];
@@ -1508,7 +1508,10 @@ function afterFx(a,v,r,d){ const x=r.left+r.width/2, y=r.top+r.height/2;
   else if(a==='juz'&&S.khatm.includes(+v)) fxBurst(x,y,10,S.khatm.length===30);
   else if(a==='saveMapPt'||a==='key'||a==='custom') fxBurst(x,y,12); }
 document.getElementById('tabs').addEventListener('pointerdown',e=>{ const b=e.target.closest('button[data-a="tab"]'); if(!b||(e.pointerType==='mouse'&&e.button!==0)) return; e.preventDefault(); closeDrawer(); go(b.dataset.v); });
-document.addEventListener('click',e=>{ if(e.target.closest('#tabs button[data-a="tab"]')){ e.preventDefault(); return; } const el=e.target.closest('[data-a]'); if(!el) return; const f=A[el.dataset.a]; if(f){ e.preventDefault(); const a=el.dataset.a, v=el.dataset.v, d=el.dataset.d, sw=el.querySelector('.switch'), r=(sw||el).getBoundingClientRect(); f(v,el); try{ afterFx(a,v,r,d); }catch(_){} if(sw) swAnim(a,v,sw); } });
+document.addEventListener('click',e=>{ if(e.target.closest('#tabs button[data-a="tab"]')){ e.preventDefault(); return; } const el=e.target.closest('[data-a]'); if(!el) return; const f=A[el.dataset.a]; if(f){ e.preventDefault(); const a=el.dataset.a, v=el.dataset.v, d=el.dataset.d, sw=el.querySelector('.switch'), r=(sw||el).getBoundingClientRect(); const swOld=sw?sw.className:''; f(v,el); try{ afterFx(a,v,r,d); }catch(_){} if(sw) swKeep(a,v,sw,swOld); } });
+function swKeep(a,v,old,oldCls){ const kept=old.isConnected; let n=kept?old:document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${CSS.escape(v)}"]`:''} .switch`); if(!n) return;
+  if(!kept){ const target=n.className.replace(/\b(anim|fresh)\b/g,'').trim(); old.className=oldCls.replace(/\b(anim|fresh)\b/g,'').trim(); n.replaceWith(old); void getComputedStyle(old).backgroundColor; void getComputedStyle(old,'::after').transform; void getComputedStyle(old,'::before').transform; old.className=target; }
+  if(old.classList.contains('im')){ old.classList.remove('anim'); void old.offsetWidth; old.classList.add('anim'); clearTimeout(old._at); old._at=setTimeout(()=>old.classList.remove('anim'),420); } }
 function swAnim(a,v,old){ const kept=old.isConnected; let n=kept?old:document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${CSS.escape(v)}"]`:''} .switch`); if(!n) return; n.classList.toggle('fresh',!kept); n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); clearTimeout(n._at); n._at=setTimeout(()=>n.classList.remove('anim','fresh'),520); }
 document.addEventListener('submit',e=>{ const f=FORMS[e.target.dataset.f]; if(f){ e.preventDefault(); f(); } });
 document.addEventListener('input',e=>{ if(e.target.id==='addr') addrInput(); if(e.target.id==='cityq'){ const r=document.getElementById('cityres'); if(r) r.innerHTML=cityList(e.target.value); } const m={kin:'kerr',cz:'czerr',addr:'addrErr'}[e.target.id]; if(m){ const el=document.getElementById(m); if(el) el.textContent=''; } });
@@ -1600,15 +1603,19 @@ function tourNext(){ snd('select'); hap('select'); tourI++; if(tourI>=TOUR.lengt
 function tourEnd(done){ const o=document.getElementById('tour'); if(o) o.remove(); tourI=-1; S.tourDone=1; save(); if(done){ snd('done'); hap('ok'); } }
 
 /* ---------- старт ---------- */
+let lastPt={x:innerWidth-40,y:80}; document.addEventListener('pointerdown',e=>{ lastPt={x:e.clientX,y:e.clientY}; },true);
+function themeReveal(fn,pt){ pt=pt||lastPt; if(!document.startViewTransition||RM()){ fn(); return; }
+  const r=Math.hypot(Math.max(pt.x,innerWidth-pt.x),Math.max(pt.y,innerHeight-pt.y));
+  try{ const t=document.startViewTransition(fn); t.ready.then(()=>{ document.documentElement.animate({clipPath:[`circle(0px at ${pt.x}px ${pt.y}px)`,`circle(${r}px at ${pt.x}px ${pt.y}px)`]},{duration:650,easing:'cubic-bezier(.77,0,.175,1)',pseudoElement:'::view-transition-new(root)'}); }).catch(()=>{}); }catch(e){ fn(); } }
 function nightTheme(){ if(!S.autoNight) return S.theme; const T=today(), t=times(T.y,T.m,T.d); return (T.min>=t.isha*60||T.min<t.fajr*60)?'desert':S.theme; }
-function syncNight(){ const want=nightTheme(); if(want!==curTheme){ applyTheme(want); try{ applyTgColors(); }catch(e){} } }
+function syncNight(pt,instant){ const want=nightTheme(); if(want!==curTheme){ if(instant||!lastVK){ applyTheme(want); try{ applyTgColors(); }catch(e){} return; } themeReveal(()=>{ applyTheme(want); try{ applyTgColors(); }catch(e){} if(pt) render(); },pt||{x:innerWidth/2,y:0}); } }
 function tick(){ try{ adhanCheck(); syncNight(); }catch(e){} if(tab!=='home'||stack.length) return; const np=nextPrayer(), n=document.getElementById('np-name'); if(!n) return;
   if(n.textContent!==np.p.ru){ render(); return; } document.getElementById('np-time').textContent=hm(np.at); document.getElementById('np-left').textContent=leftStr(np.left); paintSky(); }
 function init(){
   regPack(S.spack||'soft'); applyTheme(isPro()?S.theme:'desert'); setSession();
   if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes(); if(tgv('8.0')) tg.onEvent('activated',()=>setTimeout(gzResume,400)); }catch(e){} cloudPull(); }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }
-  syncNight(); render(); if(NATIVE) applyTheme(curTheme);
+  syncNight(null,true); render(); if(NATIVE) applyTheme(curTheme);
   if(!NATIVE&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); setTimeout(checkAch,1500); setInterval(tick,15000); setTimeout(()=>syncServer(true),1500); if(NATIVE){ setTimeout(()=>nativeSchedule(true).catch(()=>{}),1200); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) nativeSchedule(true).catch(()=>{}); }); }
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ render(); if(S.gzPending) setTimeout(gzResume,500); } });
   try{ const go=new URLSearchParams(location.search).get('go')||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';

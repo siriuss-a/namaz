@@ -139,9 +139,9 @@ a{color:var(--gold)}
 .qc{display:flex;align-items:center;gap:10px}
 .qc button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold)}
 .qc span{min-width:44px;text-align:center;font-weight:800;font-size:17px}
-.switch{width:50px;height:30px;border-radius:15px;background:rgb(var(--fgc) / .15);position:relative;flex-shrink:0;transition:background-color .2s var(--ease-out)}
-.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s var(--ease-out)}
-.switch.on{background:var(--gold)}
+.switch{width:50px;height:30px;border-radius:15px;background-color:rgb(var(--fgc) / .15);position:relative;flex-shrink:0;transition:background-color .22s ease}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .26s var(--ease-out)}
+.switch.on{background-color:var(--gold)}
 .switch.on:after{left:23px}
 .banner{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:var(--goldDim);border:1px solid var(--line);margin-bottom:12px;width:100%;text-align:left}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -406,7 +406,7 @@ a{color:var(--gold)}
 /* день и ночь */
 .switch.dn{background:linear-gradient(180deg,#8CCBF2,#CBE8FA);overflow:hidden}
 .switch.dn:before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 18% 30%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 32% 68%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 12% 62%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 40% 28%,#fff 0 .8px,transparent 1.4px);opacity:0;transition:opacity .4s}
-.switch.dn:after{background:radial-gradient(circle at 50% 50%,#FFE07A 0 55%,#FFC23A 100%);box-shadow:0 0 0 3px rgb(255 214 90 / .35),0 2px 6px rgba(0,0,0,.2)}
+.switch.dn:after{transition:transform .3s var(--ease-out),background .3s ease;background:radial-gradient(circle at 50% 50%,#FFE07A 0 55%,#FFC23A 100%);box-shadow:0 0 0 3px rgb(255 214 90 / .35),0 2px 6px rgba(0,0,0,.2)}
 .switch.dn.on{background:linear-gradient(180deg,#24305A,#3D4C80)}
 .switch.dn.on:before{opacity:1}
 .switch.dn.on:after{background:radial-gradient(circle at 34% 38%,#D8D0B6 0 2.4px,transparent 3px),radial-gradient(circle at 64% 64%,#D8D0B6 0 3px,transparent 3.6px),radial-gradient(circle at 60% 30%,#D8D0B6 0 1.6px,transparent 2.2px),#F3ECD6;box-shadow:0 0 10px rgb(243 236 214 / .45)}
@@ -529,6 +529,9 @@ a{color:var(--gold)}
  #tabs button svg{transition:none}.beads .focus.hit,#tbfs .ring.pulse,.dot.pop,.cnt.pop{animation:none}
  .dgrp .dli{transform:none!important}
 }
+
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
 </style>
 </head>
 <body>
