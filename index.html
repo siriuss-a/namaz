@@ -228,7 +228,7 @@ a{color:var(--gold)}
 .btn:active,.chip:active,.tap:active,.seg button:active{transform:scale(.96)}
 .li{transition:background .15s}.li:active{background:var(--goldDim)}
 .tr button:active .dot{transform:scale(.86)}
-#tabs button.bump svg{animation:bump .45s cubic-bezier(.3,1.7,.5,1)}
+#tabs button.bump svg{animation:none}
 @keyframes bump{0%{transform:scale(.7) translateY(3px)}100%{transform:none}}
 .fxring{position:fixed;width:46px;height:46px;pointer-events:none;z-index:85;border-radius:50%;border:2px solid var(--gold);transform:translate(-50%,-50%);animation:fxr .6s ease-out forwards}
 .fxring.big{width:96px;height:96px}
@@ -376,13 +376,20 @@ a{color:var(--gold)}
 
 /* --- v2.3: нижнее меню с «пилюлей», свитчи, плавающее меню, подсказки, виджеты --- */
 #tabs .in{position:relative}
-#tabs .tpill{position:absolute;left:0;top:0;bottom:0;width:20%;pointer-events:none;transition:transform .34s cubic-bezier(.45,0,.15,1);will-change:transform}
-#tabs .tpill:before{content:'';position:absolute;left:50%;top:50%;width:54px;height:40px;margin:-20px 0 0 -27px;border-radius:15px;background:var(--gold);box-shadow:0 6px 18px rgb(var(--accc) / .3)}
-#tabs .in.lb .tpill:before{width:66px;height:52px;margin:-26px 0 0 -33px;border-radius:17px}
-#tabs .tpill.mv:before{animation:pillSt .34s cubic-bezier(.45,0,.15,1)}
-@keyframes pillSt{45%{transform:scaleX(1.14) scaleY(.94)}100%{transform:none}}
+#tabs .tpill{position:absolute;left:0;top:0;bottom:0;width:20%;pointer-events:none;transition:transform .46s cubic-bezier(.45,0,.15,1);will-change:transform}
+#tabs .tpill{overflow:visible}
+#tabs button,#tabs button.rpx{overflow:visible!important}
+#tabs .tpill svg{position:absolute;left:50%;top:-27px;width:112px;height:30px;margin-left:-56px;transform-origin:50% 100%;overflow:visible}
+#tabs .tpill .bf{fill:rgb(var(--bgc) / .96)}#tabs .tpill .bs{fill:none;stroke:rgb(var(--accc) / .16);stroke-width:1}
+#tabs .tpill:after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-34px 0 0 -23px;border-radius:50%;background:radial-gradient(circle,rgb(var(--accc) / .22),rgb(var(--accc) / 0) 70%)}
+#tabs .in.lb .tpill:after{margin-top:-38px}
+#tabs .tpill.mv svg{animation:pillSt .46s cubic-bezier(.45,0,.15,1)}
+@keyframes pillSt{40%{transform:scaleX(1.32) scaleY(.7)}100%{transform:none}}
 #tabs button{position:relative;z-index:1;transition:color .16s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#tabs button.on{color:var(--onacc)}
+#tabs button.on{color:var(--gold)}
+#tabs button svg{transition:transform .46s cubic-bezier(.45,0,.15,1)}
+#tabs button.on svg{transform:translateY(-13px) scale(1.12)}
+#tabs .in:not(.lb) button.on svg{transform:translateY(-15px) scale(1.12)}
 @media (prefers-reduced-motion:reduce){#tabs .tpill{transition:none}#tabs .tpill.mv:before{animation:none}}
 
 .switch:after{left:3px;transform:translateX(0);box-shadow:0 2px 5px rgba(0,0,0,.18)}
@@ -420,8 +427,8 @@ a{color:var(--gold)}
 
 /* плавающее боковое меню: открыто или закрыто, пальцем не тянется */
 #drawer .dc{background:rgba(20,14,8,.22);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity .3s ease}
-#drawer .dp{left:10px;top:calc(10px + var(--safeT));bottom:calc(10px + var(--safeB));width:min(80vw,320px);border-radius:28px;border:1px solid rgb(var(--fgc) / .12);background:rgb(var(--bgc) / .7);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);padding:16px 12px 18px;box-shadow:0 30px 70px rgba(30,15,5,.28),0 2px 8px rgba(30,15,5,.08);transform:translateX(-28px) scale(.96);transform-origin:left center;opacity:0;transition:transform .42s cubic-bezier(.23,1,.32,1),opacity .26s ease;touch-action:pan-y}
-#drawer:not(.open) .dp{transition-duration:.24s,.18s}
+#drawer .dp{left:10px;top:calc(10px + var(--safeT));bottom:calc(10px + var(--safeB));width:min(80vw,320px);border-radius:28px;border:1px solid rgb(var(--fgc) / .12);background:rgb(var(--bgc) / .7);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);padding:16px 12px 18px;box-shadow:0 30px 70px rgba(30,15,5,.28),0 2px 8px rgba(30,15,5,.08);transform:translateX(-36px) scale(.94);transform-origin:left center;opacity:0;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .3s ease;touch-action:pan-y}
+#drawer:not(.open) .dp{transition-duration:.3s,.22s}
 #drawer.open .dp{transform:none;opacity:1}
 #drawer .dp>*{opacity:0;transform:translateX(-10px);transition:opacity .3s ease,transform .42s cubic-bezier(.23,1,.32,1)}
 #drawer.open .dp>*{opacity:1;transform:none}
@@ -500,11 +507,18 @@ a{color:var(--gold)}
 .dch{display:flex;color:var(--muted);transition:transform .32s cubic-bezier(.22,1,.36,1)}
 .dacc.open .dch{transform:rotate(90deg)}
 .dacc.open .dah .ico{background:var(--gold);color:var(--onacc)}
-.dgrp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1)}
+.dgrp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1)}
 .dacc.open .dgrp{grid-template-rows:1fr}
 .dgrp>div{overflow:hidden;min-height:0;padding-left:14px}
-.dgrp .dli{opacity:0;transform:translateY(-4px);transition:opacity .2s ease,transform .3s cubic-bezier(.22,1,.36,1);min-height:44px;font-size:14.5px}
-.dacc.open .dgrp .dli{opacity:1;transform:none;transition-delay:.06s}
+.dgrp .dli{opacity:0;transform:translateX(-16px);transition:opacity .28s ease,transform .42s cubic-bezier(.22,1,.36,1);min-height:44px;font-size:14.5px}
+.dacc.open .dgrp .dli{opacity:1;transform:none}
+.dacc:not(.open) .dgrp .dli{transition-delay:0ms!important;transition-duration:.16s}
+
+#view.enter.fr>*{animation-name:vinR}#view.enter.fl>*{animation-name:vinL}
+@keyframes vinR{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes vinL{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+.card.tap,.wcard,.li,.dah{transition:transform .18s cubic-bezier(.22,1,.36,1),background .2s}
+.card.tap:active,.wcard:active,.li:active{transform:scale(.982)}
 </style>
 </head>
 <body>
