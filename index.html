@@ -381,11 +381,12 @@ a{color:var(--gold)}
 #tabs .in.lb .tpill:before{width:66px;height:52px;margin:-26px 0 0 -33px;border-radius:17px}
 #tabs .tpill.mv:before{animation:pillSt .34s cubic-bezier(.45,0,.15,1)}
 @keyframes pillSt{45%{transform:scaleX(1.14) scaleY(.94)}100%{transform:none}}
-#tabs button{position:relative;z-index:1;transition:color .16s ease}
+#tabs button{position:relative;z-index:1;transition:color .16s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #tabs button.on{color:var(--onacc)}
 @media (prefers-reduced-motion:reduce){#tabs .tpill{transition:none}#tabs .tpill.mv:before{animation:none}}
 
 .switch:after{left:3px;transform:translateX(0);box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.switch.im:after,.switch.im:before{transition-property:transform}
 .switch.on:after{left:3px;transform:translateX(20px)}
 .switch.anim:after{transform-origin:left center;animation:swOn .42s cubic-bezier(.23,1,.32,1)}
 .switch.anim:not(.on):after{transform-origin:right center;animation:swOff .42s cubic-bezier(.23,1,.32,1)}
@@ -405,15 +406,21 @@ a{color:var(--gold)}
 /* иконка: крестик ↔ галочка */
 .switch.im:before{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;z-index:1;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E") center/13px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E") center/13px no-repeat}
 .switch.im.on:before{transform:translateX(20px);background:var(--gold);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E")}
-.switch.im.anim:before{animation:imIcOn .42s cubic-bezier(.23,1,.32,1)}
-.switch.im.anim:not(.on):before{animation:imIcOff .42s cubic-bezier(.23,1,.32,1)}
-@keyframes imIcOn{0%,45%{opacity:0;transform:translateX(8px) scale(.4)}100%{opacity:1;transform:translateX(20px) scale(1)}}
-@keyframes imIcOff{0%,45%{opacity:0;transform:translateX(12px) scale(.4)}100%{opacity:1;transform:translateX(0) scale(1)}}
+.switch.im:after{transition:transform .34s cubic-bezier(.22,1,.36,1)}
+.switch.im:before{transition:transform .34s cubic-bezier(.22,1,.36,1)}
+.switch.im.anim:after,.switch.im.anim:not(.on):after{animation:none}
+.switch.im.anim:before,.switch.im.anim:not(.on):before{animation:imIc .34s ease-out}
+@keyframes imIc{0%,40%{opacity:0}100%{opacity:1}}
+.switch.im.fresh.anim:after,.switch.im.fresh.anim:before{animation:imSlOn .34s cubic-bezier(.22,1,.36,1)}
+.switch.im.fresh.anim:not(.on):after,.switch.im.fresh.anim:not(.on):before{animation:imSlOff .34s cubic-bezier(.22,1,.36,1)}
+@keyframes imSlOn{from{transform:translateX(0)}to{transform:translateX(20px)}}
+@keyframes imSlOff{from{transform:translateX(20px)}to{transform:translateX(0)}}
+.switch.im.anim,.switch.im.anim:not(.on){animation:none;transition:background .3s ease}
 @media (prefers-reduced-motion:reduce){.switch.anim:after,.switch.anim:before,.switch.anim{animation:none!important}}
 
 /* плавающее боковое меню: открыто или закрыто, пальцем не тянется */
-#drawer .dc{background:rgba(20,14,8,.32);transition:opacity .3s ease}
-#drawer .dp{left:10px;top:calc(10px + var(--safeT));bottom:calc(10px + var(--safeB));width:min(80vw,320px);border-radius:28px;border:1px solid var(--line2);padding:16px 12px 18px;box-shadow:0 30px 70px rgba(30,15,5,.28),0 2px 8px rgba(30,15,5,.08);transform:translateX(-28px) scale(.96);transform-origin:left center;opacity:0;transition:transform .42s cubic-bezier(.23,1,.32,1),opacity .26s ease;touch-action:pan-y}
+#drawer .dc{background:rgba(20,14,8,.22);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity .3s ease}
+#drawer .dp{left:10px;top:calc(10px + var(--safeT));bottom:calc(10px + var(--safeB));width:min(80vw,320px);border-radius:28px;border:1px solid rgb(var(--fgc) / .12);background:rgb(var(--bgc) / .7);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);padding:16px 12px 18px;box-shadow:0 30px 70px rgba(30,15,5,.28),0 2px 8px rgba(30,15,5,.08);transform:translateX(-28px) scale(.96);transform-origin:left center;opacity:0;transition:transform .42s cubic-bezier(.23,1,.32,1),opacity .26s ease;touch-action:pan-y}
 #drawer:not(.open) .dp{transition-duration:.24s,.18s}
 #drawer.open .dp{transform:none;opacity:1}
 #drawer .dp>*{opacity:0;transform:translateX(-10px);transition:opacity .3s ease,transform .42s cubic-bezier(.23,1,.32,1)}
@@ -483,6 +490,21 @@ a{color:var(--gold)}
 @keyframes fHit{40%{transform:scale(1.12);box-shadow:0 0 34px rgb(var(--accc) / .5)}}
 .bead{box-shadow:0 10px 16px rgba(0,0,0,.35),inset 0 -5px 9px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.35)}
 @media (max-width:360px){.tbring{flex-basis:132px;height:132px}.tbring .tb-n{font-size:50px}}
+
+/* боковое меню: разделы раскрываются вниз */
+.dacc{margin:2px 0}
+.dah{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 8px;border-radius:16px;text-align:left;color:var(--text);transition:background .2s}
+.dah:active{background:var(--goldDim)}
+.dah .ico{width:34px;height:34px;border-radius:11px;flex-shrink:0}
+.dah b{font-size:15.5px;font-weight:700}.dah small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dch{display:flex;color:var(--muted);transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.dacc.open .dch{transform:rotate(90deg)}
+.dacc.open .dah .ico{background:var(--gold);color:var(--onacc)}
+.dgrp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1)}
+.dacc.open .dgrp{grid-template-rows:1fr}
+.dgrp>div{overflow:hidden;min-height:0;padding-left:14px}
+.dgrp .dli{opacity:0;transform:translateY(-4px);transition:opacity .2s ease,transform .3s cubic-bezier(.22,1,.36,1);min-height:44px;font-size:14.5px}
+.dacc.open .dgrp .dli{opacity:1;transform:none;transition-delay:.06s}
 </style>
 </head>
 <body>

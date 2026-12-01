@@ -179,12 +179,12 @@ const KAABA={lat:21.4225,lng:39.8262};
 /* ---------- состояние ---------- */
 const KEY='namaz_v1';
 const DEF={ v:4, onboarded:false, city:'krasnodar', geo:null, qloc:null, method:'auto', madhab:'hanafi', adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},
-  log:{}, pro:false, proUntil:null, demo:false, sound:true, vibro:true, theme:'sand', hero:'sky', spack:'soft', az:false, fri:true, autoNight:false, fast:{log:{},qada:0}, ach:{}, flags:{}, beadSnd:'wood_soft', soundSilent:false, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['sunnah','calendar']}, ramPreview:false, khatm:[],
+  log:{}, pro:false, proUntil:null, demo:false, sound:true, vibro:true, theme:'desert', hero:'sky', spack:'soft', az:false, fri:true, autoNight:false, fast:{log:{},qada:0}, ach:{}, flags:{}, beadSnd:'wood_soft', soundSilent:false, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['sunnah','calendar']}, ramPreview:false, khatm:[],
   tasbih:{n:0,target:33,phase:0,total:0,custom:[],customSel:null}, zk:{}, qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0,witr:0},
   travel:false, remind:{on:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},before:0}, adhan:{voice:'',app:true}, notify:false, celebrate:false, updated:0 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=load();
-function load(){ try{ const r=localStorage.getItem(KEY); if(r){ const o=Object.assign(clone(DEF),JSON.parse(r)); if((o.v||0)<3){ o.method='auto'; o.v=3; } if((o.v||0)<4){ if(o.theme==='emerald') o.theme='sand'; o.hero=o.hero||'sky'; o.v=4; } o.tasbih=Object.assign(clone(DEF.tasbih),o.tasbih); o.ui=Object.assign(clone(DEF.ui),o.ui); if(!o.bead23){ o.beadSnd='wood_soft'; o.bead23=1; } if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan=Object.assign(clone(DEF.adhan),o.adhan||{}); return o; } }catch(e){} return clone(DEF); }
+function load(){ try{ const r=localStorage.getItem(KEY); if(r){ const o=Object.assign(clone(DEF),JSON.parse(r)); if((o.v||0)<3){ o.method='auto'; o.v=3; } if((o.v||0)<4){ if(o.theme==='emerald') o.theme='sand'; o.hero=o.hero||'sky'; o.v=4; } o.tasbih=Object.assign(clone(DEF.tasbih),o.tasbih); o.ui=Object.assign(clone(DEF.ui),o.ui); if(!o.theme23){ o.theme='desert'; o.theme23=1; } if(!o.bead23){ o.beadSnd='wood_soft'; o.bead23=1; } if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan=Object.assign(clone(DEF.adhan),o.adhan||{}); return o; } }catch(e){} return clone(DEF); }
 function save(){ setTimeout(checkAch,60); S.updated=Date.now(); try{ syncServer(); natSync(); }catch(e){} const j=JSON.stringify(S); try{localStorage.setItem(KEY,j)}catch(e){} try{ if(tgv('6.9')&&j.length<4000) tg.CloudStorage.setItem(KEY,j,()=>{}); }catch(e){} }
 function cloudPull(){ try{ if(!tgv('6.9')) return; tg.CloudStorage.getItem(KEY,(err,val)=>{ if(err||!val) return; try{ const c=JSON.parse(val); if(c.updated>(S.updated||0)){ S=Object.assign(clone(DEF),c); render(); } }catch(e){} }); }catch(e){} }
 const isPro=()=>true; // приложение полностью бесплатное
@@ -201,7 +201,7 @@ const THEMES={
  sand:{ru:'Песок',bg:'#F4EEE3',bg2:'#FBF7F0',card:'#FFFDF8',card2:'#F1E8DA',bgc:'244 238 227',fgc:'30 38 33',accc:'169 82 46',gold:'#A9522E',gold2:'#8A3F20',onacc:'#FFFDF8',text:'#1E2621',muted:'#5F625C',muted2:'#85877F',tilef:'saturate(.7) sepia(.12)'}
 };
 let curTheme='emerald', previewT=null;
-function applyTheme(id){ const t=THEMES[id]||THEMES.emerald; curTheme=id; const st=document.documentElement.style; for(const k in t){ if(k!=='ru') st.setProperty('--'+k,t[k]); } document.documentElement.style.colorScheme=(id==='sand'||id==='white')?'light':'dark'; try{ const SA=NP('SafeArea'); if(SA) SA.setSystemBarsStyle({style:(id==='sand'||id==='white')?'LIGHT':'DARK'}); }catch(e){} applyTgColors(); }
+function applyTheme(id){ const t=THEMES[id]||THEMES.desert; curTheme=id; const st=document.documentElement.style; for(const k in t){ if(k!=='ru') st.setProperty('--'+k,t[k]); } document.documentElement.style.colorScheme=(id==='sand'||id==='white')?'light':'dark'; try{ const SA=NP('SafeArea'); if(SA) SA.setSystemBarsStyle({style:(id==='sand'||id==='white')?'LIGHT':'DARK'}); }catch(e){} applyTgColors(); }
 function applyTgColors(){ if(!tgv('6.1')) return; const t=THEMES[curTheme]||THEMES.emerald; try{ tg.setHeaderColor(t.bg); tg.setBackgroundColor(t.bg); if(tgv('7.10')) tg.setBottomBarColor(t.bg2); }catch(e){} }
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
@@ -246,9 +246,9 @@ function sfx(ev,vol){ const p=SPACKS[S.spack]?S.spack:'soft';
     if(W) play(W[0],W[1]); if(ev==='complete') play('mark',.7,.16); if(ev==='success') play('check',.7,.12,1.08); if(ev==='celebrate'){ play('pluck',.75,.2); play('pluck',.6,.36,1.26); } return; }
   const k=SPACKS[p].k; let n=PACKMAP[ev]; if(!n) return; if(Array.isArray(n)) n=n[Math.floor(Math.random()*n.length)]; play(k+'/'+n,(vol||1)*(SVOL[ev]||.5)); }
 function snd(k){ if(!S.sound) return; try{
-  if(k==='bead'){ const set=BEAD_SET[S.beadSnd], key=set?set[Math.floor(Math.random()*set.length)]:(S.beadSnd||'bead_soft'), r=.96+Math.random()*.08, v=set?.95:.75; if(document.getElementById('tbfs')) playSoft(key,v,r); else play(key,v,0,r); return; }
+  if(k==='bead'){ const set=BEAD_SET[S.beadSnd], key=set?set[Math.floor(Math.random()*set.length)]:(S.beadSnd||'bead_soft'), r=.96+Math.random()*.08, v=set?.95:.75; play(key,v,0,r); return; }
   if(k==='whoosh'){ play(Math.random()<.5?'swA':'swE',.42,0,.98+Math.random()*.04); return; }
-  if(k==='swipeIn'){ play('swB',.5,0,1); return; } if(k==='swipeOut'){ play('swC',.38,0,1); return; }
+  if(k==='swipeIn'){ play('swC',.38,0,1); return; } if(k==='swipeOut'){ play('swC',.38,0,1); return; }
   const M={tap:'tap',toggle:'toggleOn',toggleOff:'toggleOff',mark:'milestone',done:'complete',ok:'success',mark2:'mark',all:'celebrate',pop:'open',drop:'success',close:'close',warn:'warn',select:'select',swipe:'swipe'};
   sfx(M[k]||k); }catch(e){} }
 function hap(k){ if(!S.vibro) return; try{
@@ -359,15 +359,23 @@ const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now(
 /* ---------- боковое меню ---------- */
 const APPV='2.3-beta';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
+let dOpen=null;
+const DSEC_IC={'Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
+function drawerAcc(h){ const parts=h.split('<div class="dsec">'); let out=parts[0], tail='', secs=[];
+  parts.slice(1).forEach(p=>{ const name=p.slice(0,p.indexOf('</div>')); let body=p.slice(p.indexOf('</div>')+6); const di=body.indexOf('<p class="dver">'); if(di>=0){ tail=body.slice(di); body=body.slice(0,di); } secs.push([name,body]); });
+  let open=dOpen; if(open==null){ const ci=secs.findIndex(([n,b])=>b.includes('dli cur')); open=ci>=0?ci:0; }
+  secs.forEach(([n,b],i)=>{ const names=[...b.matchAll(/<span>([^<]+)<\/span>(?:<em>|<\/button>)/g)].map(m=>m[1]); const sub=names.slice(0,3).join(', ')+(names.length>3?'…':'');
+    out+=`<div class="dacc ${i===open?'open':''}" data-i="${i}"><button class="dah" data-a="dsec" data-v="${i}" aria-expanded="${i===open}"><span class="ico">${ic(DSEC_IC[n]||'list',18)}</span><span class="col" style="flex:1;min-width:0;gap:1px"><b>${n}</b><small>${esc(sub)}</small></span><span class="dch">${ic('chev',16,2)}</span></button><div class="dgrp"><div>${b}</div></div></div>`; });
+  return out+tail; }
 function drawerHTML(){ const cur=stack.length?'sub:'+stack[stack.length-1]:'tab:'+tab, it=(i,t,v,badge)=>`<button class="dli ${v===cur?'cur':''}" data-a="dgo" data-v="${v}"><span class="ico">${ic(i,18)}</span><span>${t}</span>${badge?`<em>${badge}</em>`:''}</button>`, np=nextPrayer(), ev=hEvents().list[0];
-  return `<button class="dx" data-a="drawerX" aria-label="Закрыть меню">${ic('plus',22,2)}</button><div class="dh"><span class="dlogo">${LOGO}</span><div class="col" style="gap:3px;min-width:0"><b>Намаз</b><span class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())} · ${esc(hijri())}</span></div></div>
+  return drawerAcc(`<button class="dx" data-a="drawerX" aria-label="Закрыть меню">${ic('plus',22,2)}</button><div class="dh"><span class="dlogo">${LOGO}</span><div class="col" style="gap:3px;min-width:0"><b>Намаз</b><span class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())} · ${esc(hijri())}</span></div></div>
   <button class="dnext" data-a="dgo" data-v="tab:home" style="width:calc(100% - 4px);text-align:left"><span class="muted" style="font-size:12px">Следующий намаз</span><b>${np.p.ru} · ${hm(np.at)}</b><span class="gold" style="font-size:12px;font-weight:800">${leftStr(np.left)}</span></button>
   <div class="dsec">Намаз</div>${it('home','Сегодня','tab:home')}${it('clock','Расписание на месяц','sub:month')}${it('chart','Статистика','sub:stats')}${it('list','Каза-намазы','sub:qada')}${it('bell','Азан и уведомления','sub:adhan')}
   <div class="dsec">Поклонение</div>${it('book','Азкары','tab:azkar')}${it('beads','Тасбих','tab:tasbih')}${it('sparkle','99 имён Аллаха','sub:names')}${it('star','Исламский календарь','sub:calendar',ev&&ev.days<=14?daysLeft(ev.days):'')}${it('moon','Пост','sub:fast',fastInfo().length?'сегодня':'')}${it('crescent','Рамадан','sub:ramadan',ramadanInfo().on?'идёт':'')}${it('star','Достижения','sub:ach')}${it('sun','Сунна-намазы','sub:sunnah')}
   <div class="dsec">Рядом и в пути</div>${it('mosque','Мечети и места для намаза','sub:mosques')}${it('compass','Кибла','sub:qibla')}${it('route','Намаз путника','sub:safar',S.travel?'вкл':'')}
   <div class="dsec">Садака</div>${it('heart','Сборы в Газу','tab:gaza')}${it('sparkle','Поддержать создателя','support')}
   <div class="dsec">Приложение</div>${CONFIG.beta?it('chat','Сообщить об ошибке','feedback','бета')+it('users','Чат тестеров','testersChat'):''}${it('user','Настройки','tab:profile')}${it('sparkle','Как пользоваться','tourStart')}${it('sound','Звуки','sounds')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
-  <p class="dver">«Намаз» ${APPV} · бесплатно и без рекламы<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`; }
+  <p class="dver">«Намаз» ${APPV} · бесплатно и без рекламы<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`); }
 function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySelector('.dp'); dp.innerHTML=drawerHTML(); dp.scrollTop=0; [...dp.children].forEach((e,i)=>{ e.style.transitionDelay=Math.round(Math.min(260,60+i*34*Math.pow(.86,i)))+'ms'; }); void dp.offsetWidth; d.classList.add('open'); d.setAttribute('aria-hidden','false'); snd('swipeIn'); hap('light'); try{ if(tgv('6.1')) tg.BackButton.show(); }catch(e){} }
 function closeDrawer(){ const d=document.getElementById('drawer'); if(!d.classList.contains('open')) return; [...d.querySelector('.dp').children].forEach(e=>{ e.style.transitionDelay='0ms'; }); d.classList.remove('open'); snd('swipeOut'); d.setAttribute('aria-hidden','true'); try{ if(tgv('6.1')&&!stack.length) tg.BackButton.hide(); }catch(e){} }
 const menuB=()=>`<button class="menub" data-a="drawer" aria-label="Меню">${ic('menu',22,2)}</button>`;
@@ -559,7 +567,7 @@ const SAFAR={
 let lastVK='', tab='home', stack=[], zkTab='after', zkCount={};
 const TABS=[['home','home','Сегодня'],['azkar','book','Азкары'],['tasbih','beads','Тасбих'],['gaza','heart','Сборы'],['profile','user','Профиль']];
 function go_t(t){ tab=t; stack=[]; render(); }
-function go(t){ const ch=tab!==t; if(ch){ snd('whoosh'); hap('select'); } tab=t; stack=[]; if(ch){ renderTabs(); requestAnimationFrame(()=>requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); })); } else { render(); window.scrollTo(0,0); } }
+function go(t){ const ch=tab!==t; if(ch){ hap('select'); } tab=t; stack=[]; if(ch){ renderTabs(); requestAnimationFrame(()=>requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); })); } else { render(); window.scrollTo(0,0); } }
 function push(s){ stack.push(s); render(); window.scrollTo(0,0); snd('tap'); hap('select'); }
 function pop(){ stack.pop(); render(); window.scrollTo(0,0); }
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
@@ -1352,6 +1360,7 @@ const A={
  adjSend:()=>{ if(!tg||!tg.initData) return; const L=loc(); const t=`Поправки времени: ${placeShort()} (${L.lat.toFixed(3)}, ${L.lng.toFixed(3)}), метод ${METHODS[curMethodKey()].short}, ${S.madhab==='shafii'?'шафиитский':'ханафитский'} Аср. `+PR.map(p=>p.ru+' '+((S.adj[p.id]||0)>0?'+':'')+(S.adj[p.id]||0)).join(', ');
    fetch(API()+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,text:t,kind:'adj',meta:{v:APPV,lat:L.lat,lng:L.lng,adj:S.adj,method:curMethodKey(),madhab:S.madhab}})}).then(r=>r.json()).then(d=>{ if(d&&d.ok===false) throw 0; toast('Спасибо! Поправки отправлены'); snd('ok'); hap('ok'); }).catch(()=>toast('Не отправилось — попробуй позже')); },
  drawer:()=>openDrawer(), drawerX:()=>closeDrawer(),
+ dsec:v=>{ const i=+v; dOpen=(dOpen===i||(dOpen==null&&document.querySelector('#drawer .dacc.open')?.dataset.i==v))?-1:i; document.querySelectorAll('#drawer .dacc').forEach(d=>{ const on=+d.dataset.i===dOpen; d.classList.toggle('open',on); d.querySelector('.dah').setAttribute('aria-expanded',on); }); hap('select'); snd('tap'); },
  dgo:v=>{ closeDrawer(); setTimeout(()=>{ const [k,x]=String(v).split(':');
    if(k==='tab') go(x); else if(k==='sub'){ tab='home'; stack=[]; push(x); } else if(v==='support') supportSheet(); else if(v==='sounds') soundSheet(); else if(v==='share') A.share(); else if(v==='shareTimes') shareTimes(); else if(v==='shareDay') shareDay(); else if(v==='privacy') openExt('https://namaz-treker.netlify.app/privacy.html'); else if(v==='feedback') feedbackSheet(); else if(v==='testersChat') A.testersChat(); },120); },
  setSpack:v=>{ S.spack=v; regPack(v); save(); loadSounds(); soundSheet(); setTimeout(()=>{ snd('mark2'); setTimeout(()=>snd('done'),380); },150); },
@@ -1460,14 +1469,14 @@ const A={
  setMethod:v=>{ S.method=v; save(); closeSheet(); render(); },
  adj:(v,el)=>{ S.adj[v]=(S.adj[v]||0)+(+el.dataset.d); save(); adjustSheet(); render(); hap('light'); },
  setTheme:v=>{ if(isPro()){ S.theme=v; save(); applyTheme(v); render(); snd('toggle'); hap('select'); return; }
-   applyTheme(v); render(); toast('Предпросмотр · темы доступны в PRO'); clearTimeout(previewT); previewT=setTimeout(()=>{ applyTheme(isPro()?S.theme:'emerald'); render(); },5000); },
+   applyTheme(v); render(); toast('Предпросмотр · темы доступны в PRO'); clearTimeout(previewT); previewT=setTimeout(()=>{ applyTheme(isPro()?S.theme:'desert'); render(); },5000); },
  uiToggle:v=>{ S.ui[v]=!S.ui[v]; save(); render(); snd('toggle'); hap('light'); },
  beadSheet:()=>sheet(`<h2 class="h1" style="margin-bottom:6px">Звук чёток</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Нажми, чтобы послушать</p><div class="list">${Object.entries(BEAD_SOUNDS).map(([k,l])=>`<button class="li" data-a="setBead" data-v="${k}"><span class="t">${l}</span>${S.beadSnd===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}</div>`),
  setBead:v=>{ S.beadSnd=v; save(); A.beadSheet(); snd('bead'); hap('light'); render(); },
  testSound:()=>{ unlockAudio(); const was=S.sound; S.sound=true; setTimeout(()=>{ snd('bead'); setTimeout(()=>snd('bead'),220); setTimeout(()=>snd('done'),480); S.sound=was;
    const st=AC?AC.state:'нет Web Audio', n=Object.values(BUF).filter(Boolean).length;
    toast(st==='running'&&n?'Звук работает. Не слышно — проверь беззвучный режим и громкость':'Звук запускается через запасной режим ('+st+', '+n+'/'+Object.keys(SOUNDS).length+')'); },120); hap('light'); },
- toggle:v=>{ S[v]=!S[v]; save(); if(v==='autoNight'){ syncNight(); if(!S.autoNight){ applyTheme(S.theme); try{applyTgColors()}catch(e){} } } render(); if(v==='soundSilent'){ setSession(); } if(v==='sound'&&S.sound) snd('bead'); else snd('toggle'); if(v==='vibro'&&S.vibro) hap('medium'); if(v==='demo'){ applyTheme(isPro()?S.theme:'emerald'); render(); toast(S.demo?'Демо PRO включено':'Демо PRO выключено'); } },
+ toggle:v=>{ S[v]=!S[v]; save(); if(v==='autoNight'){ syncNight(); if(!S.autoNight){ applyTheme(S.theme); try{applyTgColors()}catch(e){} } } render(); if(v==='soundSilent'){ setSession(); } if(v==='sound'&&S.sound) snd('bead'); else snd('toggle'); if(v==='vibro'&&S.vibro) hap('medium'); if(v==='demo'){ applyTheme(isPro()?S.theme:'desert'); render(); toast(S.demo?'Демо PRO включено':'Демо PRO выключено'); } },
  nudge:v=>{ const f=friends()[+v]; hap('medium'); snd('tap'); if(!CONFIG.apiUrl){ toast('Демо: '+f.name+' получил бы мягкое напоминание'); return; } fetch(CONFIG.apiUrl.replace(/\/$/,'')+'/nudge',{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':tg?tg.initData:''},body:JSON.stringify({to:f.id})}).then(()=>toast('Напоминание отправлено')).catch(()=>toast('Не получилось отправить')); },
  invite:()=>{ const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.id:'';
    const link=CONFIG.botAppUrl?CONFIG.botAppUrl+(uid?'?startapp=ref_'+uid:''):location.href.split('#')[0];
@@ -1494,8 +1503,9 @@ function afterFx(a,v,r,d){ const x=r.left+r.width/2, y=r.top+r.height/2;
   else if(a==='qada'&&+d<0) fxBurst(x,y,10);
   else if(a==='juz'&&S.khatm.includes(+v)) fxBurst(x,y,10,S.khatm.length===30);
   else if(a==='saveMapPt'||a==='key'||a==='custom') fxBurst(x,y,12); }
-document.addEventListener('click',e=>{ const el=e.target.closest('[data-a]'); if(!el) return; const f=A[el.dataset.a]; if(f){ e.preventDefault(); const a=el.dataset.a, v=el.dataset.v, d=el.dataset.d, sw=el.querySelector('.switch'), r=(sw||el).getBoundingClientRect(); f(v,el); try{ afterFx(a,v,r,d); }catch(_){} if(sw) swAnim(a,v,sw); } });
-function swAnim(a,v,old){ let n=old.isConnected?old:document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${CSS.escape(v)}"]`:''} .switch`); if(!n) return; n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); clearTimeout(n._at); n._at=setTimeout(()=>n.classList.remove('anim'),520); }
+document.getElementById('tabs').addEventListener('pointerdown',e=>{ const b=e.target.closest('button[data-a="tab"]'); if(!b||(e.pointerType==='mouse'&&e.button!==0)) return; e.preventDefault(); closeDrawer(); go(b.dataset.v); });
+document.addEventListener('click',e=>{ if(e.target.closest('#tabs button[data-a="tab"]')){ e.preventDefault(); return; } const el=e.target.closest('[data-a]'); if(!el) return; const f=A[el.dataset.a]; if(f){ e.preventDefault(); const a=el.dataset.a, v=el.dataset.v, d=el.dataset.d, sw=el.querySelector('.switch'), r=(sw||el).getBoundingClientRect(); f(v,el); try{ afterFx(a,v,r,d); }catch(_){} if(sw) swAnim(a,v,sw); } });
+function swAnim(a,v,old){ const kept=old.isConnected; let n=kept?old:document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${CSS.escape(v)}"]`:''} .switch`); if(!n) return; n.classList.toggle('fresh',!kept); n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); clearTimeout(n._at); n._at=setTimeout(()=>n.classList.remove('anim','fresh'),520); }
 document.addEventListener('submit',e=>{ const f=FORMS[e.target.dataset.f]; if(f){ e.preventDefault(); f(); } });
 document.addEventListener('input',e=>{ if(e.target.id==='addr') addrInput(); if(e.target.id==='cityq'){ const r=document.getElementById('cityres'); if(r) r.innerHTML=cityList(e.target.value); } const m={kin:'kerr',cz:'czerr',addr:'addrErr'}[e.target.id]; if(m){ const el=document.getElementById(m); if(el) el.textContent=''; } });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
@@ -1586,12 +1596,12 @@ function tourNext(){ snd('select'); hap('select'); tourI++; if(tourI>=TOUR.lengt
 function tourEnd(done){ const o=document.getElementById('tour'); if(o) o.remove(); tourI=-1; S.tourDone=1; save(); if(done){ snd('done'); hap('ok'); } }
 
 /* ---------- старт ---------- */
-function nightTheme(){ if(!S.autoNight) return S.theme; const T=today(), t=times(T.y,T.m,T.d); return (T.min>=t.isha*60||T.min<t.fajr*60)?'emerald':S.theme; }
+function nightTheme(){ if(!S.autoNight) return S.theme; const T=today(), t=times(T.y,T.m,T.d); return (T.min>=t.isha*60||T.min<t.fajr*60)?'desert':S.theme; }
 function syncNight(){ const want=nightTheme(); if(want!==curTheme){ applyTheme(want); try{ applyTgColors(); }catch(e){} } }
 function tick(){ try{ adhanCheck(); syncNight(); }catch(e){} if(tab!=='home'||stack.length) return; const np=nextPrayer(), n=document.getElementById('np-name'); if(!n) return;
   if(n.textContent!==np.p.ru){ render(); return; } document.getElementById('np-time').textContent=hm(np.at); document.getElementById('np-left').textContent=leftStr(np.left); paintSky(); }
 function init(){
-  regPack(S.spack||'soft'); applyTheme(isPro()?S.theme:'emerald'); setSession();
+  regPack(S.spack||'soft'); applyTheme(isPro()?S.theme:'desert'); setSession();
   if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes(); if(tgv('8.0')) tg.onEvent('activated',()=>setTimeout(gzResume,400)); }catch(e){} cloudPull(); }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }
   syncNight(); render(); if(NATIVE) applyTheme(curTheme);
