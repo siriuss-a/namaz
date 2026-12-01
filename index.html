@@ -376,12 +376,12 @@ a{color:var(--gold)}
 
 /* --- v2.3: нижнее меню с «пилюлей», свитчи, плавающее меню, подсказки, виджеты --- */
 #tabs .in{position:relative}
-#tabs .tpill{position:absolute;left:0;top:0;bottom:0;width:20%;pointer-events:none;transition:transform .44s cubic-bezier(.65,0,.35,1);will-change:transform}
+#tabs .tpill{position:absolute;left:0;top:0;bottom:0;width:20%;pointer-events:none;transition:transform .26s cubic-bezier(.32,.72,0,1);will-change:transform}
 #tabs .tpill:before{content:'';position:absolute;left:50%;top:50%;width:54px;height:40px;margin:-20px 0 0 -27px;border-radius:15px;background:var(--gold);box-shadow:0 6px 18px rgb(var(--accc) / .3)}
 #tabs .in.lb .tpill:before{width:66px;height:52px;margin:-26px 0 0 -33px;border-radius:17px}
-#tabs .tpill.mv:before{animation:pillSt .44s cubic-bezier(.65,0,.35,1)}
-@keyframes pillSt{45%{transform:scaleX(1.32) scaleY(.88)}100%{transform:none}}
-#tabs button{position:relative;z-index:1;transition:color .22s ease}
+#tabs .tpill.mv:before{animation:pillSt .26s cubic-bezier(.32,.72,0,1)}
+@keyframes pillSt{40%{transform:scaleX(1.18) scaleY(.92)}100%{transform:none}}
+#tabs button{position:relative;z-index:1;transition:color .16s ease}
 #tabs button.on{color:var(--onacc)}
 @media (prefers-reduced-motion:reduce){#tabs .tpill{transition:none}#tabs .tpill.mv:before{animation:none}}
 
@@ -405,10 +405,11 @@ a{color:var(--gold)}
 /* иконка: крестик ↔ галочка */
 .switch.im:before{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;z-index:1;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E") center/13px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E") center/13px no-repeat}
 .switch.im.on:before{transform:translateX(20px);background:var(--gold);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E")}
-.switch.im.anim:after,.switch.im.anim:before{animation:imOn .46s cubic-bezier(.23,1,.32,1)}
-.switch.im.anim:not(.on):after,.switch.im.anim:not(.on):before{animation:imOff .46s cubic-bezier(.23,1,.32,1)}
-@keyframes imOn{0%{transform:translateX(0) rotate(-180deg)}50%{transform:translateX(10px) rotate(-90deg) scale(.78)}100%{transform:translateX(20px) rotate(0)}}
-@keyframes imOff{0%{transform:translateX(20px) rotate(180deg)}50%{transform:translateX(10px) rotate(90deg) scale(.78)}100%{transform:translateX(0) rotate(0)}}
+.switch.im.anim:after,.switch.im.anim:before,.switch.im.anim:not(.on):after,.switch.im.anim:not(.on):before{transform-origin:50% 50%}
+.switch.im.anim:after,.switch.im.anim:before{animation:imOn .34s cubic-bezier(.23,1,.32,1)}
+.switch.im.anim:not(.on):after,.switch.im.anim:not(.on):before{animation:imOff .34s cubic-bezier(.23,1,.32,1)}
+@keyframes imOn{0%{transform:translateX(0) rotate(-120deg)}100%{transform:translateX(20px) rotate(0)}}
+@keyframes imOff{0%{transform:translateX(20px) rotate(120deg)}100%{transform:translateX(0) rotate(0)}}
 @media (prefers-reduced-motion:reduce){.switch.anim:after,.switch.anim:before,.switch.anim{animation:none!important}}
 
 /* плавающее боковое меню: открыто или закрыто, пальцем не тянется */
@@ -467,6 +468,22 @@ a{color:var(--gold)}
 .snb.opt{border-style:dashed}
 .snb.on{background:var(--gold);border-color:var(--gold);color:var(--onacc)}
 .snb.ph{visibility:hidden}
+
+/* тасбих: сцена с кольцом и чётками */
+.tbph{display:flex;gap:6px;margin-top:8px}.tbph i{width:22px;height:5px;border-radius:3px;background:rgb(var(--fgc) / .12);transition:background .3s,width .3s}.tbph i.done{background:rgb(var(--accc) / .55)}.tbph i.on{width:34px;background:var(--gold)}
+.tbstage{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;margin:10px auto 0;max-width:420px}
+.tbring{position:relative;flex:0 0 152px;height:152px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tbring svg{position:absolute;inset:0;transform:rotate(-90deg)}.tbring circle{fill:none;stroke-width:5}.tbring .bg{stroke:rgb(var(--fgc) / .08)}
+.tbring .fg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .3s cubic-bezier(.23,1,.32,1);filter:drop-shadow(0 0 6px rgb(var(--accc) / .35))}
+.tbring .tb-n{font-size:58px;line-height:1;position:relative;top:2px}.tbring .tbof{font-size:13px;color:var(--muted);margin-top:4px}
+.tbstage .beads{flex:1;height:330px;margin:0;max-width:170px}
+.beads .string{background:linear-gradient(rgb(var(--accc) / 0),rgb(var(--accc) / .55) 30%,rgb(var(--accc) / .55) 70%,rgb(var(--accc) / 0))}
+.beads .glow{position:absolute;left:50%;top:165px;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgb(var(--accc) / .22),rgb(var(--accc) / 0) 65%);pointer-events:none}
+.beads .focus{transition:transform .2s}
+.beads .focus.hit{animation:fHit .32s cubic-bezier(.23,1,.32,1)}
+@keyframes fHit{40%{transform:scale(1.12);box-shadow:0 0 34px rgb(var(--accc) / .5)}}
+.bead{box-shadow:0 10px 16px rgba(0,0,0,.35),inset 0 -5px 9px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.35)}
+@media (max-width:360px){.tbring{flex-basis:132px;height:132px}.tbring .tb-n{font-size:50px}}
 </style>
 </head>
 <body>
