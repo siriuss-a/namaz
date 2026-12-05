@@ -360,7 +360,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.5-beta';
+const APPV='2.6-beta';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -430,7 +430,7 @@ function allDoneGaza(amount,confirmed){ const w=document.createElement('div'); w
 
 /* ---------- достижения ---------- */
 const ACH=[
- ['first','Первый шаг','Отметил первый намаз','check',()=>Object.keys(S.log).length>0],
+ ['first','Первый шаг','Отметил первый намаз','check',()=>Object.keys(S.log).some(k=>doneCount(k)>0)],
  ['day5','Полный день','Все 5 намазов за день','sun',()=>Object.keys(S.log).some(k=>doneCount(k)===5)],
  ['week','Неделя','7 дней без пропусков','flame',()=>bestStreak()>=7],
  ['d30','Месяц','30 дней без пропусков','flame',()=>bestStreak()>=30],
@@ -463,7 +463,7 @@ function shareTimes(){ const T=today(), t=times(T.y,T.m,T.d); const lines=[`🕌
   lines.splice(2,0,`Восход — ${hm(t.sunrise)}`); shareApp(lines.join('\n')+'\n\nВсё время намаза, азан и кибла — в приложении «Намаз»:'); S.flags=S.flags||{}; S.flags.share=1; save(); }
 
 /* ---------- карточка «Мой день» для сторис (светлая) ---------- */
-function dayCard(){ const T=today(), t=times(T.y,T.m,T.d), lg=dayLog(T.key), done=doneCount(T.key), st=streak(), W=1080, H=1920, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+function dayCard(){ const T=pday(), t=T.t, lg=dayLog(T.key), done=doneCount(T.key), st=streak(), W=1080, H=1920, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#FBF3E6'); g.addColorStop(.55,'#F6E4CC'); g.addColorStop(1,'#EFC9A0'); x.fillStyle=g; x.fillRect(0,0,W,H);
   const sun=x.createRadialGradient(W*.78,H*.2,10,W*.78,H*.2,420); sun.addColorStop(0,'rgba(255,190,120,.55)'); sun.addColorStop(1,'rgba(255,190,120,0)'); x.fillStyle=sun; x.fillRect(0,0,W,H);
   x.fillStyle='rgba(176,83,42,.10)'; x.beginPath(); x.moveTo(0,H*.82); x.bezierCurveTo(W*.3,H*.74,W*.6,H*.86,W,H*.78); x.lineTo(W,H); x.lineTo(0,H); x.fill();
@@ -497,15 +497,36 @@ function tbFull(){ if(tab!=='tasbih') go('tasbih'); const w=document.createEleme
   document.body.appendChild(w); hap('medium'); }
 
 /* ---------- трекер ---------- */
+function dayTitle(k){ const d=new Date(k+'T00:00:00Z'), P=pday(), rel=k===P.key?'сегодня':k===keyAdd(P.key,-1)?'вчера':''; return `${d.getUTCDate()} ${MN[d.getUTCMonth()]}, ${WD[d.getUTCDay()].toLowerCase()}${rel?' · '+rel:''}`; }
+function daySheetHTML(k){ const P=pday(), isT=k===P.key, lg=dayLog(k), [y,m,d]=k.split('-').map(Number), t=times(y,m,d), ex=exDay(k), miss=PR.filter(p=>!lg[p.id]&&(!isT||t[p.id]*60<=P.min));
+  return `<h2 class="h1" style="margin-bottom:2px">${dayTitle(k)}</h2><p class="muted" style="font-size:13px;margin:0 0 14px">${ex?'Освобождение от намаза':doneCount(k)+' из 5 отмечено'}</p>
+  <div class="tr dtr ${ex?'off':''}">${PR.map(p=>{ const on=!!lg[p.id], fut=isT&&t[p.id]*60>P.min; return `<button data-a="dayTog" data-v="${k}|${p.id}" aria-pressed="${on}" ${fut||ex?'disabled':''}><span class="dot ${on?'done':''} ${fut&&!on?'future':''}">${on?ic('check',22,2.4):''}</span><span class="nm">${p.ru}</span><span class="tm">${hm(t[p.id])}</span></button>`; }).join('')}</div>
+  <button class="li" data-a="dayEx" data-v="${k}" style="margin-top:16px;padding:12px 2px;border:0;width:100%"><span class="ico">${ic('moon',18)}</span><div class="col" style="flex:1;text-align:left"><span class="t">Освобождение от намаза</span><span class="s" style="white-space:normal">${isT?'Для сестёр в дни хайда и нифаса. Пока включено, дни не ломают серию.':'В этот день намаз не был обязателен.'}</span></div><span class="switch ${ex?'on':''}"></span></button>
+  ${!ex&&!isT&&miss.length&&!lg.qd?`<button class="btn ghost" data-a="dayQada" data-v="${k}" style="margin-top:12px;height:46px">${ic('plus',17,2)}Пропущенные в каза: +${miss.length}</button>`:''}
+  ${lg.qd?`<p class="muted" style="font-size:12px;margin:12px 2px 0">Пропущенные этого дня уже добавлены в каза.</p>`:''}`; }
+function daySheet(k){ sheet(daySheetHTML(k)); }
+function dayRefresh(k){ const sb=document.querySelector('#sheet.open .sb'); if(sb){ const y=sb.scrollTop; sb.innerHTML='<div class="grab"></div>'+daySheetHTML(k); sb.scrollTop=y; } wDirty=true; }
+// карточка «Вчера не отмечены»: отметить задним числом или сразу отправить в каза
+function yCard(P){ const k=keyAdd(P.key,-1), lg=S.log[k]||{}; if(lg.rv||lg.qd||exDay(k)) return ''; const used=Object.keys(S.log).filter(x=>doneCount(x)>0).sort(); if(!used.length||used[0]>k) return ''; const miss=PR.filter(p=>!lg[p.id]); if(!miss.length) return '';
+  return `<div class="card ycard"><div class="between" style="gap:10px;align-items:flex-start"><b style="font-size:14px;line-height:1.35">Вчера не отмечены: ${miss.map(p=>p.ru).join(', ')}</b><button class="ycx" data-a="yDismiss" data-v="${k}" aria-label="Скрыть">${ic('x',16,2)}</button></div><p class="muted" style="font-size:12px;margin:4px 0 12px;line-height:1.45">Совершил — отметь. Пропустил — добавь в каза, чтобы не забыть восполнить.</p><div class="grid2"><button class="btn ghost" data-a="dayOpen" data-v="${k}" style="height:42px">${ic('check',16,2.2)}Отметить</button><button class="btn ghost" data-a="dayQada" data-v="${k}" style="height:42px">${ic('plus',16,2)}В каза +${miss.length}</button></div></div>`; }
+/* день намаза длится от Фаджра до следующего Фаджра: после полуночи Иша ещё не закончилась */
+function pday(){ const T=today(), t0=times(T.y,T.m,T.d);
+  if(T.min<t0.fajr*60){ const n=new Date(T.n.getTime()-864e5), y=n.getUTCFullYear(), m=n.getUTCMonth()+1, d=n.getUTCDate(); return {T,n,y,m,d,key:dkey(n),t:times(y,m,d),min:T.min+1440,shifted:true}; }
+  return {T,n:T.n,y:T.y,m:T.m,d:T.d,key:T.key,t:t0,min:T.min,shifted:false}; }
+const keyAdd=(k,dd)=>dkey(new Date(Date.parse(k+'T00:00:00Z')+dd*864e5));
+function exDay(k){ return !!((S.log[k]||{}).ex)||(!!S.exOn&&!!S.exFrom&&k>=S.exFrom&&k<=pday().key); }
+function exOff(){ if(!S.exOn) return; const end=pday().key; for(let k=S.exFrom,i=0;k&&k<end&&i<120;k=keyAdd(k,1),i++){ const d=S.log[k]=S.log[k]||{}; d.ex=1; } S.exOn=false; S.exFrom=null; }
+// что предложить отметить: текущий намаз, а между намазами (после восхода) — последний неотмеченный
+function markTarget(P,lg){ const cp=curPrayer(P.t,P); if(cp) return lg[cp.id]?null:cp; const past=PR.filter(p=>P.t[p.id]*60<=P.min&&!lg[p.id]); return past.length?past[past.length-1]:null; }
 const dayLog=k=>S.log[k]||{};
 const doneCount=k=>PR.filter(p=>dayLog(k)[p.id]).length;
-function streak(){ let n=0, d=now(); if(doneCount(dkey(d))===5) n=1; d=new Date(d.getTime()-864e5); for(let i=0;i<3650;i++){ if(doneCount(dkey(d))===5){n++; d=new Date(d.getTime()-864e5);} else break; } return n; }
-function bestStreak(){ const ks=Object.keys(S.log).sort(); let best=0,cur=0,prev=null; for(const k of ks){ if(doneCount(k)===5){ const dd=new Date(k+'T00:00:00Z'); cur=(prev&&dd-prev===864e5)?cur+1:1; prev=dd; best=Math.max(best,cur);} } return best; }
+function streak(){ const P=pday(); let n=(doneCount(P.key)===5&&!exDay(P.key))?1:0, k=keyAdd(P.key,-1); for(let i=0;i<3650;i++,k=keyAdd(k,-1)){ if(exDay(k)) continue; if(doneCount(k)===5) n++; else break; } return n; }
+function bestStreak(){ const ks=Object.keys(S.log).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort(); if(!ks.length) return 0; let best=0,cur=0; const end=pday().key; for(let k=ks[0],i=0;k<=end&&i<4000;k=keyAdd(k,1),i++){ if(exDay(k)) continue; if(doneCount(k)===5){ cur++; best=Math.max(best,cur); } else if(k!==end) cur=0; } return best; }
 
 /* ---------- иконки ---------- */
 const IC={
 clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', menu:'<path d="M4 7h16M4 12h11M4 17h16"/>', chat:'<path d="M4 5h16v11H9l-5 4z"/>',
-play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', pause:'<rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>', bookmark:'<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="1.6" fill="currentColor"/>', mosque:'<path d="M3.5 20.5h17M5.5 20.5v-6.5h13v6.5M7.5 14a4.5 4.5 0 0 1 9 0M12 6v3.5M10.5 20.5v-3a1.5 1.5 0 0 1 3 0v3M20 20.5V10l-.75-1.5L18.5 10"/>',
+play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', pause:'<rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>', x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', bookmark:'<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="1.6" fill="currentColor"/>', mosque:'<path d="M3.5 20.5h17M5.5 20.5v-6.5h13v6.5M7.5 14a4.5 4.5 0 0 1 9 0M12 6v3.5M10.5 20.5v-3a1.5 1.5 0 0 1 3 0v3M20 20.5V10l-.75-1.5L18.5 10"/>',
 home:'<path d="M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z"/>', book:'<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
 beads:'<circle cx="12" cy="5" r="2"/><circle cx="17.5" cy="9" r="2"/><circle cx="17.5" cy="15" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="6.5" cy="15" r="2"/><circle cx="6.5" cy="9" r="2"/>',
 heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
@@ -581,7 +602,9 @@ function go_t(t){ tab=t; stack=[]; render(); }
 function go(t){ const ch=tab!==t; if(ch){ const a=TABS.findIndex(x=>x[0]===tab), b=TABS.findIndex(x=>x[0]===t); navDir=b>a?'fr':'fl'; } if(ch){ hap('select'); } tab=t; stack=[]; if(ch){ renderTabs(); requestAnimationFrame(()=>requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); })); } else { render(); window.scrollTo(0,0); } }
 function push(s){ navDir='fr'; stack.push(s); window.scrollTo(0,0); render(); snd('tap'); hap('select'); }
 function pop(){ navDir='fl'; stack.pop(); render(); window.scrollTo(0,0); }
-function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
+function toast(t){ const el=document.getElementById('toast'); el.classList.remove('act'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
+// тост с кнопкой «Вернуть» — на случай случайного нажатия
+function toastUndo(t,fn){ const el=document.getElementById('toast'); el.innerHTML=`<span>${esc(t)}</span><button class="tundo">Вернуть</button>`; el.classList.add('show','act'); clearTimeout(el._t); el.querySelector('.tundo').onclick=e=>{ e.stopPropagation(); fn(); el.classList.remove('show','act'); hap('light'); }; el._t=setTimeout(()=>el.classList.remove('show','act'),4000); }
 let lastTabI=0, navDir='';
 addEventListener('resize',()=>{ const i=document.querySelector('#tabs .in'); if(i){ i._idx=null; renderTabs(); } });
 // «жидкая выпуклость»: при переходе капля растекается низким широким бугром от старой вкладки к новой, собирается и поднимается
@@ -651,7 +674,7 @@ const initials=n=>esc(String(n).trim().slice(0,1).toUpperCase());
 /* ---------- экраны ---------- */
 const VIEWS={
 home(){
-  const T=today(), t=times(T.y,T.m,T.d), np=nextPrayer(), lg=dayLog(T.key), done=doneCount(T.key), st=streak(), ram=ramOn(), fr=friends(), cp=curPrayer(t,T), fri=T.n.getUTCDay()===5;
+  const T=today(), P=pday(), t=P.t, np=nextPrayer(), lg=dayLog(P.key), done=doneCount(P.key), st=streak(), ram=ramOn(), fr=friends(), cp=curPrayer(t,P), mt=markTarget(P,lg), ex=exDay(P.key), fri=T.n.getUTCDay()===5, pfri=new Date(P.key+'T00:00:00Z').getUTCDay()===5;
   return `
   <div class="between" style="align-items:flex-end;margin-bottom:14px">
     <div class="row" style="gap:12px;align-items:center;min-width:0">${menuB()}<button class="col tap" data-a="city" style="text-align:left;gap:2px;min-width:0">
@@ -679,18 +702,20 @@ home(){
       <span class="time" id="np-time">${hm(np.at)}</span>
       <span class="pill" id="np-left" style="margin-top:8px">${leftStr(np.left)}</span>
       <span class="prog"><i style="width:${Math.max(4,Math.min(100,100-np.left/(6*60)*100)).toFixed(0)}%"></i></span>
-      ${cp&&!lg[cp.id]?`<button class="heromark" data-a="mark" data-v="${cp.id}">${ic('check',16,2.8)}Отметить ${cp.ru}</button>`:''}
+      ${mt&&!ex?`<button class="heromark" data-a="mark" data-v="${mt.id}">${ic('check',16,2.8)}Отметить ${mt.ru}</button>`:''}
     </div>
   </div>
-  ${(()=>{ if(!cp||lg[cp.id]) return ''; const left=Math.round(prayerEnd(t,cp.id)*60-T.min); return left>0&&left<=40?`<button class="banner tap warnb" data-a="mark" data-v="${cp.id}"><span>${ic('clock',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">До конца времени ${({fajr:'Фаджра',dhuhr:'Зухра',asr:'Асра',maghrib:'Магриба',isha:'Иши'})[cp.id]} ${left} мин</b><span style="font-size:12px;opacity:.85">Успей совершить — нажми, когда помолишься</span></div><span>${ic('check',20,2.4)}</span><i class="wl" style="width:${Math.round(left/40*100)}%"></i></button>`:''; })()}
+  ${(()=>{ if(!cp||lg[cp.id]||ex) return ''; const left=Math.round(prayerEnd(t,cp.id)*60-P.min); return left>0&&left<=40?`<button class="banner tap warnb" data-a="mark" data-v="${cp.id}"><span>${ic('clock',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">До конца времени ${({fajr:'Фаджра',dhuhr:'Зухра',asr:'Асра',maghrib:'Магриба',isha:'Иши'})[cp.id]} ${left} мин</b><span style="font-size:12px;opacity:.85">Успей совершить — нажми, когда помолишься</span></div><span>${ic('check',20,2.4)}</span><i class="wl" style="width:${Math.round(left/40*100)}%"></i></button>`:''; })()}
   ${ram?ramadanCard(t,T):''}
+  ${yCard(P)}
   <div class="card" style="margin-top:14px">
-    <div class="between" style="margin-bottom:10px"><b>Сегодня</b><button class="muted tap" data-a="shareDay" aria-label="Карточка дня для сторис" style="display:flex;margin-left:auto;margin-right:12px">${ic('share',17)}</button><button class="muted tap" data-a="push" data-v="month" style="font-size:13px;display:flex;align-items:center;gap:4px">${done===5?'Все 5 — МашаАллах':done+' из 5'} · месяц<span style="display:flex">${ic('chev',13,2)}</span></button></div>
+    <div class="between" style="margin-bottom:10px"><button class="tap daytl" data-a="dayOpen" aria-label="Отметки за день"><b>Сегодня</b><span style="display:flex;opacity:.5">${ic('chev',13,2)}</span></button><button class="muted tap" data-a="shareDay" aria-label="Карточка дня для сторис" style="display:flex;margin-left:auto;margin-right:12px">${ic('share',17)}</button><button class="muted tap" data-a="push" data-v="month" style="font-size:13px;display:flex;align-items:center;gap:4px">${done===5?'Все 5 — МашаАллах':done+' из 5'} · месяц<span style="display:flex">${ic('chev',13,2)}</span></button></div>
     <div class="todaybar"><i style="width:${done*20}%"></i></div>
-    <div class="tr">${PR.map((p,i)=>{ const isDone=!!lg[p.id], started=t[p.id]*60<=T.min, isNext=!np.tomorrow&&np.i===i;
+    ${P.shifted?`<p class="muted" style="font-size:12px;margin:-4px 0 10px">День намаза длится до Фаджра — Ишу ещё можно отметить.</p>`:''}
+    ${ex?`<div class="exb"><span class="ico">${ic('moon',20)}</span><div class="col" style="flex:1;gap:2px"><b style="font-size:14px">Освобождение от намаза</b><span class="muted" style="font-size:12px">Эти дни не ломают серию</span></div><button class="chip" data-a="exOff">Закончилось</button></div>`:`<div class="tr">${PR.map((p,i)=>{ const isDone=!!lg[p.id], started=t[p.id]*60<=P.min, isNext=!P.shifted&&!np.tomorrow&&np.i===i;
       return `<button data-a="mark" data-v="${p.id}" aria-pressed="${isDone}" aria-label="${p.ru}, ${hm(t[p.id])}${isDone?', выполнен':''}">
         <span class="dot ${isDone?'done':''} ${isNext&&!isDone?'next':''} ${!started&&!isDone?'future':''}" id="dot-${p.id}">${isDone?ic('check',22,2.4):''}</span>
-        <span class="nm" ${isNext?'style="color:var(--gold)"':''}>${p.ru}</span><span class="tm">${hm(t[p.id])}</span>${S.travel&&p.rk===4?`<span class="rk">2 рак.</span>`:''}</button>`;}).join('')}</div>
+        <span class="nm" ${isNext?'style="color:var(--gold)"':''}>${p.ru}</span><span class="tm">${hm(t[p.id])}</span>${S.travel&&p.rk===4?`<span class="rk">2 рак.</span>`:pfri&&p.id==='dhuhr'?`<span class="rk">джума</span>`:''}</button>`;}).join('')}</div>`}
     <div class="between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font-size:13px"><span class="muted">Восход</span><span>${hm(t.sunrise)}</span></div>
   </div>
   ${(()=>{ const fi=fastInfo(); if(!fi.length) return ''; const on=!!(S.fast.log||{})[T.key]; return `<button class="card row tap" data-a="fastToday" style="width:100%;margin-top:12px;gap:12px;text-align:left;align-items:center"><span class="ico" style="width:44px;height:44px;border-radius:14px">${ic('moon',20)}</span><div class="col" style="flex:1;gap:2px"><span class="muted" style="font-size:12px">${esc(fi.join(' · '))} — желательный пост</span><b style="font-size:15px">${on?'Ты постишься сегодня — МашаАллах':'Я пощусь сегодня'}</b></div><span class="switch ${on?'on':''}"></span></button>`; })()}
@@ -815,7 +840,7 @@ function ramadanCard(t,T){ const toIftar=t.maghrib*60-T.min, toSuhur=t.fajr*60-T
    <div class="between" style="margin-bottom:10px"><b class="row" style="gap:8px"><span class="gold" style="display:flex">${ic('crescent',18)}</span>Рамадан${ramadanInfo().on?' · день '+ramadanInfo().day:''}</b><span class="chev">${ic('chev',16)}</span></div>
    <div class="grid2"><div class="col"><span class="muted" style="font-size:12px">Сухур до</span><span class="serif" style="font-size:28px;font-weight:600">${hm(t.fajr)}</span>${toSuhur>0?`<span class="gold" style="font-size:12px;font-weight:700">${leftStr(toSuhur)}</span>`:''}</div>
    <div class="col"><span class="muted" style="font-size:12px">Ифтар в</span><span class="serif" style="font-size:28px;font-weight:600">${hm(t.maghrib)}</span>${iftarNext?`<span class="gold" style="font-size:12px;font-weight:700">${leftStr(toIftar)}</span>`:''}</div></div></button>`; }
-function zkKey(){ return zkTab+':'+(zkTab==='after'?'':today().key); }
+function zkKey(){ return zkTab+':'+(zkTab==='after'?'':pday().key); }
 function cnt(i){ return ((zkTab==='after'?zkCount:S.zk)[zkKey()]||{})[i]||0; }
 function zkCard(z,i,timed){ const n=z.n||1, c=cnt(i), can=!timed||isPro();
   return `<article class="zk"><div class="between"><b style="font-size:14px">${esc(z.t)}</b><span class="muted" style="font-size:12px">${n>1?'×'+n:''}</span></div>
@@ -1039,19 +1064,21 @@ jamaat(){ const fr=friends(), demo=!CONFIG.apiUrl;
     <div class="col" style="align-items:flex-end;gap:4px"><span style="font-size:12px;font-weight:800;color:${f.today===5?'var(--gold)':'var(--muted)'}">${f.today}/5</span>${f.today<5?`<button class="chip" style="height:30px;padding:0 10px;font-size:12px" data-a="nudge" data-v="${i}">${ic('hand',14)}Напомнить</button>`:''}</div></div>`).join('')||`<div class="li"><span class="muted">Пока никого нет</span></div>`}</div>
   <button class="btn gold" data-a="invite" style="margin-top:14px">${ic('share',18,2)}Пригласить в Telegram</button>
   <p class="muted" style="font-size:12px;margin:14px 4px 0">Друзья видят только серию и сколько намазов отмечено сегодня — без подробностей.</p>`; },
-stats(){ const T=today(); const cells=[]; let sum=0, full=0;
-  for(let i=27;i>=0;i--){ const k=dkey(new Date(T.n.getTime()-i*864e5)), c=doneCount(k); sum+=c; if(c===5) full++; cells.push(c); }
-  const week=cells.slice(-7).reduce((a,b)=>a+b,0);
+stats(){ const P=pday(), cells=[], first=Object.keys(S.log).filter(k=>doneCount(k)>0||exDay(k)).sort()[0]||P.key; let sum=0, full=0, act=0;
+  // дни до начала пользования приложением не считаем пропусками
+  for(let i=27;i>=0;i--){ const k=keyAdd(P.key,-i), c=doneCount(k), e=exDay(k)||k<first; if(!e){ sum+=c; act++; if(c===5) full++; } cells.push([k,c,e,k<first]); }
+  const w7=cells.slice(-7), week=w7.filter(x=>!x[2]).reduce((a,x)=>a+x[1],0), wDen=w7.filter(x=>!x[2]).length*5;
   return topBar('Статистика','последние 4 недели')+`
   <div class="grid2">
-    <div class="card"><span class="muted" style="font-size:12px">За 7 дней</span><div class="serif" style="font-size:34px;font-weight:600">${week}<span class="muted" style="font-size:16px"> / 35</span></div></div>
-    <div class="card"><span class="muted" style="font-size:12px">За 28 дней</span><div class="serif" style="font-size:34px;font-weight:600">${Math.round(sum/140*100)}%</div></div>
+    <div class="card"><span class="muted" style="font-size:12px">За 7 дней</span><div class="serif" style="font-size:34px;font-weight:600">${week}<span class="muted" style="font-size:16px"> / ${wDen}</span></div></div>
+    <div class="card"><span class="muted" style="font-size:12px">За 28 дней</span><div class="serif" style="font-size:34px;font-weight:600">${act?Math.round(sum/(act*5)*100):0}%</div></div>
     <div class="card"><span class="muted" style="font-size:12px">Полных дней</span><div class="serif" style="font-size:34px;font-weight:600">${full}</div></div>
     <div class="card"><span class="muted" style="font-size:12px">Рекорд серии</span><div class="serif" style="font-size:34px;font-weight:600">${Math.max(bestStreak(),streak())}</div></div>
   </div>
-  <div class="card" style="margin-top:12px"><div class="between" style="margin-bottom:12px"><b>Карта намазов</b><span class="muted" style="font-size:12px">ярче — больше</span></div>
-  <div class="heat">${cells.map(c=>`<i style="background:rgb(var(--accc) / ${c===0?.08:.18+c*.16})" title="${c} из 5"></i>`).join('')}</div></div>
-  <div class="card" style="margin-top:12px"><b>По намазам</b><div class="stack" style="margin-top:12px">${PR.map(p=>{ let n=0; for(let i=0;i<28;i++){ if(dayLog(dkey(new Date(T.n.getTime()-i*864e5)))[p.id]) n++; } return `<div><div class="between" style="font-size:13px;margin-bottom:6px"><span>${p.ru}</span><span class="muted">${n} / 28</span></div><div class="bar"><i style="width:${Math.round(n/28*100)}%"></i></div></div>`; }).join('')}</div></div>`; },
+  <div class="card" style="margin-top:12px"><div class="between" style="margin-bottom:12px"><b>Карта намазов</b><span class="muted" style="font-size:12px">нажми на день</span></div>
+  <div class="heat hcal">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<b>${x}</b>`).join('')}${'<span></span>'.repeat((new Date(cells[0][0]+'T00:00:00Z').getUTCDay()+6)%7)}${cells.map(([k,c,e,pre])=>`<button data-a="dayOpen" data-v="${k}" class="${k===P.key?'td':''} ${pre?'pre':e?'ex':''}" style="--a:${c===0?.08:.18+c*.16}" aria-label="${dayTitle(k)}: ${e?'освобождение':c+' из 5'}">${+k.slice(8)}</button>`).join('')}</div>
+  <p class="muted" style="font-size:11px;margin:10px 0 0">Ярче — больше намазов. Пунктир — освобождение. Забыл отметить — нажми на день и поправь.</p></div>
+  <div class="card" style="margin-top:12px"><b>По намазам</b><div class="stack" style="margin-top:12px">${PR.map(p=>{ let n=0; cells.forEach(([k,,e])=>{ if(!e&&dayLog(k)[p.id]) n++; }); return `<div><div class="between" style="font-size:13px;margin-bottom:6px"><span>${p.ru}</span><span class="muted">${n} / ${act}</span></div><div class="bar"><i style="width:${act?Math.round(n/act*100):0}%"></i></div></div>`; }).join('')}</div></div>`; },
 qada(){ const rows=qadaRows(), total=rows.reduce((a,[k])=>a+(S.qada[k]||0),0);
   return topBar('Каза-намазы','учёт пропущенных')+`
   <div class="card col" style="align-items:center;margin-bottom:12px;padding:22px"><span class="muted" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase">Осталось восполнить</span><span class="serif" id="qTot" style="font-size:60px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums">${total}</span><span class="muted" id="qTotW" style="font-size:13px">${plural(total,'намаз','намаза','намазов')}</span></div>
@@ -1331,12 +1358,12 @@ let fbKind='bug';
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('book','<b>Коран</b> — текст мусхафа, цвета таджвида, перевод Кулиева, тафсир ас-Саади и четыре чтеца.')}
-   ${li('list','<b>Арабский алфавит</b> — буквы, формы, произношение и озвучка.')}
-   ${li('moon','<b>Тема: Авто · День · Ночь</b> — в «Авто» после Магриба включается тёмная.')}
-   ${li('chart','<b>Каза-намазы</b> — число можно вписать сразу или посчитать по годам.')}
-   ${li('users','<b>Четыре мазхаба</b> — добавлены маликитский и ханбалитский: сунна-намазы и намаз путника по их правилам.')}
-   ${li('menu','<b>Нижнее меню</b> — плавающая кнопка; держи палец и веди по меню, вкладка откроется, когда отпустишь.')}
+   ${li('clock','<b>День намаза — до Фаджра.</b> После полуночи Ишу ещё можно отметить, а Фаджр не пропадает с главной после восхода.')}
+   ${li('check','<b>Отметки задним числом.</b> Нажми «Сегодня» или любой день в статистике и поправь.')}
+   ${li('plus','<b>Вчера не отмечены?</b> Утром приложение спросит: отметить или сразу добавить в каза.')}
+   ${li('moon','<b>Освобождение от намаза</b> для сестёр: эти дни не ломают серию и не портят статистику.')}
+   ${li('reset','<b>Случайно сняли отметку</b> — кнопка «Вернуть».')}
+   ${li('crescent','<b>Пятница:</b> у Зухра подпись «джума».')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function soundSheet(){ regPack(S.spack); sheet(`<h2 class="h1" style="margin-bottom:4px">Звуки</h2><p class="muted" style="font-size:13px;margin:0 0 14px">Нажми на набор — сразу услышишь, как он звучит. Чётки звучат отдельно — их звук в настройках тасбиха.</p>
   ${Object.entries(SPACKS).map(([k,p])=>`<button class="spk ${S.spack===k?'on':''}" data-a="setSpack" data-v="${k}"><span class="rad"></span><div class="col" style="flex:1;gap:2px"><b style="font-size:15px">${p.ru}</b><span class="muted" style="font-size:12px">${p.d}</span></div>${ic('sound',18)}</button>`).join('')}
@@ -1397,7 +1424,7 @@ function customSheet(){ sheet(`<h2 class="h1" style="margin-bottom:14px">Сво�
 let applyTimes=true;
 const A={
  tab:v=>go(v), back:()=>pop(), push:v=>push(v), closeSheet,
- sunTog:v=>{ const k=today().key; S.sun=S.sun||{}; const d=S.sun[k]=S.sun[k]||{}; if(d[v]) delete d[v]; else d[v]=1; save(); render(); if(d[v]){ const st=sunStat(); if(st.md===st.m){ snd('done'); hap('ok'); fxBurst(innerWidth/2,innerHeight/3,14,true); } else { snd('mark2'); hap('light'); } } else snd('toggleOff'); },
+ sunTog:v=>{ const k=pday().key; S.sun=S.sun||{}; const d=S.sun[k]=S.sun[k]||{}; if(d[v]) delete d[v]; else d[v]=1; save(); render(); if(d[v]){ const st=sunStat(); if(st.md===st.m){ snd('done'); hap('ok'); fxBurst(innerWidth/2,innerHeight/3,14,true); } else { snd('mark2'); hap('light'); } } else snd('toggleOff'); },
  wSheet:()=>wSheet(),
  wTog:v=>{ const w=S.ui.w, i=w.indexOf(v); if(i>=0) w.splice(i,1); else w.push(v); save(); const n=document.querySelector(`#wlist [data-v="${v}"] .switch`); if(n) n.classList.toggle('on',w.includes(v)); snd(w.includes(v)?'toggle':'toggleOff'); hap('select'); wDirty=true; },
  tourStart:()=>tourStart(),
@@ -1480,14 +1507,14 @@ const A={
  mqYes:v=>mqVote(v,'yes'), mqFlag:v=>mqVote(v,'flag'),
  city:citySheet, madhab:()=>madhabSheet(false), method:methodSheet, adjust:adjustSheet,
  azkarAfter:()=>{ zkTab='after'; go('azkar'); },
- mark:v=>{ const T=today(), t=times(T.y,T.m,T.d); if(t[v]*60>T.min&&!(S.log[T.key]||{})[v]){ toast('Время этого намаза ещё не наступило'); hap('warn'); return; }
-   const d=S.log[T.key]=S.log[T.key]||{}; d[v]=!d[v]; if(!d[v]) delete d[v]; save();
+ mark:v=>{ const P=pday(), T={key:P.key}; if(P.t[v]*60>P.min&&!(S.log[P.key]||{})[v]){ toast('Время этого намаза ещё не наступило'); hap('warn'); return; }
+   const d=S.log[P.key]=S.log[P.key]||{}; d[v]=!d[v]; if(!d[v]) delete d[v]; save(); if(!d[v]) toastUndo('Отметка снята',()=>{ (S.log[P.key]=S.log[P.key]||{})[v]=true; save(); render(); });
    if(d[v]){ snd('mark2'); hap('medium'); } else { snd('tap'); hap('light'); }
    render(); const el=document.getElementById('dot-'+v); if(el&&d[v]){ el.classList.add('pop'); fxAt(el,12); }
    if(doneCount(T.key)===5&&d[v]) setTimeout(allDone,420); },
  zkTab:v=>{ zkTab=v; render(); hap('select'); snd('tap'); },
  zk:v=>{ const i=+v, z=AZKAR[zkTab][i], n=z.n||1, k=zkKey(), store=zkTab==='after'?zkCount:S.zk; const o=store[k]=store[k]||{}; o[i]=(o[i]||0)+1; if(o[i]>n) o[i]=0;
-   if(zkTab!=='after'){ for(const kk in S.zk) if(kk.split(':')[1]!==today().key) delete S.zk[kk]; save(); }
+   if(zkTab!=='after'){ for(const kk in S.zk) if(kk.split(':')[1]!==pday().key) delete S.zk[kk]; save(); }
    if(zkTab==='morning'&&AZKAR.morning.every((z,j)=>((store[k]||{})[j]||0)>=(z.n||1))){ S.flags=S.flags||{}; if(!S.flags.azm){ S.flags.azm=1; save(); } }
    if(o[i]===n){ snd('done'); hap('ok'); } else { snd('bead'); hap('light'); } render(); if(o[i]===n){ const b=document.querySelector(`[data-a="zk"][data-v="${i}"]`); if(b){ b.classList.add('pop'); fxAt(b,10); } } },
  target:v=>{ S.tasbih.target=+v; S.tasbih.n=0; save(); render(); snd('tap'); hap('select'); },
@@ -1496,6 +1523,12 @@ const A={
  useCustom:v=>{ S.tasbih.customSel=+v; S.tasbih.n=0; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); },
  useStd:()=>{ S.tasbih.customSel=null; S.tasbih.n=0; S.tasbih.phase=0; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); },
  travel:()=>{ S.travel=!S.travel; save(); render(); hap('medium'); snd('tap'); },
+ dayOpen:v=>daySheet(v||pday().key),
+ dayTog:v=>{ const [k,id]=v.split('|'), d=S.log[k]=S.log[k]||{}; if(d[id]) delete d[id]; else d[id]=true; save(); if(d[id]){ snd('mark2'); hap('medium'); } else { snd('tap'); hap('light'); } dayRefresh(k); if(k===pday().key&&doneCount(k)===5&&d[id]) setTimeout(allDone,420); },
+ dayEx:v=>{ const k=v, P=pday(); if(k===P.key){ if(S.exOn) exOff(); else { S.exOn=true; S.exFrom=k; } } else { const d=S.log[k]=S.log[k]||{}; if(d.ex) delete d.ex; else d.ex=1; } save(); hap('select'); snd('toggle'); dayRefresh(k); },
+ exOff:()=>{ exOff(); save(); render(); hap('ok'); toast('Режим освобождения выключен'); },
+ dayQada:v=>{ const k=v, lg=S.log[k]=S.log[k]||{}, miss=PR.filter(p=>!lg[p.id]); if(!miss.length) return; miss.forEach(p=>{ S.qada[p.id]=(S.qada[p.id]||0)+1; }); lg.qd=1; lg.rv=1; save(); hap('ok'); snd('done'); toast('В каза добавлено: '+miss.length); if(document.querySelector('#sheet.open')) dayRefresh(k); else render(); },
+ yDismiss:v=>{ const d=S.log[v]=S.log[v]||{}; d.rv=1; save(); render(); hap('light'); },
  qOpen:v=>{ const [n,a]=String(v).split(':').map(Number); if(!n) return; const same=stack[stack.length-1]==='sura'; qN=n; qJump=a||0; qS().last={n,a:a||1}; save(); closeSheet(); if(same){ navDir=''; render(); if(!qJump) window.scrollTo(0,0); } else push('sura'); },
  qRetry:()=>render(),
  qMode:(v,el)=>{ const q=qS(); if(q.mode===v) return; const k=qTopAyah(); q.mode=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=v==='mushaf'?1:0; sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); } hap('select'); setTimeout(()=>{ qJump=k; render(); },200); },
@@ -1658,7 +1691,7 @@ const qRep={t:null,used:false};
 document.addEventListener('pointerdown',e=>{ const b=e.target.closest('.qc button[data-a="qada"]'); if(!b) return; qRep.used=false; clearTimeout(qRep.t); let n=0;
   const run=()=>{ const step=n<8?1:n<20?5:10; if(!qadaStep(b.dataset.v,step*(+b.dataset.d))){ return; } qRep.used=true; n++; qRep.t=setTimeout(run,n<8?120:n<20?90:70); };
   qRep.t=setTimeout(run,420); const stop=()=>{ clearTimeout(qRep.t); if(qRep.used) save(); removeEventListener('pointerup',stop); removeEventListener('pointercancel',stop); }; addEventListener('pointerup',stop); addEventListener('pointercancel',stop); });
-function sunToday(){ const k=today().key; S.sun=S.sun||{}; return S.sun[k]||{}; }
+function sunToday(){ const k=pday().key; S.sun=S.sun||{}; return S.sun[k]||{}; }
 function sunStat(){ const set=sunSet(), d=sunToday(); let all=0,done=0,m=0,md=0; for(const p in set) set[p].forEach((x,j)=>{ all++; if(d[sunKey(p,j)]) done++; if(x[2]){ m++; if(d[sunKey(p,j)]) md++; } }); return {all,done,m,md}; }
 SUB.sunnah=function(){ const set=sunSet(), d=sunToday(), st=sunStat();
   return topBar('Сунна-намазы','ратибат — до и после фарда')+`
@@ -1781,7 +1814,7 @@ const WIDGETS={
  names:{i:'sparkle',t:'Имя Аллаха на сегодня',sub:'names',v:()=>{ const T=today(), n=ASMA[(T.y*372+T.m*31+T.d)%ASMA.length]; return `<span class="wv">${esc(n[1])}</span>`; }},
  fast:{i:'moon',t:'Пост',sub:'fast',v:()=>{ const fi=fastInfo(); return `<span class="wv">${fi.length?esc(fi.join(' · '))+' — сегодня':'Понедельник, четверг и белые дни'}</span>`; }},
  ramadan:{i:'crescent',t:'Рамадан',sub:'ramadan',v:()=>`<span class="wv">${ramadanInfo().on?'Идёт Рамадан':'Сухур, ифтар, хатм'}</span>`},
- stats:{i:'chart',t:'Статистика',sub:'stats',v:()=>{ let n=0; for(let i=0;i<7;i++) n+=doneCount(dkey(new Date(now().getTime()-i*864e5))); return `<span class="wv">${n} из 35 намазов за неделю</span>`; }},
+ stats:{i:'chart',t:'Статистика',sub:'stats',v:()=>{ let n=0; const P0=pday(); for(let i=0;i<7;i++) n+=doneCount(keyAdd(P0.key,-i)); return `<span class="wv">${n} из 35 намазов за неделю</span>`; }},
  qada:{i:'list',t:'Каза-намазы',sub:'qada',v:()=>{ const q=S.qada||{}; const n=Object.values(q).reduce((a,b)=>a+(+b||0),0); return `<span class="wv">${n?n+' осталось восполнить':'Учёт пропущенных'}</span>`; }},
  ach:{i:'flame',t:'Достижения',sub:'ach',v:()=>`<span class="wv">${ACH.filter(a=>(S.ach||{})[a[0]]).length} из ${ACH.length} открыто</span>`},
  adhan:{i:'bell',t:'Азан и уведомления',sub:'adhan',v:()=>`<span class="wv">${S.notify?'Бот присылает азан':'Голоса азана, напоминания'}</span>`},
@@ -1842,6 +1875,8 @@ function isNightNow(){ const T=today(), t=times(T.y,T.m,T.d); return T.min>=t.ma
 function themeFor(){ const m=S.mode||'auto', d=THEMES[S.dayTheme]?S.dayTheme:'white', n=THEMES[S.nightTheme]?S.nightTheme:'desert'; return m==='day'?d:m==='night'?n:(isNightNow()?n:d); }
 const nightTheme=themeFor;
 function syncNight(pt,instant){ const want=nightTheme(); if(want!==curTheme){ if(instant||!lastVK){ applyTheme(want); try{ applyTgColors(); }catch(e){} return; } themeReveal(()=>{ applyTheme(want); try{ applyTgColors(); }catch(e){} },pt||{x:innerWidth/2,y:0},()=>{ if(tab==='home'&&!stack.length) paintSky(); }); } }
+// вернулся в приложение спустя время — сразу показываем актуальный день и намаз
+let hidAt=0; document.addEventListener('visibilitychange',()=>{ if(document.hidden){ hidAt=Date.now(); return; } if(hidAt&&Date.now()-hidAt>60e3&&!document.querySelector('#sheet.open')){ try{ render(); }catch(e){} } });
 function tick(){ try{ adhanCheck(); syncNight(); }catch(e){} if(tab!=='home'||stack.length) return; const np=nextPrayer(), n=document.getElementById('np-name'); if(!n) return;
   if(n.textContent!==np.p.ru){ render(); return; } document.getElementById('np-time').textContent=hm(np.at); document.getElementById('np-left').textContent=leftStr(np.left); paintSky(); }
 function applyStyle(){ const g=(S.ui.style||'glass')==='glass'; document.body.classList.toggle('hs-glass',g); document.body.classList.toggle('hs-arT',g); }
