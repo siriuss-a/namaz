@@ -179,13 +179,13 @@ const KAABA={lat:21.4225,lng:39.8262};
 /* ---------- состояние ---------- */
 const KEY='namaz_v1';
 const DEF={ v:4, onboarded:false, city:'krasnodar', geo:null, qloc:null, method:'auto', madhab:'hanafi', adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},
-  log:{}, pro:false, proUntil:null, demo:false, sound:true, vibro:true, theme:'desert', mode:'auto', dayTheme:'white', nightTheme:'desert', mode25:1, hero:'sky', spack:'soft', az:false, fri:true, autoNight:false, fast:{log:{},qada:0}, ach:{}, flags:{}, beadSnd:'wood_soft', soundSilent:false, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['quran','sunnah','calendar'],style:'glass'}, ramPreview:false, khatm:[],
+  log:{}, pro:false, proUntil:null, demo:false, sound:true, vibro:true, theme:'desert', mode:'auto', dayTheme:'white', nightTheme:'desert', mode25:1, hero:'sky', spack:'soft', az:false, fri:true, autoNight:false, fast:{log:{},qada:0}, ach:{}, flags:{}, beadSnd:'wood_soft', soundSilent:false, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['timeline','ayah','quran','sunnah','calendar'],style:'glass'}, ramPreview:false, khatm:[],
   tasbih:{n:0,target:33,phase:0,total:0,custom:[],customSel:null}, zk:{}, qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0,witr:0},
   travel:false, remind:{on:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},before:0}, adhan:{voice:'',app:true}, notify:false, celebrate:false, updated:0 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=load();
 const isLightT=id=>id==='white'||id==='sand';
-function load(){ try{ const r=localStorage.getItem(KEY); if(r){ const o=Object.assign(clone(DEF),JSON.parse(r)); if((o.v||0)<3){ o.method='auto'; o.v=3; } if((o.v||0)<4){ if(o.theme==='emerald') o.theme='sand'; o.hero=o.hero||'sky'; o.v=4; } o.tasbih=Object.assign(clone(DEF.tasbih),o.tasbih); o.ui=Object.assign(clone(DEF.ui),o.ui); if(!o.q25){ if(Array.isArray(o.ui.w)&&!o.ui.w.includes('quran')) o.ui.w.unshift('quran'); o.q25=1; } if(!o.theme23){ o.theme='desert'; o.theme23=1; } if(!o.bead23){ o.beadSnd='wood_soft'; o.bead23=1; } if(!o.mode25){ const lt=isLightT(o.theme); o.dayTheme=lt?o.theme:'white'; o.nightTheme=lt?'desert':o.theme; o.mode=o.autoNight?'auto':(lt?'day':'night'); o.mode25=1; } if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan=Object.assign(clone(DEF.adhan),o.adhan||{}); return o; } }catch(e){} return clone(DEF); }
+function load(){ try{ const r=localStorage.getItem(KEY); if(r){ const o=Object.assign(clone(DEF),JSON.parse(r)); if((o.v||0)<3){ o.method='auto'; o.v=3; } if((o.v||0)<4){ if(o.theme==='emerald') o.theme='sand'; o.hero=o.hero||'sky'; o.v=4; } o.tasbih=Object.assign(clone(DEF.tasbih),o.tasbih); o.ui=Object.assign(clone(DEF.ui),o.ui); if(!o.q25){ if(Array.isArray(o.ui.w)&&!o.ui.w.includes('quran')) o.ui.w.unshift('quran'); o.q25=1; } if(!o.q27){ if(Array.isArray(o.ui.w)){ ['ayah','timeline'].forEach(k=>{ if(!o.ui.w.includes(k)) o.ui.w.unshift(k); }); } o.q27=1; } if(!o.theme23){ o.theme='desert'; o.theme23=1; } if(!o.bead23){ o.beadSnd='wood_soft'; o.bead23=1; } if(!o.mode25){ const lt=isLightT(o.theme); o.dayTheme=lt?o.theme:'white'; o.nightTheme=lt?'desert':o.theme; o.mode=o.autoNight?'auto':(lt?'day':'night'); o.mode25=1; } if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan=Object.assign(clone(DEF.adhan),o.adhan||{}); return o; } }catch(e){} return clone(DEF); }
 function save(){ setTimeout(checkAch,60); S.updated=Date.now(); try{ syncServer(); natSync(); }catch(e){} const j=JSON.stringify(S); try{localStorage.setItem(KEY,j)}catch(e){} try{ if(tgv('6.9')&&j.length<4000) tg.CloudStorage.setItem(KEY,j,()=>{}); }catch(e){} }
 function cloudPull(){ try{ if(!tgv('6.9')) return; tg.CloudStorage.getItem(KEY,(err,val)=>{ if(err||!val) return; try{ const c=JSON.parse(val); if(c.updated>(S.updated||0)){ S=Object.assign(clone(DEF),c); render(); } }catch(e){} }); }catch(e){} }
 const isPro=()=>true; // приложение полностью бесплатное
@@ -301,9 +301,12 @@ function nextPrayer(){
 function leftStr(min){ min=Math.max(0,Math.round(min)); const h=Math.floor(min/60), m=min%60; return h===0?'через '+m+' мин':'через '+h+' ч '+m+' мин'; }
 const WD=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 const MN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-function hijri(d){ try{ return new Intl.DateTimeFormat('ru-RU-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(d||now()).replace(/[\s ]*г\..*$/,'').replace(' AH',''); }catch(e){ return ''; } }
-function hijriParts(d){ try{ const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'}).formatToParts(d); const g=t=>parseInt((p.find(x=>x.type===t)||{}).value||'0',10); return {d:g('day'),m:g('month'),y:g('year')}; }catch(e){ return null; } }
-function ramadanInfo(){ const n=now(), h=hijriParts(n); if(!h) return {on:false,until:null}; if(h.m===9) return {on:true,day:h.d};
+const hjAdj=d=>new Date((d||now()).getTime()+(S.hijriAdj||0)*864e5);
+function hijri(d){ try{ return new Intl.DateTimeFormat('ru-RU-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(hjAdj(d)).replace(/[\s ]*г\..*$/,'').replace(' AH',''); }catch(e){ return ''; } }
+function hijriParts(d){ try{ const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'}).formatToParts(hjAdj(d)); const g=t=>parseInt((p.find(x=>x.type===t)||{}).value||'0',10); return {d:g('day'),m:g('month'),y:g('year')}; }catch(e){ return null; } }
+let RAMC=null;
+function ramadanInfo(){ const k=today().key+':'+(S.hijriAdj||0); if(RAMC&&RAMC.k===k) return RAMC.v; RAMC={k,v:ramadanInfo0()}; return RAMC.v; }
+function ramadanInfo0(){ const n=now(), h=hijriParts(n); if(!h) return {on:false,until:null}; if(h.m===9) return {on:true,day:h.d};
   for(let i=1;i<400;i++){ const x=hijriParts(new Date(n.getTime()+i*864e5)); if(x&&x.m===9&&x.d===1) return {on:false,until:i}; } return {on:false,until:null}; }
 const ramOn=()=>ramadanInfo().on||S.ramPreview;
 
@@ -360,7 +363,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.6-beta';
+const APPV='2.7-beta';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -375,12 +378,12 @@ function drawerHTML(){ const cur=stack.length?'sub:'+stack[stack.length-1]:'tab:
   return drawerAcc(`<button class="dx" data-a="drawerX" aria-label="Закрыть меню">${ic('plus',22,2)}</button><div class="dh"><span class="dlogo">${LOGO}</span><div class="col" style="gap:3px;min-width:0"><b>Намаз</b><span class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())} · ${esc(hijri())}</span></div></div>
   <button class="dnext" data-a="dgo" data-v="tab:home" style="width:calc(100% - 4px);text-align:left"><span class="muted" style="font-size:12px">Следующий намаз</span><b>${np.p.ru} · ${hm(np.at)}</b><span class="gold" style="font-size:12px;font-weight:800">${leftStr(np.left)}</span></button>
   <div class="dsec">Намаз</div>${it('home','Сегодня','tab:home')}${it('clock','Расписание на месяц','sub:month')}${it('chart','Статистика','sub:stats')}${it('list','Каза-намазы','sub:qada')}${it('bell','Азан и уведомления','sub:adhan')}
-  <div class="dsec">Коран</div>${it('book','Коран','sub:quran',S.q&&S.q.last?'продолжить':'')}${it('sparkle','Правила таджвида','sub:tajweed')}${it('list','Арабский алфавит','sub:abc')}
-  <div class="dsec">Поклонение</div>${it('book','Азкары','tab:azkar')}${it('beads','Тасбих','tab:tasbih')}${it('sparkle','99 имён Аллаха','sub:names')}${it('star','Исламский календарь','sub:calendar',ev&&ev.days<=14?daysLeft(ev.days):'')}${it('moon','Пост','sub:fast',fastInfo().length?'сегодня':'')}${it('crescent','Рамадан','sub:ramadan',ramadanInfo().on?'идёт':'')}${it('star','Достижения','sub:ach')}${it('sun','Сунна-намазы','sub:sunnah')}
-  <div class="dsec">Рядом и в пути</div>${it('mosque','Мечети и места для намаза','sub:mosques')}${it('compass','Кибла','sub:qibla')}${it('route','Намаз путника','sub:safar',S.travel?'вкл':'')}
+  <div class="dsec">Коран</div>${it('book','Коран','sub:quran',S.q&&S.q.last?'продолжить':'')}${it('sparkle','Правила таджвида','sub:tajweed')}${it('bookmark','Хатм','sub:khatm',S.kh&&S.kh.start?Math.round((S.kh.done||0)/604*100)+'%':'')}${it('list','Арабский алфавит','sub:abc')}
+  <div class="dsec">Поклонение</div>${it('clock','Окна намаза','sub:timeline')}${it('hand','Как совершать намаз','sub:guide')}${it('book','Азкары','tab:azkar')}${it('beads','Тасбих','tab:tasbih')}${it('sparkle','99 имён Аллаха','sub:names')}${it('star','Исламский календарь','sub:calendar',ev&&ev.days<=14?daysLeft(ev.days):'')}${it('moon','Пост','sub:fast',fastInfo().length?'сегодня':'')}${it('crescent','Рамадан','sub:ramadan',ramadanInfo().on?'идёт':'')}${it('star','Достижения','sub:ach')}${it('sun','Сунна-намазы','sub:sunnah')}
+  <div class="dsec">Рядом и в пути</div>${it('card','Закят','sub:zakat')}${it('mosque','Мечети и места для намаза','sub:mosques')}${it('compass','Кибла','sub:qibla')}${it('route','Намаз путника','sub:safar',S.travel?'вкл':'')}
   <div class="dsec">Садака</div>${it('heart','Сборы в Газу','tab:gaza')}${it('sparkle','Поддержать создателя','support')}
   <div class="dsec">Приложение</div>${CONFIG.beta?it('chat','Сообщить об ошибке','feedback','бета')+it('users','Чат тестеров','testersChat'):''}${it('user','Настройки','tab:profile')}${it('sparkle','Как пользоваться','tourStart')}${it('sound','Звуки','sounds')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
-  <p class="dver">«Намаз» ${APPV} · бесплатно и без рекламы<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`); }
+  <p class="dver">«Намаз» ${APPV} · бесплатно и без рекламы<br>Отметки хранятся на телефоне и в твоём Telegram<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`); }
 function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySelector('.dp'); if(d.classList.contains('open')) return; const reopen=Date.now()-(d._closedAt||0)<450&&dp.children.length;
   if(reopen){ [...dp.children].forEach(e=>{ e.style.transitionDelay='0ms'; }); } else { dp.innerHTML=drawerHTML(); dp.scrollTop=0; [...dp.children].forEach((e,i)=>{ e.style.transitionDelay=Math.round(Math.min(260,50+i*38*Math.pow(.86,i)))+'ms'; }); void dp.offsetWidth; }
   d.classList.add('open'); d.setAttribute('aria-hidden','false'); snd('swipeIn'); hap('light'); try{ if(tgv('6.1')) tg.BackButton.show(); }catch(e){} }
@@ -637,6 +640,19 @@ function renderTabs(){ const inn=document.querySelector('#tabs .in'), sig=(S.ui.
   if(inn._sig!==sig||btns.length!==TABS.length){ inn.innerHTML='<i class="tpill" aria-hidden="true"></i><i class="tfab" aria-hidden="true"><span class="fw"></span></i>'+TABS.map(([id,i,l])=>`<button data-a="tab" data-v="${id}" aria-label="${l}"><span class="ti">${ic(i,S.ui.labels?19:20)}</span>${S.ui.labels?`<span class="tl">${l}</span>`:''}</button>`).join(''); inn._sig=sig; inn._idx=null; inn.classList.toggle('lb',!!S.ui.labels); btns=inn.querySelectorAll('button'); }
   const idx=TABS.findIndex(t=>t[0]===tab); btns.forEach((b,i)=>{ b.classList.toggle('on',i===idx); b.setAttribute('aria-current',i===idx?'page':'false'); });
   const p=inn.querySelector('.tpill'); if(inn._idx!==idx){ p.style.transform=`translateX(${idx*100}%)`; if(!TB.drag) fabTo(inn,idx,inn._idx==null); inn._idx=idx; } }
+// точечная перерисовка того же экрана: меняем только блоки, которые изменились (отметка намаза не перерисовывает всю главную)
+function softRender(){ const v=document.getElementById('view'), sub=stack[stack.length-1], fn=sub?SUB[sub]:VIEWS[tab];
+  if((sub||tab)!==lastVK||!fn){ render(); return; }
+  const tpl=document.createElement('template'); tpl.innerHTML=fn(); const nw=[...tpl.content.children], old=[...v.children];
+  if(nw.length!==old.length){ render(); return; }
+  nw.forEach((n,i)=>{ const o=old[i];
+    if(o.id==='arch'&&n.id==='arch'){ const oc=o.querySelector('.archc'), nc=n.querySelector('.archc'); if(oc&&nc&&oc.innerHTML!==nc.innerHTML) oc.replaceWith(nc); return; }
+    if(o.outerHTML===n.outerHTML) return;
+    n.querySelectorAll('[data-keep]').forEach(k=>{ const ok=k.id&&o.querySelector('#'+k.id); if(ok) k.replaceWith(ok); });
+    if(o.matches('[data-keep]')&&o.id===n.id) return;
+    o.replaceWith(n); });
+  if(!sub&&tab==='home'){ paintSky(); ayahDayFill(); }
+  try{ qAfterRender(); }catch(e){} }
 function render(){
   const v=document.getElementById('view'), sub=stack[stack.length-1];
   if(sub!=='qibla'){ stopCompass(); if(QMap){ try{QMap.remove()}catch(e){} QMap=null; } }
@@ -646,7 +662,7 @@ function render(){
   if(changed&&!sub){ const b=document.querySelector('#tabs button.on'); if(b) b.classList.add('bump'); }
   if(tgv('6.1')){ try{ sub?tg.BackButton.show():tg.BackButton.hide(); }catch(e){} }
   v.classList.toggle('vhome',!sub&&tab==='home');
-  if(!sub&&tab==='home'){ paintSky(); mqNearCard(); setTimeout(maybeTour,900); }
+  if(!sub&&tab==='home'){ paintSky(); mqNearCard(); ayahDayFill(); setTimeout(maybeTour,900); }
   try{ qAfterRender(); }catch(e){}
   if(!sub&&tab==='tasbih') bindBeads();
   if(sub==='qibla') afterQibla();
@@ -731,7 +747,7 @@ home(){
     <button class="btn ghost tap" data-a="azkarAfter" style="font-size:13px">${ic('book',18)}После намаза</button>
     <button class="btn ghost tap" data-a="push" data-v="qibla" style="font-size:13px">${ic('compass',18)}Кибла</button>
   </div>`:''}
-  <button class="card nearmq tap" id="nearMq" data-a="push" data-v="mosques"><span class="ico">${ic('mosque',20)}</span><div class="col" style="flex:1;gap:2px"><span class="muted" style="font-size:12px">Мечети и места для намаза</span><b style="font-size:15px">Ищу рядом…</b></div></button>
+  <button class="card nearmq tap" id="nearMq" data-keep="1" data-a="push" data-v="mosques"><span class="ico">${ic('mosque',20)}</span><div class="col" style="flex:1;gap:2px"><span class="muted" style="font-size:12px">Мечети и места для намаза</span><b style="font-size:15px">Ищу рядом…</b></div></button>
   ${S.ui.jamaat&&CONFIG.jamaat?`<button class="card between tap" data-a="push" data-v="jamaat" style="width:100%;margin-top:12px;text-align:left">
     <div class="col" style="gap:2px"><b>Джамаат</b><span class="muted" style="font-size:12px">${fr.length?fr.filter(f=>f.today===5).length+' из '+fr.length+' сегодня без пропусков':'Пригласи брата и друзей'}</span></div>
     <div class="avs">${fr.slice(0,4).map(f=>`<span class="av">${initials(f.name)}</span>`).join('')}<span class="av" style="background:var(--gold);color:var(--onacc)">${ic('plus',16,2.4)}</span></div>
@@ -806,6 +822,7 @@ profile(){
     <button class="li" data-a="madhab"><span class="ico">${ic('book',18)}</span><span class="t">Мазхаб</span><span class="s">${MADH[mdh()].ru}</span><span class="chev">${ic('chev',16)}</span></button>
     <button class="li" data-a="method"><span class="ico">${ic('sun',18)}</span><span class="t">Метод расчёта</span><span class="s">${S.method==='auto'?'Авто · '+METHODS[autoMethod(loc())].short:(METHODS[S.method]||{}).short||S.method}</span><span class="chev">${ic('chev',16)}</span></button>
     <button class="li" data-a="adjust"><span class="ico">${ic('sliders',18)}</span><span class="t">Поправки по мечети</span><span class="chev">${ic('chev',16)}</span></button>
+    <div class="li modeli"><span class="ico">${ic('crescent',18)}</span><div class="col" style="flex:1;min-width:0"><span class="t">Хиджра</span><span class="s">${esc(hijri())}</span></div><span class="mseg" data-i="${(S.hijriAdj||0)+1}" role="radiogroup" aria-label="Поправка даты хиджры" style="width:120px">${[['-1','−1'],['0','0'],['1','+1']].map(([k,l])=>`<button data-a="setHij" data-v="${k}" role="radio" aria-checked="${String(S.hijriAdj||0)===k}" class="${String(S.hijriAdj||0)===k?'on':''}">${l}</button>`).join('')}<i></i></span></div>
   </div>
   <div class="h2">Оформление</div>
   <div class="list">
@@ -1099,6 +1116,7 @@ themes(){
   <div class="grid3" style="margin-bottom:4px">${[['sky','Небо'],['window','Окно'],['minimal','Минимал']].map(([k,l])=>`<button class="card tap col" data-a="setHero" data-v="${k}" style="padding:8px;gap:6px;align-items:center;${(S.hero||'sky')===k?'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)':''}">${heroSw(k)}<b style="font-size:13px">${l}</b></button>`).join('')}</div>
   <div class="h2">Главный экран</div>
   <div class="list">
+    <div class="li modeli"><span class="ico">${ic('flame',18)}</span><div class="col" style="flex:1;min-width:0"><span class="t">Лёгкий режим</span><span class="s">${liteOn()?'Без размытия, быстрее':'Полное стекло'}</span></div><span class="mseg" data-i="${['auto','on','off'].indexOf(S.ui.lite||'auto')}" role="radiogroup" aria-label="Лёгкий режим" style="width:120px">${[['auto','Авто'],['on','Вкл'],['off','Выкл']].map(([k,l])=>`<button data-a="setLite" data-v="${k}" role="radio" aria-checked="${(S.ui.lite||'auto')===k}" class="${(S.ui.lite||'auto')===k?'on':''}">${l}</button>`).join('')}<i></i></span></div>
     <button class="li" data-a="uiStyle"><span class="ico">${ic('sparkle',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Стиль «Стекло»</span><span class="s">Матовые карточки и арка в цвет темы</span></div><span class="switch ${(S.ui.style||'glass')==='glass'?'on':''}"></span></button>
     <button class="li" data-a="wSheet"><span class="ico">${ic('plus',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Виджеты на главной</span><span class="s">${S.ui.w.length?S.ui.w.length+' добавлено':'ничего не добавлено'}</span></div><span class="chev">${ic('chev',16)}</span></button>
     ${[['quick','Кнопки «После намаза» и «Кибла»'],['jamaat','Блок «Джамаат»'],['labels','Подписи в нижнем меню']].map(([k,l])=>`<button class="li" data-a="uiToggle" data-v="${k}"><span class="t" style="font-size:14px">${l}</span><span class="switch ${S.ui[k]?'on':''}"></span></button>`).join('')}
@@ -1358,12 +1376,14 @@ let fbKind='bug';
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('clock','<b>День намаза — до Фаджра.</b> После полуночи Ишу ещё можно отметить, а Фаджр не пропадает с главной после восхода.')}
-   ${li('check','<b>Отметки задним числом.</b> Нажми «Сегодня» или любой день в статистике и поправь.')}
-   ${li('plus','<b>Вчера не отмечены?</b> Утром приложение спросит: отметить или сразу добавить в каза.')}
-   ${li('moon','<b>Освобождение от намаза</b> для сестёр: эти дни не ломают серию и не портят статистику.')}
-   ${li('reset','<b>Случайно сняли отметку</b> — кнопка «Вернуть».')}
-   ${li('crescent','<b>Пятница:</b> у Зухра подпись «джума».')}
+   ${li('clock','<b>Окна намаза</b> — шкала дня: когда время какого намаза, когда молиться нежелательно, духа и последняя треть ночи.')}
+   ${li('sun','<b>Кибла по солнцу</b> — во сколько сегодня солнце или тень укажут на Каабу, без компаса.')}
+   ${li('bookmark','<b>Хатм</b> — план на 7–90 дней: каждый день своя порция страниц. В плеере Корана — повтор аята для заучивания.')}
+   ${li('book','<b>Аят дня</b> на главной.')}
+   ${li('hand','<b>Как совершать намаз</b> — шаги с арабским, транскрипцией и особенностями твоего мазхаба. Омовение и ракааты.')}
+   ${li('card','<b>Закят</b> — калькулятор по золоту или серебру.')}
+   ${li('crescent','<b>Дата по хиджре ±1 день</b> — если твоя мечеть начинает месяц по-другому.')}
+   ${li('flame','<b>Быстрее на слабых телефонах:</b> отметка без перерисовки, Коран открывается в 10 раз быстрее, лёгкий режим.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function soundSheet(){ regPack(S.spack); sheet(`<h2 class="h1" style="margin-bottom:4px">Звуки</h2><p class="muted" style="font-size:13px;margin:0 0 14px">Нажми на набор — сразу услышишь, как он звучит. Чётки звучат отдельно — их звук в настройках тасбиха.</p>
   ${Object.entries(SPACKS).map(([k,p])=>`<button class="spk ${S.spack===k?'on':''}" data-a="setSpack" data-v="${k}"><span class="rad"></span><div class="col" style="flex:1;gap:2px"><b style="font-size:15px">${p.ru}</b><span class="muted" style="font-size:12px">${p.d}</span></div>${ic('sound',18)}</button>`).join('')}
@@ -1424,7 +1444,7 @@ function customSheet(){ sheet(`<h2 class="h1" style="margin-bottom:14px">Сво�
 let applyTimes=true;
 const A={
  tab:v=>go(v), back:()=>pop(), push:v=>push(v), closeSheet,
- sunTog:v=>{ const k=pday().key; S.sun=S.sun||{}; const d=S.sun[k]=S.sun[k]||{}; if(d[v]) delete d[v]; else d[v]=1; save(); render(); if(d[v]){ const st=sunStat(); if(st.md===st.m){ snd('done'); hap('ok'); fxBurst(innerWidth/2,innerHeight/3,14,true); } else { snd('mark2'); hap('light'); } } else snd('toggleOff'); },
+ sunTog:v=>{ const k=pday().key; S.sun=S.sun||{}; const d=S.sun[k]=S.sun[k]||{}; if(d[v]) delete d[v]; else d[v]=1; save(); softRender(); if(d[v]){ const st=sunStat(); if(st.md===st.m){ snd('done'); hap('ok'); fxBurst(innerWidth/2,innerHeight/3,14,true); } else { snd('mark2'); hap('light'); } } else snd('toggleOff'); },
  wSheet:()=>wSheet(),
  wTog:v=>{ const w=S.ui.w, i=w.indexOf(v); if(i>=0) w.splice(i,1); else w.push(v); save(); const n=document.querySelector(`#wlist [data-v="${v}"] .switch`); if(n) n.classList.toggle('on',w.includes(v)); snd(w.includes(v)?'toggle':'toggleOff'); hap('select'); wDirty=true; },
  tourStart:()=>tourStart(),
@@ -1508,15 +1528,15 @@ const A={
  city:citySheet, madhab:()=>madhabSheet(false), method:methodSheet, adjust:adjustSheet,
  azkarAfter:()=>{ zkTab='after'; go('azkar'); },
  mark:v=>{ const P=pday(), T={key:P.key}; if(P.t[v]*60>P.min&&!(S.log[P.key]||{})[v]){ toast('Время этого намаза ещё не наступило'); hap('warn'); return; }
-   const d=S.log[P.key]=S.log[P.key]||{}; d[v]=!d[v]; if(!d[v]) delete d[v]; save(); if(!d[v]) toastUndo('Отметка снята',()=>{ (S.log[P.key]=S.log[P.key]||{})[v]=true; save(); render(); });
+   const d=S.log[P.key]=S.log[P.key]||{}; d[v]=!d[v]; if(!d[v]) delete d[v]; save(); if(!d[v]) toastUndo('Отметка снята',()=>{ (S.log[P.key]=S.log[P.key]||{})[v]=true; save(); softRender(); });
    if(d[v]){ snd('mark2'); hap('medium'); } else { snd('tap'); hap('light'); }
-   render(); const el=document.getElementById('dot-'+v); if(el&&d[v]){ el.classList.add('pop'); fxAt(el,12); }
+   softRender(); const el=document.getElementById('dot-'+v); if(el&&d[v]){ el.classList.add('pop'); fxAt(el,12); }
    if(doneCount(T.key)===5&&d[v]) setTimeout(allDone,420); },
  zkTab:v=>{ zkTab=v; render(); hap('select'); snd('tap'); },
  zk:v=>{ const i=+v, z=AZKAR[zkTab][i], n=z.n||1, k=zkKey(), store=zkTab==='after'?zkCount:S.zk; const o=store[k]=store[k]||{}; o[i]=(o[i]||0)+1; if(o[i]>n) o[i]=0;
    if(zkTab!=='after'){ for(const kk in S.zk) if(kk.split(':')[1]!==pday().key) delete S.zk[kk]; save(); }
    if(zkTab==='morning'&&AZKAR.morning.every((z,j)=>((store[k]||{})[j]||0)>=(z.n||1))){ S.flags=S.flags||{}; if(!S.flags.azm){ S.flags.azm=1; save(); } }
-   if(o[i]===n){ snd('done'); hap('ok'); } else { snd('bead'); hap('light'); } render(); if(o[i]===n){ const b=document.querySelector(`[data-a="zk"][data-v="${i}"]`); if(b){ b.classList.add('pop'); fxAt(b,10); } } },
+   if(o[i]===n){ snd('done'); hap('ok'); } else { snd('bead'); hap('light'); } softRender(); if(o[i]===n){ const b=document.querySelector(`[data-a="zk"][data-v="${i}"]`); if(b){ b.classList.add('pop'); fxAt(b,10); } } },
  target:v=>{ S.tasbih.target=+v; S.tasbih.n=0; save(); render(); snd('tap'); hap('select'); },
  tbReset:()=>{ S.tasbih.n=0; S.tasbih.phase=0; save(); render(); hap('medium'); },
  addCustom:customSheet,
@@ -1528,9 +1548,19 @@ const A={
  dayEx:v=>{ const k=v, P=pday(); if(k===P.key){ if(S.exOn) exOff(); else { S.exOn=true; S.exFrom=k; } } else { const d=S.log[k]=S.log[k]||{}; if(d.ex) delete d.ex; else d.ex=1; } save(); hap('select'); snd('toggle'); dayRefresh(k); },
  exOff:()=>{ exOff(); save(); render(); hap('ok'); toast('Режим освобождения выключен'); },
  dayQada:v=>{ const k=v, lg=S.log[k]=S.log[k]||{}, miss=PR.filter(p=>!lg[p.id]); if(!miss.length) return; miss.forEach(p=>{ S.qada[p.id]=(S.qada[p.id]||0)+1; }); lg.qd=1; lg.rv=1; save(); hap('ok'); snd('done'); toast('В каза добавлено: '+miss.length); if(document.querySelector('#sheet.open')) dayRefresh(k); else render(); },
- yDismiss:v=>{ const d=S.log[v]=S.log[v]||{}; d.rv=1; save(); render(); hap('light'); },
+ yDismiss:v=>{ const d=S.log[v]=S.log[v]||{}; d.rv=1; save(); softRender(); hap('light'); },
+ khStart:v=>{ const k=khS(); k.days=+v; k.start=pday().key; k.done=0; save(); render(); snd('done'); hap('ok'); },
+ khRead:()=>{ const I=khInfo(); qPages().then(p=>{ const [n,a]=p.p[I.from-1]; A.qOpen(n+':'+a); }).catch(()=>toast('Не удалось загрузить. Проверь интернет.')); },
+ khJuz:v=>{ qPages().then(p=>{ const [n,a]=p.j[v-1]; A.qOpen(n+':'+a); }).catch(()=>{}); },
+ khDone:()=>{ const k=khS(), I=khInfo(); k.done=I.to; if(k.done>=604){ k.count=(k.count||0)+1; k.start=null; k.done=0; save(); render(); setTimeout(()=>{ fxBurst(innerWidth/2,innerHeight/3,26,true); snd('done'); hap('ok'); toast('Хатм завершён! МашаАллах'); },200); return; } save(); softRender(); snd('mark2'); hap('medium'); toast('Засчитано: до стр. '+k.done); },
+ khReset:()=>{ const k=khS(); k.start=null; k.done=0; save(); render(); hap('light'); },
+ gTab:(v,el)=>{ if(gTab===v) return; gTab=v; const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=['salah','wudu','rak'].indexOf(v); sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); } hap('select'); setTimeout(render,180); },
+ zNis:(v,el)=>{ S.zk2=S.zk2||{}; S.zk2.nis=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=v==='silver'?1:0; sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); } const r=document.getElementById('zRes'); if(r) r.innerHTML=zakatRes(); hap('select'); },
+ qRepSet:()=>{ const q=qS(), z=[1,3,5,10]; q.rep=z[(z.indexOf(q.rep||1)+1)%z.length]; save(); const e=document.getElementById('qRepB'); if(e) e.textContent=q.rep>1?'повтор ×'+q.rep:'без повтора'; QP.rep=q.rep; hap('select'); toast(q.rep>1?'Каждый аят прозвучит '+q.rep+' '+plural(q.rep,'раз','раза','раз')+' — для заучивания':'Повтор выключен'); },
+ setHij:(v,el)=>{ S.hijriAdj=+v; save(); RAMC=null; HEV=null; const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=(+v)+1; sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); } hap('select'); setTimeout(softRender,220); },
  qOpen:v=>{ const [n,a]=String(v).split(':').map(Number); if(!n) return; const same=stack[stack.length-1]==='sura'; qN=n; qJump=a||0; qS().last={n,a:a||1}; save(); closeSheet(); if(same){ navDir=''; render(); if(!qJump) window.scrollTo(0,0); } else push('sura'); },
  qRetry:()=>render(),
+ qMoreUp:()=>{ qMoreUp(); hap('light'); },
  qMode:(v,el)=>{ const q=qS(); if(q.mode===v) return; const k=qTopAyah(); q.mode=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=v==='mushaf'?1:0; sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); } hap('select'); setTimeout(()=>{ qJump=k; render(); },200); },
  qTj:()=>{ const q=qS(), k=qTopAyah(); q.tj=!q.tj; save(); qJump=k; render(); hap('select'); },
  qTr:()=>{ const q=qS(), k=qTopAyah(); q.tr=!q.tr; save(); qJump=k; render(); hap('select'); },
@@ -1585,6 +1615,7 @@ const A={
      snd('toggle'); hap('select'); return; }
    applyTheme(v); render(); toast('Предпросмотр · темы доступны в PRO'); clearTimeout(previewT); previewT=setTimeout(()=>{ applyTheme(themeFor()); render(); },5000); },
  uiToggle:v=>{ S.ui[v]=!S.ui[v]; save(); render(); snd('toggle'); hap('light'); },
+ setLite:(v,el)=>{ S.ui.lite=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=['auto','on','off'].indexOf(v); sg.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); }); } hap('select'); snd('toggle'); setTimeout(()=>{ applyStyle(); softRender(); },220); },
  uiStyle:()=>{ S.ui.style=(S.ui.style||'glass')==='glass'?'classic':'glass'; save(); themeReveal(()=>{ applyStyle(); },null,()=>render()); snd('toggle'); hap('light'); },
  beadSheet:()=>sheet(`<h2 class="h1" style="margin-bottom:6px">Звук чёток</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Нажми, чтобы послушать</p><div class="list">${Object.entries(BEAD_SOUNDS).map(([k,l])=>`<button class="li" data-a="setBead" data-v="${k}"><span class="t">${l}</span>${S.beadSnd===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}</div>`),
  setBead:v=>{ S.beadSnd=v; save(); A.beadSheet(); snd('bead'); hap('light'); render(); },
@@ -1723,10 +1754,12 @@ const TJR={ // код: [название, термин, цвет-ключ, об�
  i:['Замена на «мим»','икляб','iql','«Нун» с сукуном или танвин перед «ба» читается как «мим», с гунной на 2 счёта.'],
  k:['Отскок','калькаля','qlq','Буквы ق ط ب ج د с сукуном произносят с лёгким «отскоком», чтобы звук не пропал.']};
 const TJ_ORDER=['m','p','o','n','g','f','F','d','S','D','j','q','i','k','w','l','s'];
-let QI=null, QEX=null; const QC={}; let qN=1, qJump=0, qFontOn=false;
+let QI=null, QEX=null, QW={n:0,a:1,b:0}, qIO=null; const QC={}; let qN=1, qJump=0, qFontOn=false;
 const AR_D=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const pad3=n=>String(n).padStart(3,'0');
-function qS(){ S.q=Object.assign({rec:'Alafasy_128kbps',tj:true,tr:true,fs:28,mode:'ayat',last:null},S.q||{}); S.qBm=S.qBm||[]; return S.q; }
+// дополняем настройки на месте: новый объект на каждый вызов «отрывал» ранее взятые ссылки
+const fillDef=(o,d)=>{ for(const k in d) if(o[k]===undefined) o[k]=d[k]; return o; };
+function qS(){ S.q=fillDef(S.q||{},{rec:'Alafasy_128kbps',tj:true,tr:true,fs:28,mode:'ayat',last:null}); S.qBm=S.qBm||[]; return S.q; }
 function qFont(){ if(qFontOn) return; qFontOn=true; const st=document.createElement('style'); st.textContent=`@font-face{font-family:'Hafs';src:url('${GHS}quran/hafs.woff2') format('woff2');font-display:swap}`; document.head.appendChild(st); }
 function qGet(path){ return fetch(GHS+'quran/'+path).then(r=>{ if(!r.ok) throw 0; return r.json(); }); }
 function qIndex(){ if(QI) return Promise.resolve(QI); return Promise.all([qGet('index.json'),qGet('tj.json').catch(()=>({}))]).then(([a,b])=>{ QI=a; QEX=b; return QI; }); }
@@ -1747,15 +1780,18 @@ SUB.sura=function(){ qFont(); const q=qS(), n=qN; if(!QI||!QC[n]){ qLoadAndRende
   const s=QI[n-1], d=QC[n].a, tj=q.tj, mode=q.mode;
   const bis=s[6]?`<div class="qbis qar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:'';
   const arT=(a)=>tj?a[1]:esc(a[0]);
-  let body='';
-  if(mode==='mushaf'){ let pg=0; body=`<div class="card qmus" dir="rtl" lang="ar" style="--qfs:${q.fs}px">${bis}<p class="qar ${tj?'qtj':''}">${d.map((a,i)=>{ const br=a[3]!==pg&&i>0?`</p><div class="qpg" dir="ltr"><span>страница ${a[3]}</span></div><p class="qar ${tj?'qtj':''}">`:''; pg=a[3]; return `${br}<span class="qma" id="ay-${i+1}" data-a="qAyah" data-v="${i+1}">${arT(a)} <span class="qend">${AR_D(i+1)}</span></span> `; }).join('')}</p></div>`; }
-  else body=bis+d.map((a,i)=>`<div class="qay" id="ay-${i+1}"><div class="qah"><span class="qno">${i+1}</span>${a[5]?'<span class="qsj">сажда</span>':''}<span style="flex:1"></span><button class="qib" data-a="qPlay" data-v="${i+1}" aria-label="Слушать аят ${i+1}">${ic('play',16)}</button><button class="qib" data-a="qTafsir" data-v="${i+1}" aria-label="Тафсир">${ic('book',17)}</button><button class="qib ${S.qBm.includes(n+':'+(i+1))?'on':''}" data-a="qMark" data-v="${i+1}" aria-label="Закладка">${ic('bookmark',17)}</button></div><p class="qar ${tj?'qtj':''}" dir="rtl" lang="ar" style="--qfs:${q.fs}px">${arT(a)} <span class="qend">${AR_D(i+1)}</span></p>${q.tr?`<p class="qtr">${esc(a[2])}</p>`:''}</div>`).join('');
+  // окно аятов: рисуем ~30 вокруг нужного, остальное подгружаем при прокрутке (на слабых телефонах сура аль-Бакара рисовалась 3,6 с)
+  const cnt=d.length, st=Math.max(1,(qJump||1)-3), en=Math.min(cnt,st+29); QW={n,a:st,b:en};
+  let body;
+  if(mode==='mushaf') body=`<div class="card qmus" id="qBody" dir="rtl" lang="ar" style="--qfs:${q.fs}px">${st>1?'':bis}${qChunk(n,st,en)}</div>`;
+  else body=`<div id="qBody">${st>1?'':bis}${qChunk(n,st,en)}</div>`;
+  body=(st>1?`<button class="qmore" id="qTop" data-a="qMoreUp">${ic('chev',14,2)}Аяты 1–${st-1}</button>`:'')+body+(en<cnt?`<div class="qsent" id="qBot"><span class="qspin"></span></div>`:'');
   return topBar(esc(s[0]),`${esc(s[2])} · ${s[3]} ${plural(s[3],'аят','аята','аятов')}`)+`
   <div class="qtools"><span class="mseg qmode" data-i="${mode==='mushaf'?1:0}"><button data-a="qMode" data-v="ayat" class="${mode!=='mushaf'?'on':''}">Аяты</button><button data-a="qMode" data-v="mushaf" class="${mode==='mushaf'?'on':''}">Мусхаф</button><i></i></span>
    <button class="qtg ${tj?'on':''}" data-a="qTj" aria-pressed="${tj}">Таджвид</button>${mode!=='mushaf'?`<button class="qtg ${q.tr?'on':''}" data-a="qTr" aria-pressed="${q.tr}">Перевод</button>`:''}
    <span style="flex:1"></span><button class="qtg qfs" data-a="qFs" aria-label="Размер текста">Aa</button></div>
   ${tj?`<div class="qleg">${TJ_ORDER.filter(k=>!['s','j','q','F','S'].includes(k)).map(k=>`<button class="qlg" data-a="qRule" data-v="${k}"><i class="qc-${TJR[k][2]}"></i>${TJR[k][0]}</button>`).join('')}</div>`:''}
-  <button class="card qplayall tap" data-a="qPlay" data-v="1" data-c="1">${ic('play',18)}<span>Слушать суру · ${esc((QREC.find(r=>r[0]===q.rec)||QREC[0])[1])}</span><span style="flex:1"></span><span class="muted" data-a="qRec" style="font-size:12px;text-decoration:underline">сменить</span></button>
+  <button class="card qplayall tap" data-a="qPlay" data-v="1" data-c="1">${ic('play',18)}<span>Слушать суру · ${esc((QREC.find(r=>r[0]===q.rec)||QREC[0])[1])}</span><span style="flex:1"></span><span class="qrp" id="qRepB" data-a="qRepSet">${(q.rep||1)>1?'повтор ×'+q.rep:'без повтора'}</span><span class="muted" data-a="qRec" style="font-size:12px;text-decoration:underline">чтец</span></button>
   ${body}
   <div class="qnav">${n>1?`<button class="btn ghost" data-a="qOpen" data-v="${n-1}">${ic('chev',16,2)}${esc(QI[n-2][0])}</button>`:'<span></span>'}${n<114?`<button class="btn ghost" data-a="qOpen" data-v="${n+1}">${esc(QI[n][0])}<span style="transform:scaleX(-1);display:flex">${ic('chev',16,2)}</span></button>`:''}</div>
   <p class="muted" style="font-size:11px;margin:14px 4px 0;line-height:1.5">Текст — мусхаф Комплекса короля Фахда (шрифт Uthmanic Hafs). Перевод смыслов — Эльмир Кулиев. Перевод не заменяет арабский текст.</p>`; };
@@ -1768,7 +1804,7 @@ SUB.tajweed=function(){ qFont(); if(!QEX){ qLoadAndRender(qIndex(),'tajweed'); r
 
 /* ---------- алфавит ---------- */
 const ABC=[['ا','Алиф','а / долгое «а»','Опора для гласной. С огласовкой — звук «а», без неё удлиняет «а».','джауф (полость рта)',0],['ب','Ба','б','Обычное «б».','губы',1],['ت','Та','т','Мягкое «т»: кончик языка у основания верхних зубов.','кончик языка',1],['ث','Са','с межзубное','Как английское th в слове think: кончик языка между зубами.','кончик языка и края зубов',1],['ج','Джим','дж','Слитное «дж», середина языка к нёбу.','середина языка',1],['ح','Ха','х гортанное','Глухой выдох из середины горла, без хрипа — как будто дышишь на стекло.','середина горла',1],['خ','Хо','х','Твёрдое «х» с хрипотцой из верхней части горла.','верх горла',1],['د','Даль','д','Обычное «д».','кончик языка',0],['ذ','Заль','з межзубное','Как английское th в слове this: кончик языка между зубами, звонко.','кончик языка и края зубов',0],['ر','Ра','р','Одно чёткое касание языком, без долгой раскатки.','кончик языка',0],['ز','Зай','з','Обычное «з».','кончик языка',0],['س','Син','с','Обычное «с».','кончик языка',1],['ش','Шин','ш','Обычное «ш».','середина языка',1],['ص','Сад','с твёрдое','Твёрдое, «толстое» с: корень языка приподнят.','кончик языка',1],['ض','Дад','д твёрдое','Особый звук арабского: края языка прижаты к коренным зубам, звук твёрдый.','боковые края языка',1],['ط','То','т твёрдое','Твёрдое, «толстое» т.','кончик языка',1],['ظ','За','з твёрдое межзубное','Твёрдый звонкий межзубный звук.','кончик языка и края зубов',1],['ع','Айн','гортанный звонкий','Звонкий звук из середины горла — горло слегка сжимается.','середина горла',1],['غ','Гайн','г грассирующее','Похоже на картавое французское r, из верхней части горла.','верх горла',1],['ف','Фа','ф','Нижняя губа касается верхних зубов.','губа и зубы',1],['ق','Каф','к глубокое','Глубокое «к»: корень языка у мягкого нёба.','корень языка',1],['ك','Кяф','к','Обычное мягкое «к».','задняя часть языка',1],['ل','Лям','л','Обычное «л».','края языка',1],['م','Мим','м','Обычное «м».','губы',1],['ن','Нун','н','Обычное «н».','кончик языка',1],['ه','Ха','h лёгкое','Лёгкий выдох из нижней части горла, как английское h.','низ горла',1],['و','Вав','в губное / долгое «у»','Губы округлены, как английское w. Без огласовки удлиняет «у».','губы',0],['ي','Йа','й / долгое «и»','Как «й». Без огласовки удлиняет «и».','середина языка',1],['ء','Хамза','гортанная пауза','Короткая смычка горла — как пауза в «не-а».','низ горла',-1],['لا','Лям-алиф','ля','Сочетание «лям» и «алиф» пишется особой связкой.','',-1]];
-const ABC_RULES=[['Фатха','بَ','ба','Чёрточка над буквой — звук «а».'],['Кясра','بِ','би','Чёрточка под буквой — звук «и».'],['Дамма','بُ','бу','Запятая над буквой — звук «у».'],['Сукун','بْ','б','Кружок — буква без гласной.'],['Шадда','بّ','бб','Знак удвоения: букву произносят дважды.'],['Танвин','بٌ بٍ بً','бун бин бан','Двойная огласовка в конце слова добавляет «н».'],['Долгие гласные','بَا بِي بُو','ба̄ бӣ бӯ','Алиф, йа и вав после подходящей огласовки удлиняют звук на 2 счёта.']];
+const ABC_RULES=[['Фатха','بَ','ба','Чёрточка над буквой — звук «а».'],['Кясра','بِ','би','Чёрточка под буквой — звук «и».'],['Дамма','بُ','бу','Запятая над буквой — звук «у».'],['Сукун','بْ','б','Кружок — буква без гласной.'],['Шадда','بّ','бб','Знак удвоения: букву произносят дважды.'],['Танвин','بٌ بٍ بً','бун бин бан','Двойная огласовка в конце слова добавляет «н».'],['Долгие гласные','بَا بِي بُو','ба̄ бӣ бӯ','Алиф, вав и йа тянут гласную на 2 счёта.']];
 const abcForms=(l,c)=>{ const z='‍'; return c===1?[l,l+z,z+l+z,z+l]:c===0?[l,null,null,z+l]:[l,null,null,null]; };
 SUB.abc=function(){ qFont();
   return topBar('Арабский алфавит','буквы, произношение и чтение')+`
@@ -1789,24 +1825,127 @@ function abcSheet(i){ const x=ABC[i], f=abcForms(x[0],x[5]);
 /* ---------- плеер аятов ---------- */
 const QP={a:null,n:0,i:0,cont:false,on:false};
 function qpUrl(n,i){ return `https://everyayah.com/data/${qS().rec}/${pad3(n)}${pad3(i)}.mp3`; }
-function qpMark(){ document.querySelectorAll('.qay.playing,.qma.playing').forEach(e=>e.classList.remove('playing')); if(!QP.on||stack[stack.length-1]!=='sura'||qN!==QP.n) return; const el=document.getElementById('ay-'+QP.i); if(el){ el.classList.add('playing'); const r=el.getBoundingClientRect(); if(r.top<80||r.bottom>innerHeight-150) el.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'}); } }
+function qpMark(){ document.querySelectorAll('.qay.playing,.qma.playing').forEach(e=>e.classList.remove('playing')); if(!QP.on||stack[stack.length-1]!=='sura'||qN!==QP.n) return; qEnsure(QP.i); const el=document.getElementById('ay-'+QP.i); if(el){ el.classList.add('playing'); const r=el.getBoundingClientRect(); if(r.top<80||r.bottom>innerHeight-150) el.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'}); } }
 function qpBar(){ let b=document.getElementById('qpl'); if(!QP.on){ if(b){ b.classList.remove('show'); } return; } if(!b){ b=document.createElement('div'); b.id='qpl'; document.body.appendChild(b); }
   const s=QI&&QI[QP.n-1]; b.innerHTML=`<button class="qpb" data-a="qpToggle" aria-label="${QP.a&&!QP.a.paused?'Пауза':'Продолжить'}">${ic(QP.a&&!QP.a.paused?'pause':'play',20)}</button><button class="col qpt" data-a="qOpen" data-v="${QP.n}:${QP.i}"><b>${s?esc(s[0]):''} · аят ${QP.i}</b><small>${esc((QREC.find(r=>r[0]===qS().rec)||QREC[0])[1])}</small></button><button class="qpb" data-a="qpStop" aria-label="Остановить">${ic('stop',18)}</button>`;
   requestAnimationFrame(()=>b.classList.add('show')); }
-function qpPlay(n,i,cont){ if(!QP.a){ QP.a=new Audio(); QP.a.preload='auto'; QP.a.addEventListener('ended',()=>{ const cnt=QI?QI[QP.n-1][3]:0; if(QP.cont&&QP.i<cnt){ qpPlay(QP.n,QP.i+1,true); } else { QP.on=false; qpMark(); qpBar(); } }); QP.a.addEventListener('pause',qpBar); QP.a.addEventListener('play',qpBar); QP.a.addEventListener('error',()=>{ toast('Не удалось загрузить аудио'); QP.on=false; qpMark(); qpBar(); }); }
-  Object.assign(QP,{n,i,cont,on:true}); QP.a.src=qpUrl(n,i); QP.a.play().catch(()=>{}); qpMark(); qpBar();
+function qpPlay(n,i,cont){ if(!QP.a){ QP.a=new Audio(); QP.a.preload='auto'; QP.a.addEventListener('ended',()=>{ if((QP.rep||1)>1&&(QP.r||1)<QP.rep){ QP.r=(QP.r||1)+1; QP.a.currentTime=0; QP.a.play().catch(()=>{}); return; } const cnt=QI?QI[QP.n-1][3]:0; if(QP.cont&&QP.i<cnt){ qpPlay(QP.n,QP.i+1,true); } else { QP.on=false; qpMark(); qpBar(); } }); QP.a.addEventListener('pause',qpBar); QP.a.addEventListener('play',qpBar); QP.a.addEventListener('error',()=>{ toast('Не удалось загрузить аудио'); QP.on=false; qpMark(); qpBar(); }); }
+  Object.assign(QP,{n,i,cont,on:true,r:1,rep:qS().rep||1}); QP.a.src=qpUrl(n,i); QP.a.play().catch(()=>{}); qpMark(); qpBar();
   const nx=QI&&i<QI[n-1][3]?qpUrl(n,i+1):null; if(nx&&cont){ try{ const l=document.createElement('link'); l.rel='prefetch'; l.href=nx; l.as='audio'; document.head.appendChild(l); setTimeout(()=>l.remove(),15000); }catch(e){} } }
 function qTafsir(n,i){ sheet(`<h2 class="h1" style="margin-bottom:4px">Тафсир · ${QI?esc(QI[n-1][0]):''}, ${i}</h2><p class="muted" style="font-size:12px;margin:0 0 12px">ас-Саади, перевод Э. Кулиева</p><div id="qTf" class="qtf"><span class="qspin"></span></div>`);
   fetch(`https://api.quran.com/api/v4/tafsirs/170/by_ayah/${n}:${i}`).then(r=>r.json()).then(d=>{ const el=document.getElementById('qTf'); if(!el) return; const t=((d.tafsir&&d.tafsir.text)||'').replace(/<(?!\/?p\b)[^>]*>/g,'').trim(); el.innerHTML=t?(/<p/.test(t)?t:'<p>'+esc(t)+'</p>'):'<p class="muted">Для этого аята тафсира нет — смотри соседние аяты.</p>'; }).catch(()=>{ const el=document.getElementById('qTf'); if(el) el.innerHTML='<p class="muted">Не удалось загрузить. Проверь интернет.</p>'; }); }
 function qAyahSheet(n,i){ const a=QC[n]&&QC[n].a[i-1]; if(!a) return; sheet(`<p class="muted" style="font-size:12px;margin:0 0 6px">${esc(QI[n-1][0])}, аят ${i}</p><p class="qar qtj" dir="rtl" style="--qfs:28px;margin:0 0 10px">${a[1]}</p><p style="font-size:15px;line-height:1.55;margin:0 0 16px">${esc(a[2])}</p>
   <div class="grid2"><button class="btn gold" data-a="qPlay" data-v="${i}" style="height:46px">${ic('play',17)}Слушать</button><button class="btn ghost" data-a="qTafsir" data-v="${i}" style="height:46px">${ic('book',17)}Тафсир</button></div>`); }
+function qChunk(n,from,to){ const q=qS(), d=QC[n].a, tj=q.tj, arT=a=>tj?a[1]:esc(a[0]);
+  if(q.mode==='mushaf'){ let pg=from>1?d[from-2][3]:d[0][3], h=`<p class="qar ${tj?'qtj':''}">`; for(let i=from-1;i<to;i++){ const a=d[i]; if(a[3]!==pg){ h+=`</p><div class="qpg" dir="ltr"><span>страница ${a[3]}</span></div><p class="qar ${tj?'qtj':''}">`; pg=a[3]; } h+=`<span class="qma" id="ay-${i+1}" data-a="qAyah" data-v="${i+1}">${arT(a)} <span class="qend">${AR_D(i+1)}</span></span> `; } return h+'</p>'; }
+  let h=''; for(let i=from-1;i<to;i++){ const a=d[i]; h+=`<div class="qay" id="ay-${i+1}"><div class="qah"><span class="qno">${i+1}</span>${a[5]?'<span class="qsj">сажда</span>':''}<span style="flex:1"></span><button class="qib" data-a="qPlay" data-v="${i+1}" aria-label="Слушать аят ${i+1}">${ic('play',16)}</button><button class="qib" data-a="qTafsir" data-v="${i+1}" aria-label="Тафсир">${ic('book',17)}</button><button class="qib ${S.qBm.includes(n+':'+(i+1))?'on':''}" data-a="qMark" data-v="${i+1}" aria-label="Закладка">${ic('bookmark',17)}</button></div><p class="qar ${tj?'qtj':''}" dir="rtl" lang="ar" style="--qfs:${q.fs}px">${arT(a)} <span class="qend">${AR_D(i+1)}</span></p>${q.tr?`<p class="qtr">${esc(a[2])}</p>`:''}</div>`; } return h; }
+function qMoreDown(k){ const n=QW.n, d=QC[n]; if(!d||QW.b>=d.a.length) return; const to=Math.min(d.a.length,Math.max(QW.b+40,k||0)), body=document.getElementById('qBody'); if(!body) return; body.insertAdjacentHTML('beforeend',qChunk(n,QW.b+1,to)); QW.b=to; if(to>=d.a.length){ const s=document.getElementById('qBot'); if(s) s.remove(); } }
+function qMoreUp(){ const n=QW.n, d=QC[n]; if(!d||QW.a<=1) return; const from=Math.max(1,QW.a-40), body=document.getElementById('qBody'); if(!body) return; const h0=document.documentElement.scrollHeight, y0=scrollY;
+  const s=QI[n-1], bis=from===1&&s[6]?`<div class="qbis qar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:''; body.insertAdjacentHTML('afterbegin',bis+qChunk(n,from,QW.a-1)); QW.a=from;
+  window.scrollTo(0,y0+(document.documentElement.scrollHeight-h0)); // iOS не держит позицию сам
+  const t=document.getElementById('qTop'); if(t){ if(from<=1) t.remove(); else t.innerHTML=ic('chev',14,2)+'Аяты 1–'+(from-1); } }
+function qBindIO(){ if(qIO){ qIO.disconnect(); qIO=null; } const bot=document.getElementById('qBot'); if(!bot||!('IntersectionObserver' in window)) return; qIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ qMoreDown(); const b=document.getElementById('qBot'); if(!b&&qIO){ qIO.disconnect(); qIO=null; } } }),{rootMargin:'1400px 0px'}); qIO.observe(bot); }
+function qEnsure(i){ if(QW.n!==qN||!QC[qN]) return; if(i>QW.b) qMoreDown(i+5); else if(i<QW.a){ qJump=i; render(); } }
 function qTopAyah(){ const els=document.querySelectorAll('#view .qay,#view .qma'); for(const e of els){ if(e.getBoundingClientRect().bottom>110) return +e.id.slice(3); } return 0; }
-function qAfterRender(){ const top=stack[stack.length-1]; if(top==='sura'&&QC[qN]){ if(qJump){ const el=document.getElementById('ay-'+qJump); qJump=0; if(el){ const y=el.getBoundingClientRect().top+scrollY-96; window.scrollTo(0,Math.max(0,y)); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1400); } } qpMark(); }
+function qAfterRender(){ const top=stack[stack.length-1]; if(top!=='sura'&&qIO){ qIO.disconnect(); qIO=null; } if(top==='sura'&&QC[qN]){ qBindIO(); if(qJump){ const el=document.getElementById('ay-'+qJump); qJump=0; if(el){ const y=el.getBoundingClientRect().top+scrollY-96; window.scrollTo(0,Math.max(0,y)); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1400); } } qpMark(); }
   const f=document.getElementById('qFind'); if(f&&!f._on){ f._on=1; f.addEventListener('input',()=>{ const q=f.value.trim().toLowerCase(); document.querySelectorAll('#qList .qli').forEach(b=>{ b.style.display=!q||b.dataset.f.includes(q)?'':'none'; }); }); } }
 let qScT=null; addEventListener('scroll',()=>{ if(stack[stack.length-1]!=='sura'||!QC[qN]) return; clearTimeout(qScT); qScT=setTimeout(()=>{ const k=qTopAyah(); if(k){ qS().last={n:qN,a:k}; save(); } },600); },{passive:true});
 
+/* ===================== v2.7: окна намаза, кибла по солнцу, хатм, аят дня, руководство, закят ===================== */
+const hmx=h=>hm(((h%24)+24)%24);
+// окна дня намаза (часы от полуночи дня намаза; ночь может уходить за 24)
+function dayWindows(P){ P=P||pday(); const t=P.t, nd=new Date(Date.UTC(P.y,P.m-1,P.d+1)), t2=times(nd.getUTCFullYear(),nd.getUTCMonth()+1,nd.getUTCDate()), nf=24+t2.fajr, night=nf-t.maghrib;
+  return {t,nf,start:t.fajr,end:nf,ishraq:t.sunrise+.25,zawal:t.dhuhr-1/6,yellow:t.maghrib-1/3,mid:t.maghrib+night/2,third:t.maghrib+night*2/3,now:P.min/60}; }
+function timelineBar(P,big){ const w=dayWindows(P), t=w.t, span=w.end-w.start, x=h=>Math.max(0,Math.min(100,(h-w.start)/span*100));
+  const seg=(a,b,c)=>`<i class="${c}" style="left:${x(a).toFixed(2)}%;width:${Math.max(0,x(b)-x(a)).toFixed(2)}%"></i>`;
+  const lbl=[['Ф',t.fajr],['З',t.dhuhr],['А',t.asr],['М',t.maghrib],['И',t.isha]];
+  return `<div class="tlb ${big?'big':''}" aria-hidden="true"><div class="tlt">${seg(t.fajr,t.sunrise,'p1')}${seg(t.sunrise,w.ishraq,'mk')}${seg(w.ishraq,w.zawal,'dh')}${seg(w.zawal,t.dhuhr,'mk')}${seg(t.dhuhr,t.asr,'p2')}${seg(t.asr,w.yellow,'p3')}${seg(w.yellow,t.maghrib,'mk')}${seg(t.maghrib,t.isha,'p4')}${seg(t.isha,w.third,'p5')}${seg(w.third,w.end,'th')}<b class="now" style="left:${x(w.now).toFixed(2)}%"></b></div>
+  <div class="tll">${lbl.map(([l,h])=>`<span style="left:${x(h).toFixed(2)}%">${l}</span>`).join('')}</div></div>`; }
+function nowWindow(P){ P=P||pday(); const w=dayWindows(P), t=w.t, h=w.now; const L=[[t.fajr,t.sunrise,'Время Фаджра'],[t.sunrise,w.ishraq,'Восход — намаз нежелателен'],[w.ishraq,w.zawal,'Время духа'],[w.zawal,t.dhuhr,'Зенит — намаз нежелателен'],[t.dhuhr,t.asr,'Время Зухра'],[t.asr,w.yellow,'Время Асра'],[w.yellow,t.maghrib,'Закат близко — не откладывай Аср'],[t.maghrib,t.isha,'Время Магриба'],[t.isha,w.third,'Время Иши'],[w.third,w.end,'Последняя треть ночи']];
+  for(const [a,b,n] of L) if(h>=a&&h<b) return {n,left:Math.round((b-h)*60)}; return {n:'',left:0}; }
+// азимут и высота солнца
+function sunAzAlt(ms,L){ const jd=ms/864e5+2440587.5, sp=sunPos(jd), utcH=((ms/36e5)%24+24)%24, H=15*(utcH+L.lng/15+sp.eqt-12); const alt=das(ds(L.lat)*ds(sp.decl)+dc(L.lat)*dc(sp.decl)*dc(H)); const az=(dat2(ds(H),dc(H)*ds(L.lat)-Math.tan(sp.decl*R)*dc(L.lat))+180+360)%360; return {alt,az}; }
+// когда сегодня солнце (или тень) укажет на киблу
+function sunQibla(){ const L=loc(), q=qiblaFrom(), b=bearing(q.lat,q.lng), T=today(), t=times(T.y,T.m,T.d), base=Date.UTC(T.y,T.m-1,T.d)-L.tz*3600e3, out={face:null,shadow:null,b};
+  const find=target=>{ let prev=null; for(let m=Math.round(t.sunrise*60)+10;m<=Math.round(t.maghrib*60)-10;m+=2){ const s=sunAzAlt(base+m*60e3,L); if(s.alt<4){ prev=null; continue; } const d=((s.az-target+540)%360)-180; if(prev!==null&&Math.sign(d)!==Math.sign(prev)&&Math.abs(d-prev)<20) return m/60; prev=d; } return null; };
+  out.face=find(b); out.shadow=find((b+180)%360); return out; }
+// аят дня — короткий список известных аятов, по дате
+const AYAT_DAY=['2:152','2:153','2:186','2:255','2:286','3:139','3:173','3:200','7:56','9:40','13:28','14:7','16:97','18:10','20:114','21:87','25:74','29:69','33:41','39:53','40:60','49:13','50:16','51:56','55:13','57:4','64:11','65:2','65:3','93:5','94:5','94:6','103:3','2:201','7:23','2:45','3:8','8:46','17:24','28:24','31:17','2:156','12:87','20:46','6:162','2:197','3:159','4:28','11:115','16:128','42:30','47:7','2:216','3:92','39:10'];
+function ayahDayKey(){ const T=today(); return AYAT_DAY[(T.y*372+T.m*31+T.d*7)%AYAT_DAY.length]; }
+function ayahDayFill(){ const el=document.getElementById('ayDay'); if(!el||el.dataset.done) return; const [n,a]=ayahDayKey().split(':').map(Number);
+  Promise.all([qIndex(),qSura(n)]).then(()=>{ const e=document.getElementById('ayDay'); if(!e) return; const x=QC[n].a[a-1]; e.dataset.done=1; e.innerHTML=`<span class="ayt">${esc(x[2].length>150?x[2].slice(0,147).replace(/\s+\S*$/,'')+'…':x[2])}</span><span class="muted" style="font-size:11px">${esc(QI[n-1][0])}, ${a}</span>`; }).catch(()=>{}); }
+// хатм по страницам: план на N дней
+let QPG=null; function qPages(){ return QPG?Promise.resolve(QPG):qGet('pages.json').then(d=>(QPG=d)); }
+function khS(){ S.kh=fillDef(S.kh||{},{days:30,start:null,done:0,count:0}); return S.kh; }
+function khInfo(){ const k=khS(), por=Math.ceil(604/k.days), el=k.start?Math.max(0,Math.round((Date.parse(pday().key)-Date.parse(k.start))/864e5)):0, plan=Math.min(604,(el+1)*por);
+  return {por,el,plan,from:Math.min(604,k.done+1),to:Math.min(604,k.done+por),diff:k.done-plan+por,left:604-k.done,finish:k.start?keyAdd(k.start,k.days-1):null}; }
+SUB.khatm=function(){ const k=khS(), I=khInfo(), pct=Math.round(k.done/604*100);
+  if(!k.start) return topBar('Хатм','прочитать Коран полностью')+`
+  <div class="card" style="text-align:center;padding:22px 18px"><span class="gold">${ic('book',34,1.6)}</span><h2 class="h1" style="margin:10px 0 6px">За сколько дней?</h2><p class="muted" style="font-size:14px;margin:0 0 16px;line-height:1.45">604 страницы мусхафа. Каждый день приложение покажет твою порцию и откроет нужную страницу.</p>
+   <div class="khd">${[[7,'неделя'],[15,'полмесяца'],[30,'месяц'],[60,'2 месяца'],[90,'3 месяца']].map(([d,l])=>`<button class="khb" data-a="khStart" data-v="${d}"><b>${d}</b><span>${l}</span><small>${Math.ceil(604/d)} стр./день</small></button>`).join('')}</div></div>
+  ${k.count?`<p class="muted" style="text-align:center;font-size:13px;margin-top:12px">Завершено хатмов: ${k.count}. МашаАллах!</p>`:''}`;
+  const st=I.diff>=I.por?'':I.diff>=0?'':`Отстаёшь на ${-I.diff} стр.`;
+  return topBar('Хатм',`план на ${k.days} ${plural(k.days,'день','дня','дней')}`)+`
+  <div class="card khc"><div class="khr" style="--p:${pct}"><b>${pct}%</b><span>${k.done} из 604</span></div>
+   <div class="col" style="flex:1;gap:4px;min-width:0"><span class="muted" style="font-size:12px">Сегодня</span><b style="font-size:20px">стр. ${I.from}–${I.to}</b><span class="muted" style="font-size:12px">${st||(I.diff>I.por?'Опережаешь план':'Идёшь по плану')}${I.finish?' · до '+dayTitle(I.finish).split(',')[0]:''}</span></div></div>
+  <div class="grid2" style="margin:12px 0"><button class="btn gold" data-a="khRead" style="height:48px">${ic('book',17)}Читать</button><button class="btn ghost" data-a="khDone" style="height:48px">${ic('check',17,2.2)}Прочитал</button></div>
+  <div class="card"><div class="between" style="margin-bottom:10px"><b>Джузы</b><span class="muted" style="font-size:12px">${Math.floor(k.done/20.13)} из 30</span></div><div class="juz">${Array.from({length:30},(_,i)=>`<button class="${k.done>=Math.round((i+1)*604/30)?'on':''}" data-a="khJuz" data-v="${i+1}" aria-label="Джуз ${i+1}">${i+1}</button>`).join('')}</div>
+  <p class="muted" style="font-size:11px;margin:10px 0 0">Нажми на джуз, чтобы открыть его начало. «Прочитал» засчитывает сегодняшнюю порцию.</p></div>
+  <button class="btn ghost" data-a="khReset" style="margin-top:12px;height:44px;font-size:13px">Начать новый план</button>`; };
+// руководство: омовение и намаз
+const G_WUDU=[['Намерение','Про себя: совершаю омовение ради Аллаха.'],['«Бисмиллях»','Начни с имени Аллаха.'],['Кисти рук','Вымой до запястий 3 раза, между пальцами тоже.'],['Рот','Прополощи 3 раза.'],['Нос','Втяни воду и высморкай 3 раза.'],['Лицо','Вымой 3 раза: от линии волос до подбородка, от уха до уха.'],['Руки до локтей','Правую, затем левую, 3 раза, вместе с локтями.'],['Голова','Протри влажными руками голову один раз.'],['Уши','Протри уши: указательными изнутри, большими снаружи.'],['Ноги','Вымой правую, затем левую, 3 раза, вместе со щиколотками и между пальцами.']];
+const G_WUDU_FARD={hanafi:'Обязательно: вымыть лицо, руки до локтей и ноги со щиколотками, протереть четверть головы.',shafii:'Обязательно: намерение, лицо, руки до локтей, протереть часть головы, ноги со щиколотками — именно в этом порядке.',maliki:'Обязательно: намерение, лицо, руки до локтей, протереть всю голову, ноги со щиколотками, тереть руками части тела и не делать перерывов.',hanbali:'Обязательно: лицо вместе с полосканием рта и носа, руки до локтей, протереть всю голову с ушами, ноги со щиколотками — по порядку и без перерывов.'};
+const G_SALAH=[['Намерение','Про себя: совершаю два ракаата фарда утреннего намаза ради Аллаха.',''],['Начальный такбир','Подними руки до уровня ушей и скажи:','اللَّهُ أَكْبَرُ','Аллаху акбар'],['Стояние','Сложи руки и прочитай вступительное дуа (у ханафитов — «Сана»):','سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ','Субханака Ллахумма ва бихамдика, ва табарака-смука, ва та‘аля джаддука, ва ля иляха гайрук'],['Фатиха и сура','«А‘узу би-Лляхи мина-ш-шайтани-р-раджим, Бисмилляхи-р-Рахмани-р-Рахим», затем сура аль-Фатиха и любая короткая сура, например аль-Ихлас.',''],['Поясной поклон','Со словами «Аллаху акбар» наклонись, ладони на колени, спина ровная. Три раза:','سُبْحَانَ رَبِّيَ الْعَظِيمِ','Субхана Раббияль-‘Азым'],['Выпрямление','Выпрямись со словами:','سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ · رَبَّنَا لَكَ الْحَمْدُ','Сами‘а Ллаху лиман хамидах. Раббана ляка-ль-хамд'],['Земной поклон','С «Аллаху акбар» опустись: колени, руки, лоб и нос на земле. Три раза:','سُبْحَانَ رَبِّيَ الْأَعْلَى','Субхана Раббияль-А‘ля'],['Сидение и второй поклон','Сядь с «Аллаху акбар», затем снова земной поклон так же. Это один ракаат.',''],['Второй ракаат','Встань, прочитай Фатиху и суру, сделай поклоны так же. После второго земного поклона сядь.',''],['Ташаххуд','Сидя прочитай:','التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ','Ат-тахийяту ли-Лляхи ва-с-саляваату ва-т-таййибату. Ас-саляму ‘аляйка аййуха-н-набийю ва рахмату-Ллахи ва баракятух. Ас-саляму ‘аляйна ва ‘аля ‘ибади-Лляхи-с-салихин. Ашхаду ал-ля иляха илля-Ллах, ва ашхаду анна Мухаммадан ‘абдуху ва расулюх'],['Салават','Затем благословение Пророку ﷺ:','اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ','Аллахумма салли ‘аля Мухаммадин ва ‘аля али Мухаммад, кама салляйта ‘аля Ибрахима ва ‘аля али Ибрахим, иннака Хамидун Маджид. Аллахумма барик ‘аля Мухаммадин ва ‘аля али Мухаммад, кама баракта ‘аля Ибрахима ва ‘аля али Ибрахим, иннака Хамидун Маджид'],['Салям','Поверни голову направо, затем налево, каждый раз говоря:','السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ','Ас-саляму ‘алейкум ва рахмату-Ллах']];
+const G_DIFF={hanafi:['Руки во время стояния: у мужчин под пупком, у женщин на груди.','Руки поднимают только при начальном такбире.','В Фаджре нет кунута; кунут читают в витре.'],shafii:['Вместо «Сана» читают дуа «Ваджжахту».','Руки складывают ниже груди, выше пупка.','Руки поднимают также перед поясным поклоном и после него.','В Фаджре после поклона второго ракаата читают кунут.'],maliki:['Руки чаще опускают вдоль тела.','Вступительное дуа в фарде обычно не читают.','В Фаджре читают кунут перед поясным поклоном второго ракаата.'],hanbali:['Руки складывают на груди или под пупком.','Руки поднимают перед поясным поклоном и после него.','Кунут в Фаджре постоянно не читают, читают в витре.']};
+let gTab='salah';
+SUB.guide=function(){ qFont(); const m=mdh(), set=sunSet(), FR={fajr:2,dhuhr:4,asr:4,maghrib:3,isha:4};
+  const step=(x,i)=>`<div class="gst"><span class="gsn">${i+1}</span><div class="col" style="flex:1;min-width:0;gap:4px"><b>${x[0]}</b><span class="gsd">${x[1]}</span>${x[2]?`<span class="qar gar" dir="rtl">${x[2]}</span>`:''}${x[3]?`<span class="gtl">${x[3]}</span>`:''}</div></div>`;
+  let body='';
+  if(gTab==='wudu') body=`<div class="card">${G_WUDU.map(step).join('')}</div><div class="card gnote"><b>${MADH[m].a} мазхаб</b><p>${G_WUDU_FARD[m]}</p><p class="muted">Омовение нарушают: естественные выделения, сон лёжа, потеря сознания.${m==='hanafi'?' У ханафитов — ещё вытекшая кровь.':m==='shafii'?' У шафиитов — ещё касание кожи постороннего человека противоположного пола.':''}</p></div>`;
+  else if(gTab==='salah') body=`<p class="muted" style="font-size:13px;margin:0 0 10px;line-height:1.45">На примере двух ракаатов утреннего намаза. В намазах из 3–4 ракаатов после второго ракаата читают только ташаххуд и встают, а в последних ракаатах фарда — только Фатиху.</p><div class="card">${G_SALAH.map(step).join('')}</div><div class="card gnote"><b>Особенности: ${MADH[m].a} мазхаб</b><ul>${G_DIFF[m].map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  else body=`<div class="list">${PR.map(p=>{ const a=set[p.id]||[], bef=a.filter(x=>x[1]==='до'), aft=a.filter(x=>x[1]==='после'); const f=x=>x.map(y=>`<span class="grk ${y[2]?'':'opt'}">${y[0]}</span>`).join(''); return `<div class="li" style="gap:8px"><span class="t" style="flex:1">${p.ru}</span><div class="grow3"><span class="gb">${f(bef)}</span><span class="grk fard">${FR[p.id]}</span><span class="ga">${f(aft)}</span></div></div>`; }).join('')}</div><p class="muted" style="font-size:12px;margin:10px 4px 0;line-height:1.5">В центре — фард, по краям — сунна до и после. Пунктир — желательная. Витр: ${m==='hanafi'?'3 ракаата, ваджиб':'от 1 до 11 ракаатов, подтверждённая сунна'}.</p>`;
+  return topBar('Как совершать намаз','по '+MADH[m].g+' мазхабу')+`<span class="mseg gseg" data-i="${['salah','wudu','rak'].indexOf(gTab)}" style="width:100%;margin-bottom:12px">${[['salah','Намаз'],['wudu','Омовение'],['rak','Ракааты']].map(([k,l])=>`<button data-a="gTab" data-v="${k}" class="${gTab===k?'on':''}">${l}</button>`).join('')}<i></i></span>${body}
+  <p class="muted" style="font-size:11px;margin:14px 4px 0;line-height:1.5">Краткая памятка для начинающих. Намаз лучше всего учить у имама своей мечети.</p>`; };
+// закят
+SUB.zakat=function(){ const z=S.zk2=fillDef(S.zk2||{},{cash:'',gold:'',silver:'',goods:'',owed:'',debt:'',gp:'',sp:'',nis:'gold'});
+  const f=(k,l,u)=>`<label class="zf"><span>${l}</span><span class="zi"><input inputmode="decimal" data-zk="${k}" value="${esc(z[k])}" placeholder="0" autocomplete="off"><em>${u}</em></span></label>`;
+  return topBar('Закят','калькулятор')+`
+  <div class="card zres" id="zRes">${zakatRes()}</div>
+  <div class="h2">Цены за грамм сегодня</div><div class="card">${f('gp','Золото, цена 1 г','₽')}${f('sp','Серебро, цена 1 г','₽')}
+   <div class="between" style="margin-top:8px;gap:10px"><span class="muted" style="font-size:13px">Нисаб считать по</span><span class="mseg zns" data-i="${z.nis==='silver'?1:0}" style="width:170px">${[['gold','золоту'],['silver','серебру']].map(([k,l])=>`<button data-a="zNis" data-v="${k}" class="${z.nis===k?'on':''}">${l}</button>`).join('')}<i></i></span></div></div>
+  <div class="h2">Имущество</div><div class="card">${f('cash','Деньги: наличные, карты, вклады','₽')}${f('gold','Золото','г')}${f('silver','Серебро','г')}${f('goods','Товары для продажи','₽')}${f('owed','Тебе должны (вернут)','₽')}${f('debt','Твои долги к оплате','₽')}</div>
+  <p class="muted" style="font-size:12px;margin:12px 4px 0;line-height:1.5">Нисаб — 85 г золота или 595 г серебра. Закят — 2,5% от имущества, которое пролежало у тебя лунный год. Цены за грамм смотри на сайте ЦБ или в банке. По серебру нисаб ниже, это выгоднее бедным. Сложные случаи уточни у имама.</p>`; };
+function zakatRes(){ const z=S.zk2||{}, n=k=>Math.max(0,parseFloat(String(z[k]||'').replace(',','.').replace(/\s/g,''))||0);
+  const total=n('cash')+n('gold')*n('gp')+n('silver')*n('sp')+n('goods')+n('owed')-n('debt'), nisab=z.nis==='silver'?595*n('sp'):85*n('gp');
+  if(!nisab) return `<span class="muted" style="font-size:13px">Укажи цену грамма ${z.nis==='silver'?'серебра':'золота'}, чтобы посчитать нисаб</span><b class="zsum">—</b>`;
+  const due=total>=nisab, f=x=>Math.round(x).toLocaleString('ru-RU')+' ₽';
+  return `<span class="muted" style="font-size:13px">${due?'Закят к выплате':'Закят не обязателен: меньше нисаба'}</span><b class="zsum">${due?f(total*.025):'0 ₽'}</b><span class="muted" style="font-size:12px">Имущество ${f(Math.max(0,total))} · нисаб ${f(nisab)}</span>`; }
+document.addEventListener('input',e=>{ const k=e.target&&e.target.dataset&&e.target.dataset.zk; if(!k) return; S.zk2=S.zk2||{}; S.zk2[k]=e.target.value.replace(/[^\d.,\s]/g,'').slice(0,14); save(); const r=document.getElementById('zRes'); if(r) r.innerHTML=zakatRes(); });
+// окна намаза — экран
+SUB.timeline=function(){ const P=pday(), w=dayWindows(P), t=w.t, nw=nowWindow(P), sq=sunQibla();
+  const row=(n,a,b,s,c)=>`<div class="li tlr ${c||''}"><i class="tld ${c||''}"></i><div class="col" style="flex:1;min-width:0"><span class="t">${n}</span>${s?`<span class="s" style="white-space:normal">${s}</span>`:''}</div><span class="tlh">${hmx(a)}${b!=null?'–'+hmx(b):''}</span></div>`;
+  return topBar('Окна намаза','когда можно и когда нежелательно')+`
+  <div class="card"><div class="between" style="margin-bottom:12px"><b>${nw.n||'Сейчас'}</b><span class="muted" style="font-size:12px">${nw.left?'ещё '+leftStr(nw.left).replace('через ',''):''}</span></div>${timelineBar(P,true)}</div>
+  <div class="list" style="margin-top:12px">
+   ${row('Фаджр',t.fajr,t.sunrise,'до восхода солнца','p1')}
+   ${row('Восход',t.sunrise,w.ishraq,'намаз нежелателен, пока солнце не поднимется','mk')}
+   ${row('Духа (ишрак)',w.ishraq,w.zawal,'желательный намаз от 2 до 8 ракаатов','dh')}
+   ${row('Зенит',w.zawal,t.dhuhr,'намаз нежелателен','mk')}
+   ${row('Зухр',t.dhuhr,t.asr,'','p2')}
+   ${row('Аср',t.asr,t.maghrib,'с '+hmx(w.yellow)+' солнце желтеет — не откладывай','p3')}
+   ${row('Магриб',t.maghrib,t.isha,'','p4')}
+   ${row('Иша',t.isha,w.end,'лучше совершить до середины ночи — '+hmx(w.mid),'p5')}
+   ${row('Последняя треть ночи',w.third,w.end,'время тахаджуда и витра, дуа принимаются','th')}
+  </div>
+  <div class="h2">Кибла по солнцу</div>
+  <div class="card sunq"><span class="gold">${ic('sun',26)}</span><div class="col" style="flex:1;gap:6px;min-width:0">${sq.face!=null?`<span><b>${hmx(sq.face)}</b> — солнце точно в стороне киблы. Встань лицом к солнцу.</span>`:''}${sq.shadow!=null?`<span><b>${hmx(sq.shadow)}</b> — тень от вертикального предмета показывает на киблу.</span>`:''}${sq.face==null&&sq.shadow==null?'<span>Сегодня солнце не проходит через направление киблы. Пользуйся компасом.</span>':''}<span class="muted" style="font-size:12px">Кибла ${Math.round(sq.b)}°. Без компаса и интернета, только по солнцу.</span></div></div>
+  <p class="muted" style="font-size:12px;margin:10px 4px 0;line-height:1.5">28 мая около ${hmx(9.3+loc().tz)} и 16 июля около ${hmx(9.45+loc().tz)} солнце стоит прямо над Каабой: в этот момент тени везде указывают от киблы. Время нежелательных периодов — примерное (15–20 минут), так считают большинство учёных.</p>`; };
+
 /* ---------- виджеты на главной ---------- */
 const WIDGETS={
+ timeline:{i:'clock',t:'Окна намаза',sub:'timeline',v:()=>{ const nw=nowWindow(); return `<span class="wv">${nw.n}${nw.left?' · ещё '+leftStr(nw.left).replace('через ',''):''}</span>${timelineBar(pday())}`; }},
+ ayah:{i:'book',t:'Аят дня',sub:'quran',v:()=>`<span class="wv ayd" id="ayDay" data-keep="1"><span class="muted">Загружаю…</span></span>`},
+ khatm:{i:'book',t:'Хатм',sub:'khatm',v:()=>{ const k=khS(); if(!k.start) return '<span class="wv">План чтения Корана целиком</span>'; const I=khInfo(); return `<span class="wv">Сегодня стр. ${I.from}–${I.to} · ${Math.round(k.done/604*100)}%</span>`; }},
  quran:{i:'book',t:'Коран',sub:'quran',v:()=>{ const L=S.q&&S.q.last; return `<span class="wv">${L?'Продолжить: '+(QI?esc(QI[L.n-1][0]):'сура '+L.n)+', аят '+L.a:'Чтение, таджвид, перевод и чтецы'}</span>`; }},
  sunnah:{i:'sun',t:'Сунна-намазы',sub:'sunnah',v:()=>{ const st=sunStat(), set=sunSet(), d=sunToday(); return `<span class="wv">${st.md} из ${st.m} главных сегодня</span><div class="wsun">${PR.map(p=>{ const arr=set[p.id]||[]; const all=arr.length&&arr.every((x,j)=>!x[2]||d[sunKey(p.id,j)]); return arr.some(x=>x[2])?`<i class="${all?'on':''}">${p.ru}</i>`:''; }).join('')}</div>`; }},
  calendar:{i:'star',t:'Исламский календарь',sub:'calendar',v:()=>{ const e=hEvents().list[0]; return `<span class="wv">${e?esc(e.t)+' — '+daysLeft(e.days):'Праздники и дни поста'}</span>`; }},
@@ -1822,7 +1961,7 @@ const WIDGETS={
  mosques:{i:'mosque',t:'Мечети рядом',sub:'mosques',v:()=>`<span class="wv">Карта и маршрут</span>`}
 };
 function widgetsHTML(){ const w=(S.ui.w||[]).filter(k=>WIDGETS[k]);
-  return w.map(k=>{ const W=WIDGETS[k]; let v=''; try{ v=W.v(); }catch(e){ v=''; } return `<button class="card wcard tap" data-a="push" data-v="${W.sub}" data-w="${k}"><span class="ico">${ic(W.i,20)}</span><div class="col" style="flex:1;gap:2px;min-width:0"><span class="wt">${W.t}</span>${v}</div><span class="chev">${ic('chev',16)}</span></button>`; }).join('')
+  return w.map(k=>{ const W=WIDGETS[k]; let v=''; try{ v=W.v(); }catch(e){ v=''; } return `<button class="card wcard tap ${k==='timeline'?'wtl':''}" ${k==='ayah'?`data-a="qOpen" data-v="${ayahDayKey()}"`:`data-a="push" data-v="${W.sub}"`} data-w="${k}"><span class="ico">${ic(W.i,20)}</span><div class="col" style="flex:1;gap:2px;min-width:0"><span class="wt">${W.t}</span>${v}</div><span class="chev">${ic('chev',16)}</span></button>`; }).join('')
    +`<button class="wadd tap" id="wAddBtn" data-a="wSheet"><span>${ic('plus',18,2.4)}</span>Добавить на главную</button>`; }
 let wDirty=false;
 function wSheet(){ sheet(`<h2 class="h1" style="margin-bottom:4px">Главная — под себя</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Выбери, что показывать на главной. Всё остальное всегда есть в меню.</p>
@@ -1875,17 +2014,25 @@ function isNightNow(){ const T=today(), t=times(T.y,T.m,T.d); return T.min>=t.ma
 function themeFor(){ const m=S.mode||'auto', d=THEMES[S.dayTheme]?S.dayTheme:'white', n=THEMES[S.nightTheme]?S.nightTheme:'desert'; return m==='day'?d:m==='night'?n:(isNightNow()?n:d); }
 const nightTheme=themeFor;
 function syncNight(pt,instant){ const want=nightTheme(); if(want!==curTheme){ if(instant||!lastVK){ applyTheme(want); try{ applyTgColors(); }catch(e){} return; } themeReveal(()=>{ applyTheme(want); try{ applyTgColors(); }catch(e){} },pt||{x:innerWidth/2,y:0},()=>{ if(tab==='home'&&!stack.length) paintSky(); }); } }
+// отметки, сделанные кнопкой «✅ Совершил» под азаном от бота
+let mkPullT=0; function marksPull(idata){ const id=idata||(tg&&tg.initData); if(!id||Date.now()-mkPullT<20e3) return; mkPullT=Date.now();
+  fetch(API()+'/marks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:id})}).then(r=>r.ok?r.json():null).then(d=>{ if(!d||!d.marks) return; const got=[];
+    for(const k in d.marks){ if(!/^\d{4}-\d\d-\d\d$/.test(k)) continue; for(const id in d.marks[k]){ if(!PR.some(p=>p.id===id)) continue; const L=S.log[k]=S.log[k]||{}; if(!L[id]){ L[id]=true; got.push(PR.find(p=>p.id===id).ru); } } }
+    if(got.length){ save(); softRender(); toast('Из Telegram отмечено: '+got.join(', ')); } }).catch(()=>{}); }
 // вернулся в приложение спустя время — сразу показываем актуальный день и намаз
-let hidAt=0; document.addEventListener('visibilitychange',()=>{ if(document.hidden){ hidAt=Date.now(); return; } if(hidAt&&Date.now()-hidAt>60e3&&!document.querySelector('#sheet.open')){ try{ render(); }catch(e){} } });
+let hidAt=0; document.addEventListener('visibilitychange',()=>{ if(document.hidden){ hidAt=Date.now(); return; } marksPull(); if(hidAt&&Date.now()-hidAt>60e3&&!document.querySelector('#sheet.open')){ try{ render(); }catch(e){} } });
 function tick(){ try{ adhanCheck(); syncNight(); }catch(e){} if(tab!=='home'||stack.length) return; const np=nextPrayer(), n=document.getElementById('np-name'); if(!n) return;
   if(n.textContent!==np.p.ru){ render(); return; } document.getElementById('np-time').textContent=hm(np.at); document.getElementById('np-left').textContent=leftStr(np.left); paintSky(); }
-function applyStyle(){ const g=(S.ui.style||'glass')==='glass'; document.body.classList.toggle('hs-glass',g); document.body.classList.toggle('hs-arT',g); }
+// облегчённый режим: на слабых Android стекло (размытие) и мерцание звёзд дают рывки при прокрутке
+function weakDevice(){ try{ const m=navigator.deviceMemory, c=navigator.hardwareConcurrency, a=/Android/i.test(navigator.userAgent); return !!((m&&m<=3)||(a&&c&&c<=4)); }catch(e){ return false; } }
+function liteOn(){ const v=S.ui.lite||'auto'; return v==='on'||(v==='auto'&&weakDevice()); }
+function applyStyle(){ document.body.classList.toggle('lite',liteOn()); const g=(S.ui.style||'glass')==='glass'; document.body.classList.toggle('hs-glass',g); document.body.classList.toggle('hs-arT',g); }
 function init(){ applyStyle();
   regPack(S.spack||'soft'); applyTheme(themeFor()); setSession();
   if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes(); if(tgv('8.0')) tg.onEvent('activated',()=>setTimeout(gzResume,400)); }catch(e){} cloudPull(); }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }
   syncNight(null,true); render(); if(NATIVE) applyTheme(curTheme);
-  if(!NATIVE&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); setTimeout(checkAch,1500); setInterval(tick,15000); setTimeout(()=>syncServer(true),1500); if(NATIVE){ setTimeout(()=>nativeSchedule(true).catch(()=>{}),1200); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) nativeSchedule(true).catch(()=>{}); }); }
+  if(!NATIVE&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); setTimeout(checkAch,1500); setInterval(tick,15000); setTimeout(()=>syncServer(true),1500); setTimeout(()=>marksPull(),1200); if(NATIVE){ setTimeout(()=>nativeSchedule(true).catch(()=>{}),1200); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) nativeSchedule(true).catch(()=>{}); }); }
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ render(); if(S.gzPending) setTimeout(gzResume,500); } });
   try{ const go=new URLSearchParams(location.search).get('go')||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
     if(go==='azkar-morning'||go==='azkar-evening'){ zkTab=go==='azkar-morning'?'morning':'evening'; go_t('azkar'); } else if(go==='gaza') go_t('gaza'); }catch(e){}
