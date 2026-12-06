@@ -1015,7 +1015,7 @@ function fmtPlace(p){ const pr=p.properties||{}; const street=pr.street?(pr.stre
 let srchT=null, srchN=0;
 function addrInput(){ clearTimeout(srchT); const v=(document.getElementById('addr').value||'').trim(); const box=document.getElementById('addrRes');
   if(v.length<3){ box.style.display='none'; return; } srchT=setTimeout(()=>addrSearch(true),350); }
-async function photonSearch(v,c){ const r=await fetch('https://photon.komoot.io/api/?limit=8&lang=default&zoom=12&q='+encodeURIComponent(v)+'&lat='+c.lat.toFixed(4)+'&lon='+c.lng.toFixed(4)); const d=await r.json(); return d.features||[]; }
+async function photonSearch(v,c){ const r=await fetch('https://photon.komoot.io/api/?limit=8&lang=default&zoom=12&q='+encodeURIComponent(v)+'&lat='+c.lat.toFixed(1)+'&lon='+c.lng.toFixed(1)); const d=await r.json(); return d.features||[]; } /* для подсказки хватает района ~10 км — точные координаты не отправляем */
 async function nominatimSearch(v,c){ const vb=[c.lng-.6,c.lat+.45,c.lng+.6,c.lat-.45].map(x=>x.toFixed(3)).join(',');
   const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=7&accept-language=ru&viewbox='+vb+'&q='+encodeURIComponent(v)); const d=await r.json();
   return d.map(x=>{ const a=x.address||{}; return {geometry:{coordinates:[+x.lon,+x.lat]},properties:{name:x.name&&x.name!==a.road?x.name:'',street:a.road||a.pedestrian||'',housenumber:a.house_number||'',city:a.city||a.town||a.village||a.municipality||'',state:a.state||''}}; }); }
@@ -1029,7 +1029,7 @@ async function addrSearch(live){ const i=document.getElementById('addr'), err=do
   if(!f.length){ err.textContent=live?'':'Ничего не нашлось. Попробуй: «Краснодар, Красная 1»'; box.style.display='none'; return; } err.textContent='';
   box._d=f; box.style.display='block';
   box.innerHTML=f.map((x,k)=>{ const t=fmtPlace(x); return `<button class="li" data-a="pickAddr" data-v="${k}" style="min-height:54px;padding-top:6px;padding-bottom:6px"><span class="ico" style="width:30px;height:30px">${ic('pin',16)}</span><div class="col" style="flex:1;min-width:0"><span class="t" style="font-size:14px">${esc(t.main)}</span>${t.sub?`<span class="s">${esc(t.sub)}</span>`:''}</div></button>`; }).join(''); }
-async function reverseGeo(lat,lng){ try{ const r=await fetch('https://photon.komoot.io/reverse?lang=default&lat='+lat+'&lon='+lng); const d=await r.json(); const f=(d.features||[])[0]; if(Math.abs(mPt.lat-lat)>1e-9) return; if(f){ const t=fmtPlace(f); setPtLabel(t.main+(t.sub?', '+t.sub:'')); } else setPtLabel('Точка на карте'); }catch(e){ setPtLabel('Точка на карте'); } }
+async function reverseGeo(lat,lng){ try{ const r=await fetch('https://photon.komoot.io/reverse?lang=default&lat='+(+lat).toFixed(3)+'&lon='+(+lng).toFixed(3)); const d=await r.json(); const f=(d.features||[])[0]; if(Math.abs(mPt.lat-lat)>1e-9) return; if(f){ const t=fmtPlace(f); setPtLabel(t.main+(t.sub?', '+t.sub:'')); } else setPtLabel('Точка на карте'); }catch(e){ setPtLabel('Точка на карте'); } }
 
 /* ---------- PRO-экраны и подэкраны ---------- */
 const SUB={
@@ -1281,7 +1281,7 @@ function mqLoad(force){ const c=MQ.at||mqCenter(), key=c.lat.toFixed(3)+','+c.ln
     MQ.loading=false; MQ.data=all; mqPaint(); })
   .catch(()=>{ if(MQ.key===key) mqLive(c,key); }); }
 // Запасной путь для стран, которых нет в готовой базе: живой запрос к OpenStreetMap
-function mqLive(c,key){ MQ.live=true; const q=`[out:json][timeout:20];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${Math.min(MQ.r,25)*1000},${c.lat},${c.lng}););out center tags 80;`;
+function mqLive(c,key){ MQ.live=true; const q=`[out:json][timeout:20];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${Math.min(MQ.r,25)*1000},${c.lat.toFixed(2)},${c.lng.toFixed(2)}););out center tags 80;`;
   const eps=['https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
   const tryEp=i=>{ if(MQ.key!==key) return; if(i>=eps.length){ MQ.loading=false; MQ.err='Не удалось загрузить карту мечетей. Проверь интернет и попробуй ещё раз.'; mqPaint(); return; }
     const ac=new AbortController(); const to=setTimeout(()=>ac.abort(),9000);
