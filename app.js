@@ -968,7 +968,7 @@ function browserGeo(ok,fail){ if(!navigator.geolocation){ fail('Геопозиц
   try{ id=navigator.geolocation.watchPosition(p=>{ const c=p.coords; if(!best||c.accuracy<best.accuracy) best={latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy}; if(c.accuracy<=30) fin(); },
     e=>{ if(e.code===1){ done=true; clearTimeout(to); fail('Разреши доступ к геопозиции'); } else if(!best){ /* ждём таймаут */ } },{enableHighAccuracy:true,maximumAge:15000,timeout:15000}); }catch(e){ fin(); } }
 function getLocation(ok,fail){
-  if(NATIVE&&NP('Geolocation')){ const G=NP('Geolocation'); G.requestPermissions().catch(()=>{}).then(()=>G.getCurrentPosition({enableHighAccuracy:true,timeout:15000})).then(p=>ok(p.coords.latitude,p.coords.longitude)).catch(()=>fail('Разреши доступ к геопозиции в настройках')); return; }
+  if(NATIVE&&NP('Geolocation')){ const G=NP('Geolocation'); /* только приблизительная геопозиция: для времени намаза и киблы хватает точности города */ G.getCurrentPosition({enableHighAccuracy:false,timeout:20000,maximumAge:600000}).then(p=>ok(p.coords.latitude,p.coords.longitude)).catch(()=>fail('Разреши доступ к геопозиции в настройках')); return; }
   if(tgv('8.0')&&tg.LocationManager){ const LM=tg.LocationManager; const run=()=>{ if(!LM.isLocationAvailable){ browserGeo(ok,fail); return; } LM.getLocation(d=>{ if(d&&d.latitude!=null) ok(d.latitude,d.longitude); else { fail('Разреши доступ к геопозиции в настройках Telegram'); try{ if(LM.isAccessRequested&&!LM.isAccessGranted) LM.openSettings(); }catch(e){} } }); };
     try{ LM.isInited?run():LM.init(run); }catch(e){ browserGeo(ok,fail); } return; }
   browserGeo(ok,fail);
