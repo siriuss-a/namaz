@@ -1,0 +1,11 @@
+{
+  "name": "namaz",
+  "private": true,
+  "description": "Намаз — трекер времени намаза (Telegram Mini App / PWA)",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "adhan": "^4.4.3"
+  }
+}

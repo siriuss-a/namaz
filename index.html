@@ -836,6 +836,18 @@ body.lite .heromark{animation:none!important}
 <div id="drawer" aria-hidden="true"><div class="dc"></div><nav class="dp" aria-label="Меню"></nav></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js"></script>
+<!-- код приложения: порядок важен, файлы делят общую область видимости -->
+<script src="js/errlog.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/core.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/more.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/quran.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/start.js"></script>
 </body>
 </html>
