@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Звуки для «Намаза»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тихий рабочий инструмент — слушать, сравнивать, назначать; ничего лишнего.
+   IDEA: пульт звукорежиссёра в цветах самого приложения — тёмная зелень и золото, днём — песок.
+   PICTURE: сам список звуков с большими кнопками ▶ и полосой «Мой выбор» сверху.
+   COLOUR and TYPE: зелень #0A1A16 / песок #F4EEE3, золото #D9B871 как единственный акцент; Cormorant для заголовка, Manrope для всего остального.
+   LAYOUT: одна колонка до 640px, группы — горизонтальная лента, внизу всплывающая шторка выбора действия. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F4EEE3,#0A1A16);--card:light-dark(#FFFDF8,#10261F);--card2:light-dark(#EFE6D6,#143029);
+  --ink:light-dark(#1F1A12,#F3EBDD);--mut:light-dark(#6E6457,#A9B5AE);--line:light-dark(#E2D6C0,#1F3A32);
+  --gold:light-dark(#B08A3E,#D9B871);--gold2:light-dark(#8C6A28,#F0D79A);--on:light-dark(#FFFDF8,#0A1A16);--dim:light-dark(#EADCBE,#1C3A2F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(120px + env(safe-area-inset-bottom,0px))}
+h1{font:600 40px/1.05 'Cormorant Garamond',Georgia,serif;margin:6px 0 6px;text-wrap:balance}
+.lead{color:var(--mut);margin:0 0 18px;font-size:15px}
+.mine{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 14px 10px;margin-bottom:16px}
+.sum{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;text-align:left;font-weight:800;font-size:15px}.sum small{display:block;font-weight:600;color:var(--mut);font-size:13px}.chev{font-size:22px;color:var(--mut);transition:transform .2s cubic-bezier(.23,1,.32,1)}.sum[aria-expanded=true] .chev{transform:rotate(90deg)}
+.mine{padding-bottom:12px!important}
+.mine h2{font-size:15px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ev{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}
+.ev .n{flex:0 0 42%;font-size:14px}.ev .n small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{height:32px;padding:0 10px;border-radius:999px;background:var(--dim);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.empty{background:none;border:1px dashed var(--line);color:var(--mut);font-weight:600}
+.copy{height:44px;padding:0 16px;border-radius:12px;background:var(--gold);color:var(--on);font-weight:800;font-size:14px;white-space:nowrap}
+.cats{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 12px;margin:0 -16px;padding-inline:16px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:var(--bg)}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;scroll-snap-align:start;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
+.cat.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cat b{font-weight:600;opacity:.6;margin-left:4px}
+.ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:18px 2px 8px}
+.ghead h3{margin:0;font-size:20px}.ghead p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.all{height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.now{background:var(--dim)}
+.play{flex:none;width:52px;height:52px;border-radius:16px;background:var(--card2);display:grid;place-items:center;color:var(--gold2)}
+.row.now .play{background:var(--gold);color:var(--on)}
+.play svg{width:20px;height:20px}
+.meta{flex:1}.meta b{font-size:15px;display:block}.meta span{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:1px}
+.t0{background:light-dark(#E3EEDF,#1D3A2A);color:light-dark(#3F6B3A,#9FD39A)}.t1{background:light-dark(#F1E7D2,#3A331D);color:light-dark(#86652A,#E7CB86)}.t2{background:light-dark(#F5DED6,#3D2420);color:light-dark(#9B4A35,#F0A994)}
+.ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mut)}
+.ico.on{color:var(--gold)}
+.ico svg{width:22px;height:22px}
+.asg{font-size:12px;color:var(--gold2);font-weight:700;display:block;margin-top:1px}
+.empty-fav{padding:22px;text-align:center;color:var(--mut);font-size:14px}
+#sh{position:fixed;inset:0;z-index:20;display:none}
+#sh.open{display:block}
+#sh .sc{position:absolute;inset:0;background:rgb(0 0 0 / .4)}
+#sh .sb{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(0);animation:up .26s cubic-bezier(.23,1,.32,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#sh h4{margin:0 0 2px;font-size:18px}#sh .s{color:var(--mut);font-size:13px;margin:0 0 10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 4px;border-top:1px solid var(--line);text-align:left}
+.opt .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center}
+.opt.on .box{background:var(--gold);border-color:var(--gold);color:var(--on)}
+.opt small{display:block;color:var(--mut);font-size:13px}
+.done{margin-top:12px;width:100%;height:50px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:14px;font-weight:700;transition:opacity .2s,transform .2s cubic-bezier(.23,1,.32,1);pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#out{width:100%;min-height:120px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;display:none}
+.foot{color:var(--mut);font-size:13px;margin-top:22px}
+.foot a{color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){#sh .sb{animation:none}#toast{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Звуки для «Намаза»</h1>
+  <p class="lead" id="lead">Нажми ▶, чтобы послушать. Сердечко — в избранное, «＋» — поставить звук на действие в приложении. Когда выберешь, нажми «Скопировать» и пришли текст в чат.</p>
+
+  <section class="mine" aria-label="Мой выбор">
+    <h2><button class="sum" id="sum" aria-expanded="false" aria-controls="evs"><span id="sumT">Мой выбор</span><span class="chev">›</span></button><button class="copy" id="copy">Скопировать</button></h2>
+    <div id="evs" hidden></div>
+    <textarea id="out" readonly aria-label="Текст выбора"></textarea>
+  </section>
+
+  <nav class="cats" id="cats" aria-label="Группы звуков"></nav>
+  <div id="groups"></div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<div id="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sc" data-x></div><div class="sb" id="sb"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const EVENTS=[
+  ['tap','Нажатие','кнопки, вкладки, пункты меню'],
+  ['select','Выбор','вариант в списке, сегменты'],
+  ['toggleOn','Свитч: включить',''],
+  ['toggleOff','Свитч: выключить',''],
+  ['mark2','Отметка намаза','главная кнопка «Отметить»'],
+  ['milestone','Шаг прогресса','азкар прочитан, часть пройдена'],
+  ['done','Готово','сохранено, цель тасбиха'],
+  ['celebrate','Все 5 намазов','праздник дня, хатм'],
+  ['open','Открыть шторку',''],
+  ['close','Закрыть шторку',''],
+  ['swipe','Боковое меню, свайп',''],
+  ['warn','Ошибка, нельзя','например, время ещё не наступило'],
+  ['bead','Бусина чёток','лучше 2–3 похожих — будут чередоваться'],
+];
+const MAX=3, KEY='namaz-kit-v1';
+const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
+  heartOn:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let K={cats:[],sounds:[]}, ST={fav:[],asg:{}}, cur='tap', playing=null, sheetFor=null, seq=null;
+try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.asg) ST=s; }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} };
+const byId=id=>K.sounds.find(s=>s.id===id);
+const tone=c=>c<1500?['t0','мягкий']:c<3500?['t1','средний']:['t2','яркий'];
+const sec=d=>d<1?Math.round(d*1000)+' мс':d.toFixed(1).replace('.',',')+' с';
+const toast=t=>{ const e=document.getElementById('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),1800); };
+
+const audio=new Audio(); audio.preload='auto';
+function play(id){ const s=byId(id); if(!s) return;
+  if(playing===id&&!audio.paused){ audio.pause(); playing=null; mark(); return; }
+  playing=id; audio.src=s.file; audio.currentTime=0; const p=audio.play(); if(p&&p.catch) p.catch(()=>toast('Не играет — проверь беззвучный режим')); mark(); }
+audio.addEventListener('ended',()=>{ playing=null; mark(); if(seq) seq(); });
+function mark(){ document.querySelectorAll('.row').forEach(r=>{ const on=r.dataset.id===playing; r.classList.toggle('now',on); r.querySelector('.play').innerHTML=on?ICON.stop:ICON.play; }); }
+
+function usedFor(id){ return EVENTS.filter(([e])=>(ST.asg[e]||[]).includes(id)).map(e=>e[1]); }
+function rowHTML(s){ const [tc,tn]=tone(s.cen), fav=ST.fav.includes(s.id), u=usedFor(s.id);
+  return `<div class="row" data-id="${esc(s.id)}"><button class="play" data-play="${esc(s.id)}" aria-label="Послушать ${esc(s.id)}">${ICON.play}</button>
+  <div class="meta"><b>${esc(s.id)}<span class="tag ${tc}">${tn}</span></b><span>${sec(s.dur)} · ${esc(s.pack)}</span>${u.length?`<span class="asg">→ ${esc(u.join(', '))}</span>`:''}</div>
+  <button class="ico ${fav?'on':''}" data-fav="${esc(s.id)}" aria-label="${fav?'Убрать из избранного':'В избранное'}" aria-pressed="${fav}">${fav?ICON.heartOn:ICON.heart}</button>
+  <button class="ico" data-asg="${esc(s.id)}" aria-label="Поставить на действие">${ICON.plus}</button></div>`; }
+
+function renderCats(){ const n=c=>c==='fav'?ST.fav.length:K.sounds.filter(s=>s.cat===c).length;
+  document.getElementById('cats').innerHTML=[['fav','♥ Избранное'],...K.cats.map(c=>[c.id,c.ru])].map(([id,ru])=>`<button class="cat ${cur===id?'on':''}" data-cat="${id}">${esc(ru)}<b>${n(id)}</b></button>`).join(''); }
+function renderGroup(){ const g=document.getElementById('groups');
+  const list=cur==='fav'?ST.fav.map(byId).filter(Boolean):K.sounds.filter(s=>s.cat===cur), c=K.cats.find(c=>c.id===cur);
+  g.innerHTML=`<div class="ghead"><div><h3>${esc(c?c.ru:'Избранное')}</h3><p>${esc(c?c.hint:'звуки с сердечком')}</p></div>${list.length?`<button class="all" data-all>▶ Все подряд</button>`:''}</div>
+  <div class="list">${list.length?list.map(rowHTML).join(''):'<div class="empty-fav">Пока пусто. Нажимай сердечко у звуков, которые понравились.</div>'}</div>`; mark(); }
+function renderEvs(){ const n=EVENTS.filter(([e])=>(ST.asg[e]||[]).length).length; document.getElementById('sumT').innerHTML=`Мой выбор<small>назначено ${n} из ${EVENTS.length} · ${document.getElementById('evs').hidden?'открыть':'свернуть'}</small>`;
+  document.getElementById('evs').innerHTML=EVENTS.map(([e,ru,h])=>{ const a=ST.asg[e]||[];
+  return `<div class="ev"><div class="n">${esc(ru)}${h?`<small>${esc(h)}</small>`:''}</div><div class="chips">${a.length?a.map(id=>`<button class="chip" data-play="${esc(id)}">▶ ${esc(id)}</button>`).join(''):'<span class="chip empty">не выбрано</span>'}</div></div>`; }).join(''); }
+const renderAll=()=>{ renderCats(); renderGroup(); renderEvs(); };
+
+function sheet(id){ sheetFor=id; const sb=document.getElementById('sb');
+  sb.innerHTML=`<h4 id="shT">Поставить ${esc(id)} на…</h4><p class="s">Можно на несколько действий. На одно действие — до ${MAX} звуков, они будут чередоваться.</p>
+  ${EVENTS.map(([e,ru,h])=>{ const on=(ST.asg[e]||[]).includes(id), n=(ST.asg[e]||[]).length; return `<button class="opt ${on?'on':''}" data-ev="${e}"><span class="box">${on?ICON.check:''}</span><span>${esc(ru)}<small>${n&&!on?`уже ${n} из ${MAX}`:esc(h||'')}</small></span></button>`; }).join('')}
+  <button class="done" data-x>Готово</button>`;
+  document.getElementById('sh').classList.add('open'); }
+function closeSheet(){ document.getElementById('sh').classList.remove('open'); sheetFor=null; renderAll(); }
+
+function exportText(){ const L=['Звуки для «Намаза» — мой выбор:']; EVENTS.forEach(([e,ru])=>{ const a=ST.asg[e]||[]; L.push(`${e} (${ru}): ${a.length?a.join(', '):'—'}`); });
+  if(ST.fav.length) L.push('Избранное: '+ST.fav.join(', ')); return L.join('\n'); }
+
+document.addEventListener('click',ev=>{ const t=ev.target.closest('button,[data-x]'); if(!t) return;
+  if(t.dataset.play){ seq=null; play(t.dataset.play); return; }
+  if(t.dataset.cat){ cur=t.dataset.cat; seq=null; renderCats(); renderGroup(); t.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'}); return; }
+  if(t.dataset.fav){ const i=ST.fav.indexOf(t.dataset.fav); if(i<0) ST.fav.push(t.dataset.fav); else ST.fav.splice(i,1); save(); renderCats(); renderGroup(); return; }
+  if(t.dataset.asg){ sheet(t.dataset.asg); return; }
+  if(t.dataset.ev&&sheetFor){ const a=ST.asg[t.dataset.ev]=ST.asg[t.dataset.ev]||[], i=a.indexOf(sheetFor);
+    if(i>=0) a.splice(i,1); else { if(a.length>=MAX){ toast('На это действие уже '+MAX+' звука — сними один'); return; } a.push(sheetFor); play(sheetFor); }
+    save(); sheet(sheetFor); return; }
+  if('x' in t.dataset){ closeSheet(); return; }
+  if('all' in t.dataset){ const ids=[...document.querySelectorAll('#groups .row')].map(r=>r.dataset.id); let i=0;
+    seq=()=>{ if(i>=ids.length){ seq=null; return; } const id=ids[i++]; setTimeout(()=>{ if(seq) play(id); },450); }; play(ids[i++]); return; }
+  if(t.id==='sum'){ const e=document.getElementById('evs'); e.hidden=!e.hidden; t.setAttribute('aria-expanded',!e.hidden); e.style.marginTop=e.hidden?'':'8px'; renderEvs(); return; }
+  if(t.id==='copy'){ const txt=exportText(), o=document.getElementById('out'); o.value=txt; o.style.display='block';
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Скопировано — пришли текст в чат'),()=>{ o.focus(); o.select(); toast('Выдели текст ниже и скопируй'); }); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sheetFor) closeSheet(); });
+
+fetch('kit.json').then(r=>r.json()).then(k=>{ K=k; const pk=[...new Set(k.sounds.map(s=>s.pack))];
+  document.getElementById('foot').innerHTML=`${k.sounds.length} звуков в ${k.cats.length} группах. Все — CC0 1.0 (общественное достояние): ${pk.map(esc).join(', ')}. Громкость выровнена, чтобы сравнивать честно; в приложении звуки будут тише.`;
+  renderAll(); }).catch(()=>{ document.getElementById('groups').innerHTML='<div class="empty-fav">Не удалось загрузить список звуков. Обнови страницу.</div>'; });
+}
+</script>
+</body>
+</html>
