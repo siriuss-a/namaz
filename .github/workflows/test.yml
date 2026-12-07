@@ -12,5 +12,7 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - name: Синтаксис всех скриптов
-        run: for f in js/*.js sw.js; do node --check "$f"; done
+        run: for f in js/*.js app.js sw.js; do node --check "$f"; done
+      - name: app.js собран из актуальных js/
+        run: node tools/build.js --check
       - run: npm test
