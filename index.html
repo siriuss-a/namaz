@@ -428,7 +428,7 @@ a{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.switch.anim:after,.switch.anim:before,.switch.anim{animation:none!important}}
 
 /* плавающее боковое меню: открыто или закрыто, пальцем не тянется */
-#drawer .dc{background:rgba(20,14,8,.22);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity .3s ease}
+#drawer .dc{background:rgba(20,14,8,.3);transition:opacity .3s ease} /* без размытия: на весь экран оно стоило кадров при каждом открытии меню */
 #drawer .dp{left:10px;top:calc(10px + var(--safeT));bottom:calc(10px + var(--safeB));width:min(80vw,320px);border-radius:28px;border:1px solid rgb(var(--fgc) / .12);background:rgb(var(--bgc) / .7);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);padding:16px 12px 18px;box-shadow:0 30px 70px rgba(30,15,5,.28),0 2px 8px rgba(30,15,5,.08);transform:translateX(-36px) scale(.94);transform-origin:left center;opacity:0;transition:transform .44s var(--ease-drawer),opacity .26s ease;touch-action:pan-y}
 #drawer:not(.open) .dp{transition-duration:.26s,.2s}
 #drawer.open .dp{transform:none;opacity:1}
@@ -836,6 +836,6 @@ body.lite .heromark{animation:none!important}
 <div id="drawer" aria-hidden="true"><div class="dc"></div><nav class="dp" aria-label="Меню"></nav></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=56c8665107"></script>
+<script src="app.js?v=0a307d6334"></script>
 </body>
 </html>

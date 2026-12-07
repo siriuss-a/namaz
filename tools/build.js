@@ -11,8 +11,9 @@ const body = ORDER.map(n => fs.readFileSync(path.join(ROOT, 'js', n + '.js'), 'u
   .replace(/^if\(typeof module!=='undefined'\).*\n?/m, '')   // экспорт для тестов в браузере не нужен
   .replace(/\n*$/, '\n')).join('');
 const app = head + body;
-const ver = crypto.createHash('sha1').update(app).digest('hex').slice(0, 10);
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+// версия зависит и от кода, и от разметки/стилей (без самой метки версии), чтобы правка одного index.html тоже обновляла кэш
+const ver = crypto.createHash('sha1').update(app).update(read('index.html').replace(/app\.js\?v=[0-9a-f]+/, 'app.js')).digest('hex').slice(0, 10);
 const html = read('index.html').replace(/<script src="app\.js(\?v=[0-9a-f]+)?"><\/script>/, `<script src="app.js?v=${ver}"></script>`);
 const sw = read('sw.js').replace(/const V='[^']*'/, `const V='namaz-${ver}'`);
 if (!html.includes(`app.js?v=${ver}`)) throw new Error('index.html: не найден <script src="app.js">');

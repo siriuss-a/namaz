@@ -1,0 +1,18 @@
+Звуки интерфейса «Намаз» (snd/v3). Все — CC0 1.0 (общественное достояние), указание автора не обязательно.
+Изменения: обрезана тишина, мягкое начало 4 мс, фильтр верхних частот 5–6,5 кГц, пик −3 дБ, mp3 96 кбит/с.
+
+tap1, bead_s1          Kenney, Interface Sounds — drop_003        https://kenney.nl/assets/interface-sounds
+tap2, bead_s2          Kenney, Interface Sounds — drop_002        https://kenney.nl/assets/interface-sounds
+toggle_on, toggle_off  Kenney, Interface Sounds — glass_002       https://kenney.nl/assets/interface-sounds
+mark                   Kenney, Interface Sounds — glass_001       https://kenney.nl/assets/interface-sounds
+complete               Kenney, Interface Sounds — confirmation_001 https://kenney.nl/assets/interface-sounds
+warn                   Kenney, Interface Sounds — bong_001        https://kenney.nl/assets/interface-sounds
+swipe                  Kenney, Interface Sounds — maximize_006    https://kenney.nl/assets/interface-sounds
+milestone              Kenney, Digital Audio — twoTone1           https://kenney.nl/assets/digital-audio
+celebrate              Kenney, Digital Audio — threeTone1         https://kenney.nl/assets/digital-audio
+select, q_tap, bead_t1, bead_t2   BaggoNotes (Freesound 721514)   https://freesound.org/people/BaggoNotes/sounds/721514/
+q_toggle, bead_s3      Narjara — ppop.wav (Freesound 527522)      https://freesound.org/people/Narjara/sounds/527522/
+q_mark                 benzix2 — UI button click (Freesound 467951) https://freesound.org/people/benzix2/sounds/467951/
+q_done                 adh.dreaming — lil pip (Freesound 634690)  https://freesound.org/people/adh.dreaming/sounds/634690/
+open                   Sadiquecat — broomstick whoosh 3 quiet (Freesound 816262) https://freesound.org/people/Sadiquecat/sounds/816262/
+close                  MeanRaccoon (Freesound 830856)             https://freesound.org/people/MeanRaccoon/sounds/830856/
