@@ -1,0 +1,8 @@
+Звуки, выбранные пользователем на странице snd/kit/. Все — CC0 1.0 (общественное достояние).
+
+tap-03.mp3 — «click_002», Kenney — Interface Sounds — https://kenney.nl/assets/interface-sounds
+tap-05.mp3 — «click_003», Kenney — Interface Sounds — https://kenney.nl/assets/interface-sounds
+tap-22.mp3 — «Click_1.wav», Freesound · JonnyRuss01 — https://freesound.org/people/JonnyRuss01/sounds/478197/
+mark-23.mp3 — «Like Button Click - Thumbs Up Feedback SFX», Freesound · LilMati — https://freesound.org/people/LilMati/sounds/714568/
+pop-26.mp3 — «Bubble Pop», Freesound · TheBuilder15 — https://freesound.org/people/TheBuilder15/sounds/411462/
+error-22.mp3 — «Simple or Cute UI / UX / Interface Cancel sound», Freesound · Feraly_ — https://freesound.org/people/Feraly_/sounds/836449/
