@@ -52,6 +52,7 @@ h1{font:600 40px/1.05 'Cormorant Garamond',Georgia,serif;margin:6px 0 6px;text-w
 .row.now .play{background:var(--gold);color:var(--on)}
 .play svg{width:20px;height:20px}
 .meta{flex:1}.meta b{font-size:15px;display:block}.meta span{font-size:13px;color:var(--mut)}
+.tag.nw{background:var(--gold2);color:var(--bg)}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:1px}
 .t0{background:light-dark(#E3EEDF,#1D3A2A);color:light-dark(#3F6B3A,#9FD39A)}.t1{background:light-dark(#F1E7D2,#3A331D);color:light-dark(#86652A,#E7CB86)}.t2{background:light-dark(#F5DED6,#3D2420);color:light-dark(#9B4A35,#F0A994)}
 .ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mut)}
@@ -141,14 +142,15 @@ function mark(){ document.querySelectorAll('.row').forEach(r=>{ const on=r.datas
 function usedFor(id){ return EVENTS.filter(([e])=>(ST.asg[e]||[]).includes(id)).map(e=>e[1]); }
 function rowHTML(s){ const [tc,tn]=tone(s.cen), fav=ST.fav.includes(s.id), u=usedFor(s.id);
   return `<div class="row" data-id="${esc(s.id)}"><button class="play" data-play="${esc(s.id)}" aria-label="Послушать ${esc(s.id)}">${ICON.play}</button>
-  <div class="meta"><b>${esc(s.id)}<span class="tag ${tc}">${tn}</span></b><span>${sec(s.dur)} · ${esc(s.pack)}</span>${u.length?`<span class="asg">→ ${esc(u.join(', '))}</span>`:''}</div>
+  <div class="meta"><b>${esc(s.id)}<span class="tag ${tc}">${tn}</span>${s.new&&cur!=='new'?'<span class="tag nw">new</span>':''}</b><span>${sec(s.dur)} · ${esc(s.pack)}${s.author?' · '+esc(s.author):''}</span>${u.length?`<span class="asg">→ ${esc(u.join(', '))}</span>`:''}</div>
   <button class="ico ${fav?'on':''}" data-fav="${esc(s.id)}" aria-label="${fav?'Убрать из избранного':'В избранное'}" aria-pressed="${fav}">${fav?ICON.heartOn:ICON.heart}</button>
   <button class="ico" data-asg="${esc(s.id)}" aria-label="Поставить на действие">${ICON.plus}</button></div>`; }
 
-function renderCats(){ const n=c=>c==='fav'?ST.fav.length:K.sounds.filter(s=>s.cat===c).length;
-  document.getElementById('cats').innerHTML=[['fav','♥ Избранное'],...K.cats.map(c=>[c.id,c.ru])].map(([id,ru])=>`<button class="cat ${cur===id?'on':''}" data-cat="${id}">${esc(ru)}<b>${n(id)}</b></button>`).join(''); }
+const inCat=c=>c==='new'?K.sounds.filter(s=>s.new):K.sounds.filter(s=>s.cat===c).sort((a,b)=>(b.new?1:0)-(a.new?1:0));
+function renderCats(){ const n=c=>c==='fav'?ST.fav.length:inCat(c).length;
+  document.getElementById('cats').innerHTML=[['fav','♥ Избранное'],['new','✨ Новые'],...K.cats.map(c=>[c.id,c.ru])].map(([id,ru])=>`<button class="cat ${cur===id?'on':''}" data-cat="${id}">${esc(ru)}<b>${n(id)}</b></button>`).join(''); }
 function renderGroup(){ const g=document.getElementById('groups');
-  const list=cur==='fav'?ST.fav.map(byId).filter(Boolean):K.sounds.filter(s=>s.cat===cur), c=K.cats.find(c=>c.id===cur);
+  const list=cur==='fav'?ST.fav.map(byId).filter(Boolean):inCat(cur), c=cur==='new'?{ru:'Новые',hint:'лучшие по оценкам с Freesound, во всех группах'}:K.cats.find(c=>c.id===cur);
   g.innerHTML=`<div class="ghead"><div><h3>${esc(c?c.ru:'Избранное')}</h3><p>${esc(c?c.hint:'звуки с сердечком')}</p></div>${list.length?`<button class="all" data-all>▶ Все подряд</button>`:''}</div>
   <div class="list">${list.length?list.map(rowHTML).join(''):'<div class="empty-fav">Пока пусто. Нажимай сердечко у звуков, которые понравились.</div>'}</div>`; mark(); }
 function renderEvs(){ const n=EVENTS.filter(([e])=>(ST.asg[e]||[]).length).length; document.getElementById('sumT').innerHTML=`Мой выбор<small>назначено ${n} из ${EVENTS.length} · ${document.getElementById('evs').hidden?'открыть':'свернуть'}</small>`;
