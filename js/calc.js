@@ -30,8 +30,15 @@ const fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a;};
 function julian(y,m,d){ if(m<=2){y-=1;m+=12;} const A=Math.floor(y/100),B=2-A+Math.floor(A/4); return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5; }
 function sunPos(jd){ const D=jd-2451545, g=fix(357.529+.98560028*D,360), q=fix(280.459+.98564736*D,360), L=fix(q+1.915*ds(g)+.020*ds(2*g),360), e=23.439-.00000036*D;
   const RA=fix(dat2(dc(e)*ds(L),dc(L))/15,24); return {decl:das(ds(e)*ds(L)), eqt:q/15-RA}; }
-function calcTimes(y,m,d,L0,o){ o=o||{};
-  const L=L0.lat>65.5?Object.assign({},L0,{lat:65.5}):L0.lat<-65.5?Object.assign({},L0,{lat:-65.5}):L0, lat=L.lat, lng=L.lng, tz=L.tz, asrF=o.madhab==='hanafi'?2:1;
+// За полярным кругом (|широта| > 65,5°) восход и Магриб считаем по настоящей широте — по реальному солнцу.
+// Только в дни, когда солнце не встаёт или не садится (полярная ночь/день), или Асра по тени нет,
+// берём расчёт для 65,5° — ближайшей широты, где все намазы ещё различимы.
+function calcTimes(y,m,d,L0,o){
+  if(Math.abs(L0.lat)<=65.5) return calcTimesAt(y,m,d,L0,o);
+  const r=calcTimesAt(y,m,d,L0,o), ok=['fajr','sunrise','dhuhr','asr','maghrib','isha'].every(k=>isFinite(r[k]))&&r.fajr<r.sunrise&&r.sunrise<r.dhuhr&&r.dhuhr<r.asr&&r.asr<r.maghrib&&r.maghrib<r.isha;
+  return ok?r:calcTimesAt(y,m,d,Object.assign({},L0,{lat:L0.lat>0?65.5:-65.5}),o); }
+function calcTimesAt(y,m,d,L,o){ o=o||{};
+  const lat=L.lat, lng=L.lng, tz=L.tz, asrF=o.madhab==='hanafi'?2:1;
   let mk=!o.method||o.method==='auto'?autoMethod(L):o.method, M=METHODS[mk]||METHODS.RU;
   // ДУМ РТ летом (май — 7 августа) переходит на угловой расчёт
   if(M.summer&&((m>4&&m<8)||(m===8&&d<8))) M=METHODS[M.summer];

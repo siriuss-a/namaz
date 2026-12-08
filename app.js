@@ -51,8 +51,15 @@ const fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a;};
 function julian(y,m,d){ if(m<=2){y-=1;m+=12;} const A=Math.floor(y/100),B=2-A+Math.floor(A/4); return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5; }
 function sunPos(jd){ const D=jd-2451545, g=fix(357.529+.98560028*D,360), q=fix(280.459+.98564736*D,360), L=fix(q+1.915*ds(g)+.020*ds(2*g),360), e=23.439-.00000036*D;
   const RA=fix(dat2(dc(e)*ds(L),dc(L))/15,24); return {decl:das(ds(e)*ds(L)), eqt:q/15-RA}; }
-function calcTimes(y,m,d,L0,o){ o=o||{};
-  const L=L0.lat>65.5?Object.assign({},L0,{lat:65.5}):L0.lat<-65.5?Object.assign({},L0,{lat:-65.5}):L0, lat=L.lat, lng=L.lng, tz=L.tz, asrF=o.madhab==='hanafi'?2:1;
+// За полярным кругом (|широта| > 65,5°) восход и Магриб считаем по настоящей широте — по реальному солнцу.
+// Только в дни, когда солнце не встаёт или не садится (полярная ночь/день), или Асра по тени нет,
+// берём расчёт для 65,5° — ближайшей широты, где все намазы ещё различимы.
+function calcTimes(y,m,d,L0,o){
+  if(Math.abs(L0.lat)<=65.5) return calcTimesAt(y,m,d,L0,o);
+  const r=calcTimesAt(y,m,d,L0,o), ok=['fajr','sunrise','dhuhr','asr','maghrib','isha'].every(k=>isFinite(r[k]))&&r.fajr<r.sunrise&&r.sunrise<r.dhuhr&&r.dhuhr<r.asr&&r.asr<r.maghrib&&r.maghrib<r.isha;
+  return ok?r:calcTimesAt(y,m,d,Object.assign({},L0,{lat:L0.lat>0?65.5:-65.5}),o); }
+function calcTimesAt(y,m,d,L,o){ o=o||{};
+  const lat=L.lat, lng=L.lng, tz=L.tz, asrF=o.madhab==='hanafi'?2:1;
   let mk=!o.method||o.method==='auto'?autoMethod(L):o.method, M=METHODS[mk]||METHODS.RU;
   // ДУМ РТ летом (май — 7 августа) переходит на угловой расчёт
   if(M.summer&&((m>4&&m<8)||(m===8&&d<8))) M=METHODS[M.summer];
@@ -297,7 +304,7 @@ const THEMES={
  onyx:{ru:'Оникс',bg:'#000000',bg2:'#0A0A0A',card:'#111111',card2:'#1A1A1A',bgc:'0 0 0',fgc:'245 240 230',accc:'224 190 120',gold:'#E0BE78',gold2:'#F2D9A4',onacc:'#000000',text:'#F5F0E6',muted:'#A6A39C',muted2:'#7C7973',tilef:DARKTILE},
  azure:{ru:'Лазурь',bg:'#061820',bg2:'#0A1F29',card:'#0D2833',card2:'#123341',bgc:'6 24 32',fgc:'232 246 245',accc:'111 211 201',gold:'#6FD3C9',gold2:'#B5EDE6',onacc:'#061820',text:'#E8F6F5',muted:'#9DB9BC',muted2:'#739196',tilef:DARKTILE},
  desert:{ru:'Пустыня',bg:'#16110B',bg2:'#1C150E',card:'#231A12',card2:'#2D2218',bgc:'22 17 11',fgc:'246 236 220',accc:'227 178 107',gold:'#E3B26B',gold2:'#F3D3A2',onacc:'#16110B',text:'#F6ECDC',muted:'#B9AA95',muted2:'#8E806C',tilef:DARKTILE},
- white:{ru:'Белый и оранжевый',bg:'#F6F4F1',bg2:'#FFFFFF',card:'#FFFFFF',card2:'#FFF1E4',bgc:'246 244 241',fgc:'26 26 26',accc:'255 112 20',gold:'#FF7014',gold2:'#E85D00',onacc:'#FFFFFF',text:'#1A1A1A',muted:'#6E6A66',muted2:'#9C9792',tilef:'saturate(.6)'},
+ white:{ru:'Белый и оранжевый',bg:'#F6F4F1',bg2:'#FFFFFF',card:'#FFFFFF',card2:'#FFF1E4',bgc:'246 244 241',fgc:'26 26 26',accc:'196 78 5',gold:'#C44E05',gold2:'#A34000',onacc:'#FFFFFF',text:'#1A1A1A',muted:'#6E6A66',muted2:'#77726D',tilef:'saturate(.6)'},
  sand:{ru:'Песок',bg:'#F4EEE3',bg2:'#FBF7F0',card:'#FFFDF8',card2:'#F1E8DA',bgc:'244 238 227',fgc:'30 38 33',accc:'169 82 46',gold:'#A9522E',gold2:'#8A3F20',onacc:'#FFFDF8',text:'#1E2621',muted:'#5F625C',muted2:'#85877F',tilef:'saturate(.7) sepia(.12)'}
 };
 let curTheme='emerald', previewT=null;
