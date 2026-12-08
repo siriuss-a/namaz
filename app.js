@@ -359,7 +359,8 @@ function hap(k){ if(!S.vibro) return; try{
   if(navigator.vibrate) navigator.vibrate(k==='ok'?[14,50,14]:k==='heavy'?28:k==='medium'?16:k==='warn'?[30,40,30]:8);
 }catch(e){} }
 /* ---------- расчёт времени намаза (алгоритм PrayTimes) ---------- */
-function loc(){ if(S.city==='geo'&&S.geo) return S.geo; return CITIES[S.city]||CITIES.krasnodar; }
+// своё место: пояс берём с телефона каждый раз, а не тот, что был при выборе точки, — иначе после перехода на летнее/зимнее время всё съезжает на час
+function loc(){ if(S.city==='geo'&&S.geo) return Object.assign({},S.geo,{tz:devTz()}); return CITIES[S.city]||CITIES.krasnodar; }
 function times(y,m,d,Lx){ return calcTimes(y,m,d,Lx||loc(),{method:S.method,madhab:S.madhab,adj:S.adj}); }
 const pad=n=>String(n).padStart(2,'0');
 const hm=h=>{ let t=Math.round(h*60); t=((t%1440)+1440)%1440; return pad(Math.floor(t/60))+':'+pad(t%60); };
@@ -477,7 +478,7 @@ function gzLiveHTML(){ if(!GZ) return `<div class="gzsum"><b>…</b><span>заг
 const ago=ts=>{ const m=Math.round((Date.now()-ts)/6e4); return m<1?'только что':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'; };
 const fundShort=id=>{ const f=CONFIG.funds.find(x=>x.id===id); return f?f.short:'фонд'; };
 function gzFeedHTML(){ const r=(GZ&&GZ.recent)||[]; if(!r.length&&GZ&&!GZ.live) return `<div class="card hadith"><span class="q">«</span><p>Садака не уменьшает имущество.</p><span class="src">Пророк Мухаммад (мир ему) · Муслим, 2588</span></div>`; if(!r.length) return `<div class="card col" style="align-items:center;text-align:center;gap:6px;padding:20px"><span class="gold">${ic('heart',24)}</span><b>Стань первым в этом месяце</b><span class="muted" style="font-size:13px">После перевода фонду отметь сумму — она появится здесь и в общем сборе.</span></div>`;
-  return `<div class="list feed">${r.slice(0,6).map(x=>`<div class="li"><span class="av">${x.name?esc(initials(x.name)):ic('heart',15)}</span><div class="col" style="flex:1;gap:2px;min-width:0"><span class="t">${x.name?esc(x.name):'Аноним'}</span><span class="s">${esc(fundShort(x.fund))} · ${ago(x.ts)}</span></div><b class="gold">${fmtNum(x.amount)} ₽</b></div>`).join('')}</div>`; }
+  return `<div class="list feed">${r.slice(0,6).map(x=>`<div class="li"><span class="av">${x.name?initials(x.name):ic('heart',15)}</span><div class="col" style="flex:1;gap:2px;min-width:0"><span class="t">${x.name?esc(x.name):'Аноним'}</span><span class="s">${esc(fundShort(x.fund))} · ${ago(x.ts)}</span></div><b class="gold">${fmtNum(x.amount)} ₽</b></div>`).join('')}</div>`; }
 let gzSel={fund:null,amount:1000,anon:false};
 function gzDonateSheet(fund){ gzSel.fund=fund||gzSel.fund||CONFIG.funds[0].id;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:4px;margin-bottom:12px"><span class="gold">${ic('heart',32,1.7)}</span><h2 class="h1">Помочь Газе</h2><span class="muted" style="font-size:13px">Выбери фонд и сумму — это займёт минуту</span></div>
@@ -1312,7 +1313,7 @@ function adhanBanner(p,at){ const o=document.createElement('div'); o.id='adhanNo
   o.innerHTML=`<span class="gold">${ic('mosque',26)}</span><div class="col" style="flex:1"><b>${p.ru} · ${hm(at)}</b><span class="muted" style="font-size:12px">Время намаза</span></div><button class="btn ghost" data-a="adhanStop" style="height:40px;padding:0 16px;font-size:13px">Тише</button>`;
   document.body.appendChild(o); }
 let adhanDone={};
-function adhanCheck(){ if(!S.adhan.app) return; if(NATIVE&&S.nativeNotif!==false) return; // в Android азан звучит уведомлением const T=today(), t=times(T.y,T.m,T.d);
+function adhanCheck(){ if(!S.adhan.app) return; if(NATIVE&&S.nativeNotif!==false) return; /* в Android азан звучит уведомлением */ const T=today(), t=times(T.y,T.m,T.d);
   for(const p of PR){ if(!S.remind.on[p.id]) continue; const m=Math.round(t[p.id]*60), k=T.key+p.id;
     if(T.min>=m&&T.min<m+1.5&&!adhanDone[k]){ adhanDone[k]=1; adhanPlay(p.id==='fajr'&&S.adhan.fajr!==false?'afasy_fajr':adhanCur().id,true); adhanBanner(p,t[p.id]); hap('ok'); } } }
 
