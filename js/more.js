@@ -364,9 +364,10 @@ function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)
    ${li('crescent','<b>Дата по хиджре ±1 день</b> — если твоя мечеть начинает месяц по-другому.')}
    ${li('flame','<b>Быстрее на слабых телефонах:</b> отметка без перерисовки, Коран открывается в 10 раз быстрее, лёгкий режим.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
-function soundSheet(){ regPack(S.spack); sheet(`<h2 class="h1" style="margin-bottom:4px">Звуки</h2><p class="muted" style="font-size:13px;margin:0 0 14px">Нажми на набор — сразу услышишь, как он звучит. Чётки звучат отдельно — их звук в настройках тасбиха.</p>
-  ${Object.entries(SPACKS).map(([k,p])=>`<button class="spk ${S.spack===k?'on':''}" data-a="setSpack" data-v="${k}"><span class="rad"></span><div class="col" style="flex:1;gap:2px"><b style="font-size:15px">${p.ru}</b><span class="muted" style="font-size:12px">${p.d}</span></div>${ic('sound',18)}</button>`).join('')}
-  <button class="li" data-a="toggle" data-v="sound" style="padding:0 4px;border:0;margin-top:4px"><span class="t">Звуки включены</span><span class="switch ${S.sound?'on':''}"></span></button>`); }
+// Звуки: один выключатель для интерфейса, звук чёток — в тасбихе. Наборы «Мягкий/Чёткий/Дерево» убраны: все события теперь играют выбранные звуки (PICK).
+function soundSheet(){ sheet(`<h2 class="h1" style="margin-bottom:4px">Звуки</h2><p class="muted" style="font-size:13px;margin:0 0 14px">Тихие отклики на нажатия, отметки и переключатели. Звук чёток настраивается в тасбихе.</p>
+  <button class="li" data-a="toggle" data-v="sound" style="padding:0 4px;border:0"><span class="t">Звуки включены</span><span class="switch ${S.sound?'on':''}"></span></button>
+  <button class="btn ghost" data-a="sndTry" style="margin-top:12px">${ic('sound',18)}Послушать</button>`); }
 function supportSheet(){
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:12px"><span class="gold">${ic('sparkle',34,1.4)}</span><h2 class="h1">Поддержать создателя</h2><span class="muted" style="font-size:14px;line-height:1.45">«${CONFIG.appName}» бесплатный и без рекламы — для всех. Если приложение помогает тебе держать намаз, можешь поддержать разработку. Это по желанию.</span></div>
   <div class="grid3" style="margin-bottom:10px">${CONFIG.stars.map(n=>`<button class="btn ghost" data-a="donateStars" data-v="${n}" style="flex-direction:column;height:auto;padding:14px 6px;gap:4px"><span class="gold">${ic('star',20,2)}</span><b style="font-size:18px">${n}</b><span class="muted" style="font-size:11px">звёзд</span></button>`).join('')}</div>

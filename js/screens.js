@@ -235,7 +235,7 @@ profile(){
   </div>
   <div class="h2">Ощущения</div>
   <div class="list">
-    <button class="li" data-a="sounds"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Набор звуков</span><span class="s">${(SPACKS[S.spack]||SPACKS.soft).ru}</span></div><span class="chev">${ic('chev',16)}</span></button>
+    <button class="li" data-a="sounds"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Звуки</span><span class="s">${S.sound?'Включены':'Выключены'}</span></div><span class="chev">${ic('chev',16)}</span></button>
     <button class="li" data-a="beadSheet"><span class="ico">${ic('beads',18)}</span><div class="col" style="flex:1"><span class="t">Звук чёток</span><span class="s">${BEAD_SOUNDS[S.beadSnd]||'Дерево'}</span></div><span class="chev">${ic('chev',16)}</span></button>
     <button class="li" data-a="toggle" data-v="sound"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Звуки</span><span class="s">Мягкий отклик на касания</span></div><span class="switch ${S.sound?'on':''}"></span></button>
     <button class="li" data-a="toggle" data-v="soundSilent"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Звук в беззвучном режиме</span><span class="s">Иначе iPhone глушит щелчки, когда выключен звонок</span></div><span class="switch ${S.soundSilent?'on':''}"></span></button>
