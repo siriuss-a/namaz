@@ -15,4 +15,6 @@ jobs:
         run: for f in js/*.js app.js sw.js; do node --check "$f"; done
       - name: app.js собран из актуальных js/
         run: node tools/build.js --check
+      - name: Необъявленные переменные и опечатки (ESLint)
+        run: npx eslint app.js sw.js
       - run: npm test
