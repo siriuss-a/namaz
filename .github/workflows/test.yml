@@ -18,3 +18,7 @@ jobs:
       - name: Необъявленные переменные и опечатки (ESLint)
         run: npx eslint app.js sw.js
       - run: npm test
+      - name: Браузер для автотеста экранов
+        run: npx playwright install --with-deps chromium
+      - name: Пройти по всем экранам и проверить ошибки
+        run: node tools/smoke.js

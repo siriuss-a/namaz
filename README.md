@@ -31,6 +31,8 @@ node tools/build.js
 | `js/extras.js` | окна намаза, хатм, виджеты, подсказки |
 | `js/start.js` | запуск |
 | `sw.js` | офлайн-режим |
+| `fonts/` | шрифты (Amiri, Cormorant Garamond, Manrope) — работают без интернета |
+| `tools/smoke.js` | автотест: проходит по всем экранам в браузере и ищет ошибки |
 
 Новый файл в `js/` добавь в список `ORDER` в `tools/build.js`.
 
@@ -46,6 +48,7 @@ node tools/build.js
 ```
 npm install
 npm test
+node tools/smoke.js   # все экраны в браузере, нужен Chromium: npx playwright install chromium
 ```
 
 Расчёт сверяется с библиотекой [adhan](https://github.com/batoulapps/adhan-js) для методов MWL, ДУМ РФ, ISNA, Египет, Карачи
