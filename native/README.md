@@ -1,4 +1,4 @@
-# Android-версия «Намаза» (Capacitor)
+# Android-версия «Намаза» (Capacitor 8: плагин safe-area пока не совместим с Capacitor 9)
 
 Компьютер не нужен: всё собирается в GitHub Actions (`.github/workflows/android.yml`).
 
