@@ -75,7 +75,7 @@ function calcTimes(y,m,d,L0,o){ o=o||{};
 }
 /* ======================= НАСТРОЙКИ — меняешь только здесь ======================= */
 const CONFIG = {
-  appName: 'Намаз',
+  appName: 'Михраб',
   beta: true,                  // бета-тест: экран условий при входе, оплата отключена
   docsV: '1',
   testersChat: 'https://t.me/+fUTLqknEQLk3ODFi', // чат тестеров для отзывов                  // версия соглашения тестера и согласия
@@ -449,7 +449,7 @@ function drawerAcc(h){ const parts=h.split('<div class="dsec">'); let out=parts[
     out+=`<div class="dacc ${i===open?'open':''}" data-i="${i}"><button class="dah" data-a="dsec" data-v="${i}" aria-expanded="${i===open}"><span class="ico">${ic(DSEC_IC[n]||'list',18)}</span><span class="col" style="flex:1;min-width:0;gap:1px"><b>${n}</b><small>${esc(sub)}</small></span><span class="dch">${ic('chev',16,2)}</span></button><div class="dgrp"><div>${b}</div></div></div>`; });
   return out+tail; }
 function drawerHTML(){ const cur=stack.length?'sub:'+stack[stack.length-1]:'tab:'+tab, it=(i,t,v,badge)=>`<button class="dli ${v===cur?'cur':''}" data-a="dgo" data-v="${v}"><span class="ico">${ic(i,18)}</span><span>${t}</span>${badge?`<em>${badge}</em>`:''}</button>`, np=nextPrayer(), ev=hEvents().list[0];
-  return drawerAcc(`<button class="dx" data-a="drawerX" aria-label="Закрыть меню">${ic('plus',22,2)}</button><div class="dh"><span class="dlogo">${LOGO}</span><div class="col" style="gap:3px;min-width:0"><b>Намаз</b><span class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())} · ${esc(hijri())}</span></div></div>
+  return drawerAcc(`<button class="dx" data-a="drawerX" aria-label="Закрыть меню">${ic('plus',22,2)}</button><div class="dh"><span class="dlogo">${LOGO}</span><div class="col" style="gap:3px;min-width:0"><b>Михраб</b><span class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())} · ${esc(hijri())}</span></div></div>
   <button class="dnext" data-a="dgo" data-v="tab:home" style="width:calc(100% - 4px);text-align:left"><span class="muted" style="font-size:12px">Следующий намаз</span><b>${np.p.ru} · ${hm(np.at)}</b><span class="gold" style="font-size:12px;font-weight:800">${leftStr(np.left)}</span></button>
   <div class="dsec">Намаз</div>${it('home','Сегодня','tab:home')}${it('clock','Расписание на месяц','sub:month')}${it('chart','Статистика','sub:stats')}${it('list','Каза-намазы','sub:qada')}${it('bell','Азан и уведомления','sub:adhan')}
   <div class="dsec">Коран</div>${it('book','Коран','sub:quran',S.q&&S.q.last?'продолжить':'')}${it('sparkle','Правила таджвида','sub:tajweed')}${it('bookmark','Хатм','sub:khatm',S.kh&&S.kh.start?Math.round((S.kh.done||0)/604*100)+'%':'')}${it('list','Арабский алфавит','sub:abc')}
@@ -457,7 +457,7 @@ function drawerHTML(){ const cur=stack.length?'sub:'+stack[stack.length-1]:'tab:
   <div class="dsec">Рядом и в пути</div>${it('card','Закят','sub:zakat')}${it('mosque','Мечети и места для намаза','sub:mosques')}${it('compass','Кибла','sub:qibla')}${it('route','Намаз путника','sub:safar',S.travel?'вкл':'')}
   ${NATIVE?'':`<div class="dsec">Садака</div>${it('heart','Сборы в Газу','tab:gaza')}${it('sparkle','Поддержать создателя','support')}`}
   <div class="dsec">Приложение</div>${CONFIG.beta?it('chat','Сообщить об ошибке','feedback','бета')+it('users','Чат тестеров','testersChat'):''}${it('user','Настройки','tab:profile')}${it('sparkle','Как пользоваться','tourStart')}${it('sound','Звуки','sounds')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
-  <p class="dver">«Намаз» ${APPV} · бесплатно и без рекламы<br>Отметки хранятся на телефоне${NATIVE?'':' и в твоём Telegram'}<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`); }
+  <p class="dver">«Михраб» ${APPV} · бесплатно и без рекламы<br>Отметки хранятся на телефоне${NATIVE?'':' и в твоём Telegram'}<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`); }
 function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySelector('.dp'); if(d.classList.contains('open')) return; const reopen=mono()-(d._closedAt||-1e9)<450&&dp.children.length;
   if(reopen){ [...dp.children].forEach(e=>{ e.style.transitionDelay='0ms'; }); } else { const h=drawerHTML(); if(dp._h!==h){ dp.innerHTML=h; dp._h=h; } dp.scrollTop=0; /* то же содержимое — не пересобираем список */ [...dp.children].forEach((e,i)=>{ e.style.transitionDelay=Math.round(Math.min(260,50+i*38*Math.pow(.86,i)))+'ms'; }); void dp.offsetWidth; }
   d.classList.add('open'); d.setAttribute('aria-hidden','false'); snd('swipeIn'); hap('light'); try{ if(tgv('6.1')) tg.BackButton.show(); }catch(e){} }
@@ -538,7 +538,7 @@ function prayerEnd(t,id){ return {fajr:t.sunrise,dhuhr:t.asr,asr:t.maghrib,maghr
 
 /* ---------- поделиться расписанием ---------- */
 function shareTimes(){ const T=today(), t=times(T.y,T.m,T.d); const lines=[`🕌 Время намаза · ${placeShort()} · ${T.d} ${MN[T.m-1]}`,...PR.map(p=>`${p.ru} — ${hm(t[p.id])}`)];
-  lines.splice(2,0,`Восход — ${hm(t.sunrise)}`); shareApp(lines.join('\n')+'\n\nВсё время намаза, азан и кибла — в приложении «Намаз»:'); S.flags=S.flags||{}; S.flags.share=1; save(); }
+  lines.splice(2,0,`Восход — ${hm(t.sunrise)}`); shareApp(lines.join('\n')+'\n\nВсё время намаза, азан и кибла — в приложении «Михраб»:'); S.flags=S.flags||{}; S.flags.share=1; save(); }
 
 /* ---------- карточка «Мой день» для сторис (светлая) ---------- */
 function dayCard(){ const T=pday(), t=T.t, lg=dayLog(T.key), done=doneCount(T.key), st=streak(), W=1080, H=1920, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
@@ -559,7 +559,7 @@ function dayCard(){ const T=pday(), t=T.t, lg=dayLog(T.key), done=doneCount(T.ke
   return c.toDataURL('image/png'); }
 async function shareDay(){ toast('Готовлю карточку…'); await (document.fonts&&document.fonts.ready); const url=dayCard(); S.flags=S.flags||{}; S.flags.share=1; save();
   if(tg&&tg.initData&&tgv('7.8')&&tg.shareToStory){ try{ const r=await fetch(API()+'/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,img:url})}); const d=await r.json();
-      if(d.ok){ tg.shareToStory(d.url,{text:'Держу намаз вместе с «Намаз» 🤍',widget_link:{url:'https://t.me/Namaztreker_bot/app',name:'Открыть «Намаз»'}}); return; } }catch(e){} }
+      if(d.ok){ tg.shareToStory(d.url,{text:'Держу намаз вместе с «Михраб» 🤍',widget_link:{url:'https://t.me/Namaztreker_bot/app',name:'Открыть «Михраб»'}}); return; } }catch(e){} }
   try{ const blob=await (await fetch(url)).blob(), file=new File([blob],'namaz-day.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:'Мой день с намазом'}); return; } }catch(e){}
   sheet(`<h2 class="h1" style="margin-bottom:10px">Карточка дня</h2><img src="${url}" alt="Карточка дня" style="width:100%;border-radius:18px;display:block"><p class="muted" style="font-size:13px;text-align:center;margin:10px 0 0">Нажми и удерживай картинку, чтобы сохранить</p>`); }
 
@@ -1263,7 +1263,7 @@ mosques(){
     <button class="back" data-a="mqGeo" aria-label="Где я сейчас" style="position:absolute;right:10px;bottom:10px;z-index:500;background:var(--bg2)">${ic('locate',20)}</button></div>
   <div class="between" style="margin:12px 2px 10px"><span class="muted" style="font-size:13px" id="mqhead">${mqHead()}</span><button class="chip" data-a="mqRadius" style="height:32px">${ic('map',15)}${MQ.r} км</button></div>
   <div id="mqlist">${mqListHTML()}</div>
-  <p class="muted" style="font-size:11px;margin:14px 4px 0;line-height:1.45">Знаешь место для намаза, которого нет на карте? Добавь его — и оно появится у всех братьев и сестёр рядом.</p>`; }
+  ${NATIVE?'':`<p class="muted" style="font-size:11px;margin:14px 4px 0;line-height:1.45">Знаешь место для намаза, которого нет на карте? Добавь его — и оно появится у всех братьев и сестёр рядом.</p>`}`; }
 };
 function zkStatic(z){ return `<article class="zk"><b style="font-size:14px">${esc(z.t)}</b><div class="ar">${z.ar}</div><div class="tl">${esc(z.tl)}</div><div class="ru">${esc(z.ru)}</div><div class="ft"><span class="src">${esc(z.src)}</span></div></article>`; }
 
@@ -1334,7 +1334,8 @@ function mqIndex(){ if(MQD.idx) return Promise.resolve(MQD.idx); const c=lsGet('
 function mqTile(t){ if(MQD.tiles[t]) return Promise.resolve(MQD.tiles[t]); const c=lsGet('mqt_'+t,14*864e5); if(c){ MQD.tiles[t]=c; return Promise.resolve(c); }
   return fetch(SITE()+'mq/'+t+'.json').then(r=>r.ok?r.json():[]).then(rows=>{ const [ty,tx]=t.split('_').map(Number);
     const d=rows.map(r=>({lat:ty+r[0]/1e5,lng:tx+r[1]/1e5,name:r[2]||'',kind:r[3]==='r'?'room':'mosque',addr:r[4]||'',src:'osm'})); MQD.tiles[t]=d; lsSet('mqt_'+t,d); return d; }).catch(()=>[]); }
-function mqUser(t,fresh){ if(MQD.user[t]&&!fresh) return Promise.resolve(MQD.user[t]); if(!CONFIG.apiUrl) return Promise.resolve([]);
+// В Android места от людей не показываем: пожаловаться на них можно только через Telegram, а Google Play требует жалобы прямо в приложении
+function mqUser(t,fresh){ if(NATIVE) return Promise.resolve([]); if(MQD.user[t]&&!fresh) return Promise.resolve(MQD.user[t]); if(!CONFIG.apiUrl) return Promise.resolve([]);
   return fetch(API()+'/places?t='+t).then(r=>r.json()).then(d=>{ const a=(d.places||[]).map(p=>Object.assign(p,{src:'user',t})); MQD.user[t]=a; return a; }).catch(()=>MQD.user[t]||[]); }
 function tilesAround(c,km){ const dLa=km/111, dLo=km/(111*Math.max(.2,Math.cos(c.lat*R))); const out=[];
   for(let y=Math.floor(c.lat-dLa);y<=Math.floor(c.lat+dLa);y++) for(let x=Math.floor(c.lng-dLo);x<=Math.floor(c.lng+dLo);x++) out.push(y+'_'+x); return out; }
@@ -1372,7 +1373,7 @@ function mqListHTML(){
   if(MQ.err) return `<div class="card"><p class="muted" style="font-size:13px;margin:0 0 12px">${esc(MQ.err)}</p><button class="btn ghost" data-a="mqRetry">Ещё раз</button></div>`;
   const all=MQ.data||[], v=mqView(), nM=all.filter(m=>m.kind==='mosque').length;
   const seg=`<div class="seg" role="tablist" style="margin:0 0 12px">${[['all','Все',all.length],['mosque','Мечети',nM],['room','Для намаза',all.length-nM]].map(([k,l,n])=>`<button role="tab" aria-selected="${MQ.f===k}" class="${MQ.f===k?'on':''}" data-a="mqF" data-v="${k}">${l}${n?` <span style="opacity:.6">${n}</span>`:''}</button>`).join('')}</div>`;
-  const add=`<button class="btn ghost" data-a="mqAdd" style="margin-top:12px">${ic('plus',18,2.2)}Добавить место для намаза</button>`;
+  const add=NATIVE?'':`<button class="btn ghost" data-a="mqAdd" style="margin-top:12px">${ic('plus',18,2.2)}Добавить место для намаза</button>`;
   if(!v.length) return seg+`<div class="card col" style="align-items:center;text-align:center;gap:6px;padding:22px"><span class="gold">${ic('pin',26)}</span><b>Рядом ничего не нашлось</b><p class="muted" style="font-size:13px;margin:0">${MQ.r<50?'Увеличь радиус или ':''}отметь место сам — молельную комнату, тихий угол в ТЦ или кафе. Его увидят все.</p></div>${MQ.r<50?`<button class="btn ghost" data-a="mqRadius" style="margin-top:12px">Искать шире</button>`:''}`+add;
   const first=v[0], rest=v.slice(1,40);
   return seg+(MQ.wide?`<p class="muted" style="font-size:12px;margin:-4px 4px 10px">Рядом мало мест — показываю ближайшие в радиусе 50 км.</p>`:'')+
@@ -1426,7 +1427,7 @@ function mqVote(i,action){ const m=mqView()[+i]; if(!m||m.src!=='user') return; 
 function mqNearCard(){ const el=document.getElementById('nearMq'); if(!el) return; const c=mqCenter();
   mqFind(c,50).then(({all})=>{ const e=document.getElementById('nearMq'); if(!e) return; const m=all[0];
     e.innerHTML=m?`<span class="ico">${ic(m.kind==='mosque'?'mosque':'pin',20)}</span><div class="col" style="flex:1;min-width:0;gap:2px"><span class="muted" style="font-size:12px">${m.kind==='mosque'?'Ближайшая мечеть':'Ближайшее место для намаза'}</span><b style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(mqName(m))}</b></div><span class="col" style="align-items:flex-end"><b class="gold" style="font-size:16px">${fmtKm(m.km)}</b><span class="muted" style="font-size:11px">${all.length} рядом</span></span>`
-      :`<span class="ico">${ic('pin',20)}</span><div class="col" style="flex:1;gap:2px"><b style="font-size:15px">Места для намаза</b><span class="muted" style="font-size:12px">Рядом пока пусто — отметь своё</span></div><span class="chev">${ic('chev',16)}</span>`; e.classList.add('ready'); }).catch(()=>{}); }
+      :`<span class="ico">${ic('pin',20)}</span><div class="col" style="flex:1;gap:2px"><b style="font-size:15px">Места для намаза</b><span class="muted" style="font-size:12px">Рядом пока пусто${NATIVE?"":" — отметь своё"}</span></div><span class="chev">${ic('chev',16)}</span>`; e.classList.add('ready'); }).catch(()=>{}); }
 
 /* ---------- поддержка создателя ---------- */
 const DOCS=u=>(NATIVE?'https://namaz-treker.netlify.app/':'')+u;
