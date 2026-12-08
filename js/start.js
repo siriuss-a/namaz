@@ -37,7 +37,7 @@ function weakDevice(){ try{ const m=navigator.deviceMemory, c=navigator.hardware
 function liteOn(){ const v=S.ui.lite||'auto'; return v==='on'||(v==='auto'&&weakDevice()); }
 function applyStyle(){ document.body.classList.toggle('lite',liteOn()); const g=(S.ui.style||'glass')==='glass'; document.body.classList.toggle('hs-glass',g); document.body.classList.toggle('hs-arT',g); }
 function init(){ applyStyle();
-  regPack(S.spack||'soft'); applyTheme(themeFor()); setSession();
+  applyTheme(themeFor()); setSession();
   if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes(); if(tgv('8.0')) tg.onEvent('activated',()=>setTimeout(gzResume,400)); }catch(e){ errLog(e,'tgInit'); } cloudPull(); }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }
   syncNight(null,true); render(); if(NATIVE) applyTheme(curTheme);
