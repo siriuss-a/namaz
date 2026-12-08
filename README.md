@@ -1,4 +1,4 @@
-# Намаз
+# Михраб
 
 Трекер намаза, азкары, Коран и кибла — Telegram Mini App и PWA (GitHub Pages), Android-версия на Capacitor.
 

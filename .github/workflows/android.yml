@@ -1,0 +1,53 @@
+name: Android (.aab для Google Play)
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Версия для людей, например 2.7'
+        required: false
+        default: '2.7'
+  push:
+    branches: ['claude/**']
+    paths: ['native/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK уже есть на раннере
+        run: echo "ANDROID_HOME=$ANDROID_HOME"; ls $ANDROID_HOME/platforms | tail -3
+      - name: Зависимости Capacitor
+        working-directory: native
+        run: npm install --no-audit --no-fund
+      - name: Веб-часть и Android-проект
+        working-directory: native
+        run: |
+          ./prepare-www.sh
+          npx cap add android
+          ./patch-android.sh $((1000 + ${{ github.run_number }})) "${{ inputs.version_name || '2.7' }}"
+          npx cap sync android
+      - name: Сборка .aab (без подписи, подписывается отдельно ключом загрузки)
+        working-directory: native/android
+        run: ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: namaz-aab-unsigned
+          path: native/android/app/build/outputs/bundle/release/*.aab
+          retention-days: 14
+      - name: Положить .aab в служебную ссылку git (не ветку), чтобы забрать его через git и подписать
+        if: startsWith(github.ref_name, 'claude/')
+        run: |
+          cp native/android/app/build/outputs/bundle/release/app-release.aab /tmp/unsigned.aab
+          cd /tmp && rm -rf out && mkdir out && cd out && git init -q && cp /tmp/unsigned.aab .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" add unsigned.aab
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "aab ${{ github.sha }} run ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/builds/aab
