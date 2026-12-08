@@ -1,6 +1,6 @@
 {
   "appId": "io.github.siriussa.namaz",
-  "appName": "Намаз",
+  "appName": "Mihrab",
   "webDir": "www",
   "android": { "backgroundColor": "#0b1a16" },
   "plugins": {

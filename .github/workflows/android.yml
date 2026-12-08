@@ -9,6 +9,8 @@ on:
   push:
     branches: ['claude/**']
     paths: ['native/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,3 +43,11 @@ jobs:
           name: namaz-aab-unsigned
           path: native/android/app/build/outputs/bundle/release/*.aab
           retention-days: 14
+      - name: Положить .aab в ветку, чтобы его можно было забрать через git и подписать
+        if: startsWith(github.ref_name, 'claude/')
+        run: |
+          mkdir -p native/out && cp native/android/app/build/outputs/bundle/release/app-release.aab native/out/unsigned.aab
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f native/out/unsigned.aab
+          git commit -m "Неподписанный .aab (сборка ${{ github.run_number }}) [skip ci]"
+          git push origin HEAD:${{ github.ref_name }}
