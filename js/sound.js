@@ -5,7 +5,7 @@ Object.assign(SOUNDS,{pop:'snd/pop.mp3',drop:'snd/drop.mp3',pluck:'snd/pluck.mp3
 const BEAD_SOUNDS={wood_soft:'Мягкое дерево',tap_light:'Лёгкий стук',bead_wood:'Щелчок',bead_soft:'Мягкий щелчок',bead_click:'Тонкий щелчок'};
 const BEAD_SET={wood_soft:['bw0','bw1','bw2','bw3','bw4'],tap_light:['bg0','bg1','bg2','bg3','bg4']};
 const GHS=location.hostname.endsWith('github.io')||location.hostname==='127.0.0.1'||location.protocol==='file:'||!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?'':'https://siriuss-a.github.io/namaz/'; // в Android всё лежит внутри приложения — Коран и звуки работают без интернета // новые звуки лежат на GitHub Pages
-['0','1','2','3','4'].forEach(i=>{ SOUNDS['bw'+i]=GHS+'snd/bead/w'+i+'.mp3'; SOUNDS['bg'+i]=GHS+'snd/bead/g'+i+'.mp3'; }); ['A','B','C','E'].forEach(k=>{ SOUNDS['sw'+k]=GHS+'snd/ui/sw_'+k+'.mp3'; });
+['0','1','2','3','4'].forEach(i=>{ SOUNDS['bw'+i]=GHS+'snd/bead/w'+i+'.mp3'; SOUNDS['bg'+i]=GHS+'snd/bead/g'+i+'.mp3'; }); ['A','E'].forEach(k=>{ SOUNDS['sw'+k]=GHS+'snd/ui/sw_'+k+'.mp3'; });
 let AC=null, unlocked=false; const BUF={}, POOL={};
 function setSession(){ try{ if(navigator.audioSession) navigator.audioSession.type=S.soundSilent?'playback':'ambient'; }catch(e){} }
 function ac(){ return AC; }
@@ -35,8 +35,9 @@ const PACKMAP={tap:['tap_01','tap_02','tap_03'],select:'select',toggleOn:'toggle
 const SVOL={tap:.32,select:.42,toggleOn:.5,toggleOff:.45,mark:.6,milestone:.5,complete:.6,success:.6,celebrate:.62,open:.28,close:.22,warn:.45,swipe:.3};
 function regPack(p){ const k=(SPACKS[p]||{}).k; if(!k) return; const names=new Set(Object.values(PACKMAP).flat()); names.forEach(n=>{ if(!SOUNDS[k+'/'+n]) SOUNDS[k+'/'+n]='snd/'+k+'/'+n+'.mp3'; }); }
 // Звуки, выбранные вручную на странице snd/kit/ (CC0, авторы — snd/v4/CREDITS.txt). Играют в любом наборе; остальные события — из набора.
-const PICK={tap:[['tap-03','tap-05'],.32],select:['tap-22',.42],toggleOn:['mark-23',.5],toggleOff:['pop-26',.45],warn:['error-22',.7]};
-['tap-03','tap-05','tap-22','mark-23','pop-26','error-22'].forEach(n=>{ SOUNDS['p/'+n]=GHS+'snd/v4/'+n+'.mp3'; });
+const PICK={tap:[['tap-03','tap-05'],.32],select:['tap-22',.42],toggleOn:['mark-23',.5],toggleOff:['pop-26',.45],warn:['error-22',.7],
+  mark:['mark-04',.7],milestone:['mark-02',.5],complete:['mark-26',.55],success:['success-17',.5],celebrate:['success-21',.6],open:['sheet-26',.32],close:['sheet-17',.26],swipe:['swipe-21',.4]};
+new Set(Object.values(PICK).flatMap(p=>[].concat(p[0]))).forEach(n=>{ SOUNDS['p/'+n]=GHS+'snd/v4/'+n+'.mp3'; });
 function sfx(ev,vol){ const pk=PICK[ev]; if(pk){ let n=pk[0]; if(Array.isArray(n)) n=n[Math.floor(Math.random()*n.length)]; play('p/'+n,(vol||1)*pk[1],0,.985+Math.random()*.03); return; }
   const p=SPACKS[S.spack]?S.spack:'soft';
   if(p==='wood'){ const W={tap:['tap',.6],select:['tap',.6],toggleOn:['toggle',.7],toggleOff:['toggle',.6],mark:['check',.75],milestone:['mark',.9],complete:['done',1],success:['check',.8],celebrate:['done',1],open:['pop',.45],warn:['tap',.5],swipe:['tap',.4]}[ev];
@@ -45,7 +46,7 @@ function sfx(ev,vol){ const pk=PICK[ev]; if(pk){ let n=pk[0]; if(Array.isArray(n
 function snd(k){ if(!S.sound) return; try{
   if(k==='bead'){ const set=BEAD_SET[S.beadSnd], key=set?set[Math.floor(Math.random()*set.length)]:(S.beadSnd||'bead_soft'), r=.96+Math.random()*.08, v=set?.95:.75; play(key,v,0,r); return; }
   if(k==='whoosh'){ play(Math.random()<.5?'swA':'swE',.42,0,.98+Math.random()*.04); return; }
-  if(k==='swipeIn'){ play('swC',.38,0,1); return; } if(k==='swipeOut'){ play('swC',.38,0,1); return; }
+  if(k==='swipeIn'||k==='swipeOut'){ sfx('swipe'); return; }
   const M={tap:'tap',toggle:'toggleOn',toggleOff:'toggleOff',mark:'milestone',done:'complete',ok:'success',mark2:'mark',all:'celebrate',pop:'open',drop:'success',close:'close',warn:'warn',select:'select',swipe:'swipe'};
   sfx(M[k]||k); }catch(e){} }
 function hap(k){ if(!S.vibro) return; try{
