@@ -1,5 +1,5 @@
 {
-  "appId": "io.github.siriussa.namaz",
+  "appId": "io.github.siriussa.mihrab",
   "appName": "Михраб",
   "webDir": "www",
   "android": { "backgroundColor": "#0b1a16" },
