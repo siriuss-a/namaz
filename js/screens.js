@@ -2,13 +2,23 @@
 let lastVK='', tab='home', stack=[], zkTab='after', zkCount={};
 const TABS=[['home','home','Сегодня'],['azkar','book','Азкары'],['tasbih','beads','Тасбих'],['gaza','heart','Сборы'],['profile','user','Профиль']];
 function go_t(t){ tab=t; stack=[]; render(); }
-function go(t){ if(NATIVE&&t==='gaza') t='quran'; const ch=tab!==t; if(ch){ const a=TABS.findIndex(x=>x[0]===tab), b=TABS.findIndex(x=>x[0]===t); navDir=b>a?'fr':'fl'; } if(ch){ hap('select'); } tab=t; stack=[]; if(ch){ renderTabs(); requestAnimationFrame(()=>requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); })); } else { render(); window.scrollTo(0,0); } }
-function push(s){ navDir='fr'; stack.push(s); window.scrollTo(0,0); render(); snd('tap'); hap('select'); }
-function pop(){ navDir='fl'; stack.pop(); render(); window.scrollTo(0,0); }
+let pendingTab=0, viewMotion;
+function go(t){
+  if(NATIVE&&t==='gaza') t='quran';
+  const changed=tab!==t;
+  tab=t; stack=[];
+  if(!changed){ render(); window.scrollTo(0,0); return; }
+  hap('select');
+  renderTabs();
+  cancelAnimationFrame(pendingTab);
+  pendingTab=requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); });
+}
+function push(s){ stack.push(s); window.scrollTo(0,0); render(); snd('tap'); hap('select'); }
+function pop(){ stack.pop(); render(); window.scrollTo(0,0); }
 function toast(t){ const el=document.getElementById('toast'); el.classList.remove('act'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
 // тост с кнопкой «Вернуть» — на случай случайного нажатия
 function toastUndo(t,fn){ const el=document.getElementById('toast'); el.innerHTML=`<span>${esc(t)}</span><button class="tundo">Вернуть</button>`; el.classList.add('show','act'); clearTimeout(el._t); el.querySelector('.tundo').onclick=e=>{ e.stopPropagation(); fn(); el.classList.remove('show','act'); hap('light'); }; el._t=setTimeout(()=>el.classList.remove('show','act'),4000); }
-let lastTabI=0, navDir='';
+
 addEventListener('resize',()=>{ const i=document.querySelector('#tabs .in'); if(i){ i._idx=null; renderTabs(); } });
 // «жидкая выпуклость»: при переходе капля растекается низким широким бугром от старой вкладки к новой, собирается и поднимается
 let bulgeX=null;
@@ -51,18 +61,27 @@ function softRender(){ const v=document.getElementById('view'), sub=stack[stack.
     n.querySelectorAll('[data-keep]').forEach(k=>{ const ok=k.id&&o.querySelector('#'+k.id); if(ok) k.replaceWith(ok); });
     if(o.matches('[data-keep]')&&o.id===n.id) return;
     o.replaceWith(n); });
-  if(!sub&&tab==='home'){ paintSky(); ayahDayFill(); }
+  if(!sub&&tab==='home'){ paintSky(SKY0); ayahDayFill(); }
   try{ qAfterRender(); }catch(e){ errLog(e,'qAfterRender'); } }
 function render(){
+  cancelAnimationFrame(pendingTab); pendingTab=0;
   const v=document.getElementById('view'), sub=stack[stack.length-1];
   if(sub!=='qibla'){ stopCompass(); if(QMap){ try{QMap.remove()}catch(e){} QMap=null; } }
   v.innerHTML=sub?SUB[sub]():VIEWS[tab]();
-  const vk=sub||tab, changed=vk!==lastVK; if(changed){ v.classList.remove('enter','fr','fl'); void v.offsetWidth; v.classList.add('enter'); if(navDir&&!RM()) v.classList.add(navDir); navDir=''; clearTimeout(v._et); v._et=setTimeout(()=>v.classList.remove('enter'),420); lastVK=vk; }
+  const vk=sub||tab, changed=vk!==lastVK;
+  if(changed){
+    lastVK=vk;
+    if(viewMotion) viewMotion.cancel();
+    // Одно движение на весь экран без принудительного пересчёта разметки.
+    if(!RM()&&v.animate&&!liteOn()) viewMotion=v.animate([
+      {opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'none'}
+    ],{duration:200,easing:'cubic-bezier(.2,.8,.25,1)'});
+  }
   renderTabs();
   if(changed&&!sub){ const b=document.querySelector('#tabs button.on'); if(b) b.classList.add('bump'); }
   if(tgv('6.1')){ try{ sub?tg.BackButton.show():tg.BackButton.hide(); }catch(e){} }
   v.classList.toggle('vhome',!sub&&tab==='home');
-  if(!sub&&tab==='home'){ paintSky(); mqNearCard(); ayahDayFill(); setTimeout(maybeTour,900); }
+  if(!sub&&tab==='home'){ mqNearCard(); ayahDayFill(); setTimeout(maybeTour,900); }
   try{ qAfterRender(); }catch(e){ errLog(e,'qAfterRender'); }
   if(!sub&&tab==='tasbih') bindBeads();
   if(sub==='qibla') afterQibla();

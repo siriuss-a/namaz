@@ -26,7 +26,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await page.goto(HOST + 'index.html');
   // первый запуск: экран условий бета-теста и выбор мазхаба должны открыться без ошибок
   await page.waitForTimeout(1200);
-  await page.evaluate(() => { S.onboarded = true; S.betaOK = { v: CONFIG.docsV, ts: Date.now() }; S.seenV = APPV; save(); });
+  await page.evaluate(() => { S.tourDone = 1; S.onboarded = true; S.betaOK = { v: CONFIG.docsV, ts: Date.now() }; S.seenV = APPV; save(); });
   where = 'перезапуск';
   await page.reload();
   await page.waitForTimeout(800);
@@ -34,6 +34,48 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   // ежесекундная проверка (азан, смена темы) обычно идёт раз в 15 с — вызываем сразу
   where = 'тик';
   await page.evaluate(() => tick());
+
+  where = 'возврат из фона и быстрые переходы';
+  await page.evaluate(async () => {
+    const original = render;
+    let count = 0;
+    render = () => { count++; original(); };
+    try {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      tick();
+      if (count) throw Error('Перерисовка в фоне');
+      // Имитируем возврат через минуту, когда раньше срабатывали оба обработчика.
+      const now = performance.now();
+      performance.now = () => now + 61000;
+      delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+      if (count !== 1) throw Error('Ожидалась одна перерисовка при возврате');
+      delete performance.now;
+      count = 0;
+      go('azkar'); go('profile'); go('tasbih');
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (count !== 1 || !document.querySelector('#view #tb-n') ||
+          document.querySelector('#tabs [aria-current="page"]')?.dataset.v !== 'tasbih')
+        throw Error('При быстрых переходах нужен только последний экран');
+    } finally {
+      delete performance.now;
+      delete document.hidden;
+      render = original;
+    }
+  });
+  where = 'уменьшенное движение';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(async () => {
+    go('home');
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    openDrawer();
+    for (const selector of ['#view', '#tabs .tfab', '#drawer .dp']) {
+      if (document.querySelector(selector).getAnimations().length) throw Error('Лишняя анимация ' + selector);
+    }
+    closeDrawer();
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   const screens = await page.evaluate(() => ({ tabs: TABS.map(t => t[0]), subs: Object.keys(SUB) }));
   for (const t of screens.tabs) {

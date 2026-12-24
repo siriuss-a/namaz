@@ -41,8 +41,8 @@ function skyState(){ const s=sunNow(), [top,bot]=skyColors(s.alt), T=today(), t=
   else { const nl=24-(t.sunset-t.sunrise); let p=(h>=t.sunset?h-t.sunset:h+24-t.sunset)/nl; p=Math.max(0,Math.min(1,p)); sun=false; left=(12+76*p); topP=(46-30*Math.sin(p*Math.PI))*k; }
   return {cls:s.alt<-6?'isnight':s.alt<2?'isdusk':'', bg:`radial-gradient(120% 90% at 50% 100%, ${bot} 0%, ${top} 70%)`, stars:Math.max(0,Math.min(1,(-s.alt-3)/9)).toFixed(2), sun, left:left.toFixed(2)+'%', top:topP.toFixed(2)+'%'}; }
 let SKY0=null;
-function paintSky(){
-  const bg=document.getElementById('skybg'); if(!bg) return; const st=skyState(), ar=document.getElementById('arch'), orb=document.getElementById('orb');
+function paintSky(st=skyState()){
+  const bg=document.getElementById('skybg'); if(!bg) return; const ar=document.getElementById('arch'), orb=document.getElementById('orb');
   bg.style.background=st.bg; if(ar){ ar.classList.toggle('isnight',st.cls==='isnight'); ar.classList.toggle('isdusk',st.cls==='isdusk'); ar.style.setProperty('--sx',st.left); ar.style.setProperty('--sy',st.top); }
   document.getElementById('stars').style.opacity=st.stars;
   const want='orb '+(st.sun?'sun':'moon'); if(orb.className!==want){ orb.className=want; orb.innerHTML=st.sun?'':moonSvg(); }
@@ -100,9 +100,13 @@ function drawerHTML(){ const cur=stack.length?'sub:'+stack[stack.length-1]:'tab:
   <div class="dsec">Приложение</div>${CONFIG.beta?it('chat','Сообщить об ошибке','feedback','бета')+it('users','Чат тестеров','testersChat'):''}${it('user','Настройки','tab:profile')}${it('sparkle','Как пользоваться','tourStart')}${it('sound','Звуки','sounds')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
   <p class="dver">«Михраб» ${APPV} · бесплатно и без рекламы<br>Отметки хранятся на телефоне${NATIVE?'':' и в твоём Telegram'}<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`); }
 function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySelector('.dp'); if(d.classList.contains('open')) return; const reopen=mono()-(d._closedAt||-1e9)<450&&dp.children.length;
-  if(reopen){ [...dp.children].forEach(e=>{ e.style.transitionDelay='0ms'; }); } else { const h=drawerHTML(); if(dp._h!==h){ dp.innerHTML=h; dp._h=h; } dp.scrollTop=0; /* то же содержимое — не пересобираем список */ [...dp.children].forEach((e,i)=>{ e.style.transitionDelay=Math.round(Math.min(260,50+i*38*Math.pow(.86,i)))+'ms'; }); void dp.offsetWidth; }
+  if(!reopen){
+    const h=drawerHTML();
+    if(dp._h!==h){ dp.innerHTML=h; dp._h=h; }
+    dp.scrollTop=0;
+  }
   d.classList.add('open'); d.setAttribute('aria-hidden','false'); snd('swipeIn'); hap('light'); try{ if(tgv('6.1')) tg.BackButton.show(); }catch(e){} }
-function closeDrawer(){ const d=document.getElementById('drawer'); if(!d.classList.contains('open')) return; d._closedAt=mono(); [...d.querySelector('.dp').children].forEach(e=>{ e.style.transitionDelay='0ms'; }); d.classList.remove('open'); snd('swipeOut'); d.setAttribute('aria-hidden','true'); try{ if(tgv('6.1')&&!stack.length) tg.BackButton.hide(); }catch(e){} }
+function closeDrawer(){ const d=document.getElementById('drawer'); if(!d.classList.contains('open')) return; d._closedAt=mono(); d.classList.remove('open'); snd('swipeOut'); d.setAttribute('aria-hidden','true'); try{ if(tgv('6.1')&&!stack.length) tg.BackButton.hide(); }catch(e){} }
 const menuB=()=>`<button class="menub" data-a="drawer" aria-label="Меню">${ic('menu',22,2)}</button>`;
 
 /* ---------- сбор в Газу: общая статистика (как в Tooba) ---------- */

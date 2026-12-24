@@ -92,7 +92,7 @@ a{color:var(--gold)}
 .dot.done{background:var(--gold);border-color:var(--gold)}
 .dot.next{border-style:dashed;border-color:var(--gold)}
 .dot.future{opacity:.45}
-.dot.pop{animation:pop .35s}
+.dot.pop{animation:pop .24s}
 @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .tr .nm{font-size:12px;font-weight:700}
 .tr .tm{font-size:11px;color:var(--muted)}
@@ -240,10 +240,7 @@ a{color:var(--gold)}
 .prog i{display:block;height:100%;border-radius:3px;background:var(--gold)}
 
 /* --- v5: моушн, места для намаза, сборы --- */
-#view.enter>*{animation:vin .26s var(--ease-out) both}
-#view.enter>*:nth-child(2){animation-delay:30ms}#view.enter>*:nth-child(3){animation-delay:55ms}#view.enter>*:nth-child(4){animation-delay:75ms}#view.enter>*:nth-child(n+5){animation-delay:90ms}
-@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.btn,.chip,.tap,.seg button{transition:transform .16s var(--ease-out),background-color .2s ease}
+.btn,.chip,.tap,.seg button{transition:transform .1s var(--ease-out),background-color .2s ease}
 .btn:active,.chip:active,.tap:active,.seg button:active{transform:scale(.97)}
 .li{transition:background .15s}.li:active{background:var(--goldDim)}
 .tr button:active .dot{transform:scale(.86)}
@@ -255,7 +252,7 @@ a{color:var(--gold)}
 .fxp{position:fixed;width:7px;height:7px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:85;transform:translate(-50%,-50%);animation:fxp .75s cubic-bezier(.15,.75,.3,1) both}
 .fxp.s{width:4px;height:4px;background:var(--gold2)}
 @keyframes fxp{to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.3);opacity:0}}
-.dot.pop svg path{stroke-dasharray:24;animation:draw .45s .08s ease-out both}
+.dot.pop svg path{stroke-dasharray:24;animation:draw .24s .04s ease-out both}
 @keyframes draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 .alldone{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgb(var(--bgc) / .5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .25s;overflow:hidden;transition:opacity .45s}
 .alldone.out{opacity:0}
@@ -293,7 +290,7 @@ a{color:var(--gold)}
 .gzst b{font-size:22px;line-height:1.1}.gzst em{font-style:normal;font-size:12px;opacity:.8}
 .gzhero .btn{height:46px;font-size:14px}
 .gzhero .w{background:#fff;color:#4a1f0c}.gzhero .t{background:rgba(255,255,255,.18);color:#fff}
-@media (prefers-reduced-motion:reduce){#view.enter>*,.heromark,.alldone .adc,.alldone .adi{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.heromark,.alldone .adc,.alldone .adi{animation:none!important}}
 
 .calday{width:54px;height:58px;border-radius:16px;background:var(--goldDim);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
 .calday b{font-family:var(--serif);font-size:24px;line-height:1}.calday span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
@@ -304,7 +301,7 @@ a{color:var(--gold)}
 .mtab tr.fri td{color:var(--gold)}
 .mtab tr.on td{background:var(--gold);color:var(--onacc);font-weight:700}.mtab tr.on td span{color:var(--onacc)}
 .mtab tr.on td:first-child{border-radius:10px 0 0 10px}.mtab tr.on td:last-child{border-radius:0 10px 10px 0}
-.cnt.pop{animation:pop .4s}
+.cnt.pop{animation:pop .24s}
 
 /* --- v2.0: шторка со свайпом, рябь, боковое меню, сборы как в Tooba --- */
 #sheet .sb{transition:transform .26s var(--ease-drawer);touch-action:pan-y;overscroll-behavior:contain}
@@ -415,9 +412,9 @@ a{color:var(--gold)}
 .switch:after{left:3px;transform:translateX(0);box-shadow:0 2px 5px rgba(0,0,0,.18)}
 .switch.im:after,.switch.im:before{transition-property:transform}
 .switch.on:after{left:3px;transform:translateX(20px)}
-.switch.anim:after{transform-origin:left center;animation:swOn .42s var(--ease-out)}
-.switch.anim:not(.on):after{transform-origin:right center;animation:swOff .42s var(--ease-out)}
-.switch.anim.on{animation:trOn .3s ease}.switch.anim:not(.on){animation:trOff .3s ease}
+.switch.anim:after{transform-origin:left center;animation:swOn .24s var(--ease-out)}
+.switch.anim:not(.on):after{transform-origin:right center;animation:swOff .24s var(--ease-out)}
+.switch.anim.on{animation:trOn .2s ease}.switch.anim:not(.on){animation:trOff .2s ease}
 @keyframes swOn{0%{transform:translateX(0)}40%{transform:translateX(1px) scaleX(1.55)}100%{transform:translateX(20px)}}
 @keyframes swOff{0%{transform:translateX(20px)}40%{transform:translateX(19px) scaleX(1.55)}100%{transform:translateX(0)}}
 @keyframes trOn{from{background:rgb(var(--fgc) / .15)}}
@@ -443,15 +440,13 @@ a{color:var(--gold)}
 @keyframes imSlOn{from{transform:translateX(0)}to{transform:translateX(20px)}}
 @keyframes imSlOff{from{transform:translateX(20px)}to{transform:translateX(0)}}
 .switch.im.anim,.switch.im.anim:not(.on){animation:none;transition:background .3s ease}
-@media (prefers-reduced-motion:reduce){.switch.anim:after,.switch.anim:before,.switch.anim{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.switch,.switch:after{transition:none!important}.switch.anim:after,.switch.anim:before,.switch.anim{animation:none!important}}
 
 /* плавающее боковое меню: открыто или закрыто, пальцем не тянется */
-#drawer .dc{background:rgba(20,14,8,.3);transition:opacity .3s ease} /* без размытия: на весь экран оно стоило кадров при каждом открытии меню */
-#drawer .dp{left:10px;top:calc(10px + var(--safeT));bottom:calc(10px + var(--safeB));width:min(80vw,320px);border-radius:28px;border:1px solid rgb(var(--fgc) / .12);background:rgb(var(--bgc) / .7);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);padding:16px 12px 18px;box-shadow:0 30px 70px rgba(30,15,5,.28),0 2px 8px rgba(30,15,5,.08);transform:translateX(-36px) scale(.94);transform-origin:left center;opacity:0;transition:transform .44s var(--ease-drawer),opacity .26s ease;touch-action:pan-y}
-#drawer:not(.open) .dp{transition-duration:.26s,.2s}
+#drawer .dc{background:rgba(20,14,8,.3);transition:opacity .24s ease} /* без размытия: на весь экран оно стоило кадров при каждом открытии меню */
+#drawer .dp{left:10px;top:calc(10px + var(--safeT));bottom:calc(10px + var(--safeB));width:min(80vw,320px);border-radius:28px;border:1px solid rgb(var(--fgc) / .12);background:rgb(var(--bgc) / .7);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);padding:16px 12px 18px;box-shadow:0 30px 70px rgba(30,15,5,.28),0 2px 8px rgba(30,15,5,.08);transform:translateX(-20px) scale(.98);transform-origin:left center;opacity:0;transition:transform .24s var(--ease-out),opacity .2s ease;touch-action:pan-y}
+#drawer:not(.open) .dp{transition-duration:.2s,.16s}
 #drawer.open .dp{transform:none;opacity:1}
-#drawer .dp>*{opacity:0;transform:translateX(-10px);transition:opacity .3s ease,transform .42s var(--ease-out)}
-#drawer.open .dp>*{opacity:1;transform:none}
 #drawer .dx{top:14px}
 @media (prefers-reduced-motion:reduce){#drawer .dp,#drawer .dp>*{transition:opacity .15s!important;transform:none!important}}
 
@@ -534,10 +529,7 @@ a{color:var(--gold)}
 .dacc.open .dgrp .dli{opacity:1;transform:none}
 .dacc:not(.open) .dgrp .dli{transition-delay:0ms!important;transition-duration:.16s}
 
-#view.enter.fr>*{animation-name:vinR}#view.enter.fl>*{animation-name:vinL}
-@keyframes vinR{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
-@keyframes vinL{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
-.card.tap,.wcard,.li,.dah{transition:transform .16s var(--ease-out),background-color .2s ease}
+.card.tap,.wcard,.li,.dah{transition:transform .1s var(--ease-out),background-color .2s ease}
 .card.tap:active,.wcard:active,.li:active{transform:scale(.982)}
 
 @media (prefers-reduced-motion:reduce){
@@ -545,7 +537,7 @@ a{color:var(--gold)}
  #tour .spot,#tour .tip{transition:opacity .2s ease!important}#tour .spot:after{animation:none}
  .achT,.adhanNow{animation:fade .2s ease!important}
  .rp,.fxo,.fxp,.fxring,#tbfs .wave{display:none}
- #tabs button svg{transition:none}.beads .focus.hit,#tbfs .ring.pulse,.dot.pop,.cnt.pop{animation:none}
+ #tabs button svg{transition:none}.beads .focus.hit,#tbfs .ring.pulse,.dot.pop,.dot.pop svg path,.cnt.pop{animation:none}
  .dgrp .dli{transform:none!important}
 }
 
@@ -753,13 +745,13 @@ body.hs-glass #view .abcc{background:rgb(var(--bgc) / .45);border-color:rgb(var(
 #tabs .tbg{background:rgb(var(--bgc) / .9)!important}
 #tabs .tpill{display:none}
 #tabs .in{overflow:visible}
-#tabs .tfab{position:absolute;left:0;top:-21px;width:48px;height:48px;margin-left:-24px;border-radius:50%;pointer-events:none;z-index:2;will-change:transform;transition:transform .46s var(--ease-drawer)}
+#tabs .tfab{position:absolute;left:0;top:-21px;width:48px;height:48px;margin-left:-24px;border-radius:50%;pointer-events:none;z-index:2;will-change:transform;transition:transform .22s var(--ease-out)}
 #tabs .tfab:before{content:'';position:absolute;inset:-5px;border-radius:50%;background:rgb(var(--bgc) / .94);box-shadow:0 -1px 0 rgb(var(--fgc) / .1)}
 #tabs .fw{position:absolute;inset:0;border-radius:50%;background:radial-gradient(120% 120% at 30% 20%,rgb(255 255 255 / .28),transparent 55%),var(--gold);box-shadow:0 8px 22px rgb(var(--accc) / .42),inset 0 1px 0 rgb(255 255 255 / .35);color:var(--onacc);transition:transform .22s var(--ease-out),box-shadow .22s var(--ease-out)}
-#tabs .fi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .2s var(--ease-out),transform .26s var(--ease-out)}
+#tabs .fi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .16s var(--ease-out),transform .18s var(--ease-out)}
 #tabs .fi.in{opacity:0;transform:scale(.55) translateY(6px)}
 #tabs .fi.out{opacity:0;transform:scale(.55) translateY(-6px);transition-duration:.16s}
-#tabs button .ti{display:flex;transition:opacity .18s var(--ease-out),transform .3s var(--ease-out)}
+#tabs button .ti{display:flex;transition:opacity .18s var(--ease-out),transform .22s var(--ease-out)}
 #tabs button svg,#tabs button.on svg,#tabs .in:not(.lb) button.on svg{transform:none!important;transition:none!important}
 #tabs button.on .ti{opacity:0;transform:translateY(-10px) scale(.7)}
 #tabs button .tl{transition:color .2s var(--ease-out)}
@@ -770,7 +762,8 @@ body.hs-glass #view .abcc{background:rgb(var(--bgc) / .45);border-color:rgb(var(
 #tabs.scrub .fw{transform:scale(1.12);box-shadow:0 12px 30px rgb(var(--accc) / .5),inset 0 1px 0 rgb(255 255 255 / .35)}
 #tabs.scrub button.on{color:var(--muted)}#tabs.scrub button.on .ti{opacity:1;transform:none}
 #tabs button.hov{color:var(--gold)}#tabs.scrub button.hov .ti{opacity:0;transform:translateY(-10px) scale(.7)}
-@media (prefers-reduced-motion:reduce){#tabs .tfab,#tabs .fi,#tabs button .ti{transition:none}}
+@media (prefers-reduced-motion:reduce){#tabs .tfab,#tabs .fi,#tabs button .ti,#tabs .fw,#drawer .dc,#drawer .dp,#drawer .dgrp,#drawer .dli,#drawer .dch{transition:none!important}
+.btn:active,.chip:active,.tap:active,.seg button:active,.card.tap:active,.wcard:active,.li:active{transform:none!important}}
 /* ===== v2.6 трекер ===== */
 .daytl{display:flex;align-items:center;gap:4px;color:var(--text)}
 .exb{display:flex;align-items:center;gap:12px;padding:10px 4px}
@@ -854,6 +847,6 @@ body.lite .heromark{animation:none!important}
 <div id="drawer" aria-hidden="true"><div class="dc"></div><nav class="dp" aria-label="Меню"></nav></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=612ffcbb83"></script>
+<script src="app.js?v=7bed55e5d7"></script>
 </body>
 </html>
