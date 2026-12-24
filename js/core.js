@@ -210,12 +210,12 @@ async function shareDay(){ toast('Готовлю карточку…'); await (d
 
 /* ---------- тасбих на весь экран ---------- */
 function tbFull(){ if(tab!=='tasbih') go('tasbih'); const w=document.createElement('div'); w.id='tbfs'; const ph=tbPhrase();
-  const C=2*Math.PI*46;
-  w.innerHTML=`<button class="x" aria-label="Закрыть">${ic('plus',26,2)}</button><span class="ar" id="fsAr">${ph[0]}</span><span class="ru" id="fsRu">${esc(ph[1])}</span><div class="ring" id="fsRing"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="fsArc" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,S.tasbih.n/S.tasbih.target))}"/></svg><b id="fsN">${S.tasbih.n}</b></div><span class="of" id="fsOf">из ${S.tasbih.target}</span><span class="hint">Касайся в любом месте экрана</span>`;
-  w.addEventListener('pointerdown',e=>{ if(e.target.closest('.x')){ w.remove(); render(); return; } e.preventDefault(); tbTick(); const n=document.getElementById('fsN'), rg=document.getElementById('fsRing'), arc=document.getElementById('fsArc'), tb=S.tasbih;
+  const C=2*Math.PI*46, progress=tbProgress();
+  w.innerHTML=`<button class="x" aria-label="Закрыть">${ic('plus',26,2)}</button><span class="ar" id="fsAr">${ph[0]}</span><span class="ru" id="fsRu">${esc(ph[1])}</span><div class="ring" id="fsRing"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="fsArc" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,progress.n/progress.goal))}"/></svg><b id="fsN">${progress.n}</b></div><span class="of" id="fsOf">из ${progress.goal}</span><span class="hint">Касайся в любом месте экрана</span>`;
+  w.addEventListener('pointerdown',e=>{ if(e.target.closest('.x')){ w.remove(); render(); return; } e.preventDefault(); tbTick(); const n=document.getElementById('fsN'), rg=document.getElementById('fsRing'), arc=document.getElementById('fsArc'), {n:count,goal}=tbProgress();
     if(n){ n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick'); }
-    const full=tb.n===0&&tb.total>0; if(arc){ arc.style.strokeDashoffset=full?0:C*(1-Math.min(1,tb.n/tb.target)); }
-    if(rg){ rg.classList.remove('pulse'); void rg.offsetWidth; rg.classList.add('pulse'); rg.classList.toggle('full',full); if(full){ clearTimeout(rg._t); rg._t=setTimeout(()=>{ rg.classList.remove('full'); if(arc&&S.tasbih.n===0) arc.style.strokeDashoffset=C; },420); } }
+    const full=count===goal; if(arc) arc.style.strokeDashoffset=C*(1-count/goal);
+    if(rg){ rg.classList.remove('pulse'); void rg.offsetWidth; rg.classList.add('pulse'); rg.classList.toggle('full',full); if(full){ clearTimeout(rg._t); rg._t=setTimeout(()=>{ rg.classList.remove('full'); },420); } }
     if(!RM()){ const wv=document.createElement('i'); wv.className='wave'; wv.style.left=e.clientX+'px'; wv.style.top=e.clientY+'px'; w.appendChild(wv); setTimeout(()=>wv.remove(),720); } });
   document.body.appendChild(w); hap('medium'); }
 

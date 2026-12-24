@@ -77,6 +77,46 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 
+  where = 'зикры, счётчик и поправки';
+  await page.evaluate(async () => {
+    const assert = (ok, msg) => { if (!ok) throw Error(msg); };
+    const tb = S.tasbih;
+    const number = () => Number(document.getElementById('tb-n').textContent);
+    go('tasbih');
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    for (const boundary of [33, 66, 99]) {
+      tb.n = 32;
+      document.querySelector('.tbring').click();
+      assert(number() === boundary, 'Ошибка счёта на ' + boundary);
+      render();
+      assert(number() === boundary, 'Сброс после перерисовки');
+    }
+    tbFull();
+    document.getElementById('tbfs').dispatchEvent(new PointerEvent('pointerdown'));
+    assert(number() === 1 && document.getElementById('fsN').textContent === '1', 'Следующий круг');
+    document.querySelector('#tbfs .x').dispatchEvent(new PointerEvent('pointerdown'));
+    tb.custom = [{ ru: 'Первый', n: 4 }, { ru: 'Второй', n: 6 }];
+    A.useCustom('1');
+    A.countBead();
+    const total = tb.total;
+    const remove = () => document.querySelector('.zikdel').click();
+    const confirm = () => document.querySelector('[data-a="deleteZikr"]').click();
+    remove(); closeSheet(true);
+    assert(tb.custom.length === 2, 'Отмена удаления');
+    remove(); confirm();
+    assert(tb.customSel === 0 && tb.custom[0].n === 7 && tb.n === 1, 'Удаление соседнего зикра');
+    remove(); confirm();
+    assert(!tb.custom.length && tb.customSel === null && tb.total === total, 'Удаление активного зикра');
+    const base = prayerPreview({}).asr;
+    offsetSheet('asr');
+    document.getElementById('localTime').value = hm(base - 38/60);
+    document.getElementById('offsetForm').requestSubmit();
+    assert(S.adj.asr === -38, 'Ввод времени Асра');
+    A.resetOffset('asr');
+    assert(S.adj.asr === 0, 'Сброс поправки');
+    closeSheet(true);
+  });
+
   const screens = await page.evaluate(() => ({ tabs: TABS.map(t => t[0]), subs: Object.keys(SUB) }));
   for (const t of screens.tabs) {
     where = 'вкладка ' + t;

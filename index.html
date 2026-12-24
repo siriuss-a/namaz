@@ -110,9 +110,9 @@ a{color:var(--gold)}
 .seg button.on{background:var(--gold);color:var(--onacc)}
 /* азкары */
 .zk{background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:18px 16px 14px;display:flex;flex-direction:column;gap:10px}
-.zk .ar{font-family:var(--ar);font-size:24px;line-height:1.9;direction:rtl;text-align:right}
-.zk .tl{font-size:14px;color:var(--gold2);font-style:italic}
-.zk .ru{font-size:14px;color:var(--muted)}
+.zk .ar{font-family:var(--ar);font-size:clamp(24px,6.8vw,28px);line-height:1.9;direction:rtl;text-align:right}
+.zk .tl{font-size:15px;line-height:1.55;color:var(--gold2)}
+.zk .ru{font-size:16px;line-height:1.5;color:var(--text)}
 .zk .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line2);padding-top:10px;margin-top:2px}
 .zk .src{font-size:11px;color:var(--muted2)}
 .cnt{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:12px;background:var(--goldDim);color:var(--gold2);font-weight:800;font-size:14px;min-width:96px;justify-content:center;flex-shrink:0}
@@ -692,8 +692,8 @@ body.hs-glass #view .qay{background:rgb(var(--bgc) / .62);border-color:rgb(var(-
 .qib{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:color .2s var(--ease-out),background-color .2s var(--ease-out),transform .16s var(--ease-out)}
 .qib:active{transform:scale(.94)}.qib.on{color:var(--gold)}.qib.on svg{fill:currentColor}
 .qtools{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;margin:0 0 10px;position:sticky;top:calc(var(--safeT,0px) + 6px);z-index:5;padding:6px;border-radius:16px;background:rgb(var(--bgc) / .78);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgb(var(--fgc) / .08)}
-.qmode{width:124px;height:32px;flex-shrink:0}.qmode button{font-size:12px}
-.qtg{flex-shrink:0;height:32px;padding:0 9px;border-radius:10px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid rgb(var(--fgc) / .1);transition:color .2s var(--ease-out),background-color .2s var(--ease-out),border-color .2s var(--ease-out)}
+.qmode{grid-template-columns:repeat(2,minmax(0,1fr));width:132px;height:38px;flex-shrink:0}.qmode button{font-size:12px}
+.qtg{flex-shrink:0;height:38px;padding:0 9px;border-radius:10px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid rgb(var(--fgc) / .1);transition:color .2s var(--ease-out),background-color .2s var(--ease-out),border-color .2s var(--ease-out)}
 .qtg.on{color:var(--onacc);background:var(--gold);border-color:transparent}
 .qtg.qfs{width:36px;padding:0}
 .qleg{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 10px;padding:0 16px 2px;scrollbar-width:none}.qleg::-webkit-scrollbar{display:none}
@@ -838,6 +838,42 @@ body.lite .heromark{animation:none!important}
 .zi em{font-style:normal;color:var(--muted);font-weight:700}
 .zres{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px;text-align:center}
 .zsum{font-size:38px;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}
+
+/* Время, счётчик и чтение на узких экранах */
+#arch #np-name{font-size:clamp(34px,9vw,42px)}
+#arch #np-time{font-size:clamp(44px,13vw,54px);line-height:1.08;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#arch #np-left{font-size:14px}
+#arch .heromark{min-height:44px;font-size:15px;padding-inline:22px}
+#arch.h-sky .archc{padding-bottom:16px}
+#arch.h-window .archc{padding-bottom:12px}
+.tbstage{border:1px solid var(--line);border-radius:28px;background:linear-gradient(125deg,rgb(var(--fgc) / .025),rgb(var(--accc) / .10));padding:0 8px}
+.tbring{border-radius:50%;background:var(--card);color:var(--gold);font-variant-numeric:tabular-nums;touch-action:manipulation}
+.tbring .tb-n{font-family:var(--sans,inherit);font-size:clamp(46px,14vw,58px);font-weight:700}
+.tbring .tbof{font-size:15px}
+#tb-ru,#fsRu,.zikrow .t{overflow-wrap:anywhere;max-width:100%}
+.zikrow{display:flex;align-items:center;border-bottom:1px solid var(--line2)}
+.zikrow .li{flex:1;min-width:0;border:0;padding:8px 6px 8px 12px;gap:8px}
+.zikrow .t{min-width:0}
+.zikdel{color:var(--muted);width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:16px}
+.zikdel:active{background:var(--goldDim);color:var(--text)}
+.offsets .li{padding:4px 12px;justify-content:space-between;gap:4px}
+.offsetTime{display:grid;text-align:left;gap:2px;min-height:48px;flex:1;font-size:14px}
+.offsetTime b,.asrInfo button{color:var(--gold);font-size:16px}
+.offsets .qc{gap:4px;font-variant-numeric:tabular-nums}
+.offsets .qc button{width:44px;height:44px}
+.asrInfo{margin-top:14px;display:grid;gap:8px;font-size:14px}
+.asrInfo button{display:flex;align-items:center;gap:6px;min-height:44px;font-weight:700}
+.qtools{flex-wrap:wrap}
+.qmode button{padding:0 2px}
+@media(max-width:414px){
+ .qtools{display:grid;grid-template-columns:1fr 1fr 40px;gap:6px}
+ .qtools .qmode{width:100%;grid-column:1/3}
+ .qtools .qfs{grid-area:1/3;width:40px}
+ .qtools>span:not(.qmode){display:none}
+ .qtools .qtg:not(.qfs):nth-last-of-type(2){grid-column:2/4}
+ .qtools .qtg:not(.qfs):first-of-type:nth-last-of-type(2){grid-column:1/4}
+}
+@media(prefers-reduced-motion:reduce){.tbring .fg,.tbph i,#fsArc{transition:none!important}}
 </style>
 </head>
 <body>
@@ -847,6 +883,6 @@ body.lite .heromark{animation:none!important}
 <div id="drawer" aria-hidden="true"><div class="dc"></div><nav class="dp" aria-label="Меню"></nav></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=7bed55e5d7"></script>
+<script src="app.js?v=8a204a3dd4"></script>
 </body>
 </html>

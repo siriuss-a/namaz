@@ -185,24 +185,24 @@ azkar(){
   <div class="stack">${list.map((z,i)=>zkCard(z,i,timed)).join('')}</div>`;
 },
 tasbih(){
-  const tb=S.tasbih, ph=tbPhrase(), pct=Math.min(1,tb.n/tb.target);
+  const tb=S.tasbih, ph=tbPhrase(), {n,goal,series}=tbProgress(), pct=n/goal;
   return `<div class="hrow">${menuB()}<h1 class="h1">Тасбих</h1></div>
   <div class="tbhead">
     <span style="font-family:var(--ar);font-size:32px;direction:rtl;line-height:1.5" id="tb-ar">${ph[0]}</span>
     <span class="gold" style="font-weight:800" id="tb-ru">${esc(ph[1])}</span>
-    ${tb.customSel==null&&tb.target===33?`<div class="tbph" aria-hidden="true">${STD.map((x,i)=>`<i class="${i<tb.phase%3?'done':i===tb.phase%3?'on':''}"></i>`).join('')}</div>`:''}
+    ${series?`<div class="tbph" aria-hidden="true">${STD.map((x,i)=>`<i class="${i<tb.phase%3||n===goal?'done':i===tb.phase%3?'on':''}"></i>`).join('')}</div>`:''}
   </div>
   <div class="tbstage">
-    <div class="tbring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="45"/><circle class="fg" id="tb-arc" cx="50" cy="50" r="45" stroke-dasharray="${(2*Math.PI*45).toFixed(2)}" stroke-dashoffset="${(2*Math.PI*45*(1-pct)).toFixed(2)}"/></svg><span class="tb-n" id="tb-n">${tb.n}</span><span class="tbof">из ${tb.target}</span></div>
-    <div class="beads" id="beads" role="button" tabindex="0" aria-label="Перебрать бусину. Счёт ${tb.n} из ${tb.target}">
+    <button class="tbring" data-a="countBead" aria-label="Добавить одно повторение"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="45"/><circle class="fg" id="tb-arc" cx="50" cy="50" r="45" stroke-dasharray="${(2*Math.PI*45).toFixed(2)}" stroke-dashoffset="${(2*Math.PI*45*(1-pct)).toFixed(2)}"/></svg><span class="tb-n" id="tb-n">${n}</span><span class="tbof">из ${goal}</span></button>
+    <div class="beads" id="beads" role="button" tabindex="0" aria-label="Перебрать бусину. Счёт ${n} из ${goal}">
       <div class="string"></div><div class="glow"></div><div class="focus" id="tb-focus"></div><div class="strip" id="strip">${beadsHTML()}</div>
     </div>
   </div>
-  <p class="tbhint">Нажимай на чётки — бусина опустится со щелчком</p>
+  <p class="tbhint">${series?'3 зикра по 33 · Нажимай на число или чётки':'Нажимай на число или чётки'}</p>
   <button class="btn ghost" data-a="tbFull" style="margin:12px auto 0;max-width:260px;height:44px;font-size:13px">${ic('beads',18)}Тасбих на весь экран</button>
-  <div class="chips" style="margin-top:14px">${[33,99,100].map(n=>`<button class="chip ${tb.target===n?'on':''}" data-a="target" data-v="${n}">${n}</button>`).join('')}<button class="chip" data-a="tbReset" aria-label="Сбросить счёт">${ic('reset',16)}</button></div>
+  <div class="chips" style="margin-top:14px">${[33,99,100].map(n=>`<button class="chip ${tb.target===n?'on':''}" data-a="target" data-v="${n}">${n===33&&tb.customSel==null?'33 × 3':n}</button>`).join('')}<button class="chip" data-a="tbReset" aria-label="Сбросить счёт">${ic('reset',16)}</button></div>
   <div class="h2">Мои зикры ${proBadge()}</div>
-  ${isPro()?`<div class="list">${tb.custom.map((c,i)=>`<button class="li" data-a="useCustom" data-v="${i}"><span class="ico">${ic('sparkle',18)}</span><span class="t">${esc(c.ru)}</span><span class="s">${fmtNum(c.n||0)}</span>${tb.customSel===i?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}${tb.customSel!=null?`<button class="li" data-a="useStd"><span class="ico">${ic('beads',18)}</span><span class="t">Тасбих после намаза (33×3)</span></button>`:''}<button class="li" data-a="addCustom"><span class="ico">${ic('plus',18)}</span><span class="t">Добавить свой зикр</span></button></div>
+  ${isPro()?`<div class="list">${tb.custom.map((c,i)=>`<div class="zikrow"><button class="li" data-a="useCustom" data-v="${i}"><span class="ico">${ic('sparkle',18)}</span><span class="t">${esc(c.ru)}</span><span class="s">${fmtNum(c.n||0)}</span>${tb.customSel===i?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button><button class="zikdel" data-a="askDeleteZikr" data-v="${i}" aria-label="Удалить зикр «${esc(c.ru)}»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6"/></svg></button></div>`).join('')}${tb.customSel!=null?`<button class="li" data-a="useStd"><span class="ico">${ic('beads',18)}</span><span class="t">Тасбих после намаза (33×3)</span></button>`:''}<button class="li" data-a="addCustom"><span class="ico">${ic('plus',18)}</span><span class="t">Добавить свой зикр</span></button></div>
   <div class="card between" style="margin-top:12px"><span class="muted">Всего зикров за всё время</span><b class="gold" id="tb-total">${fmtNum(tb.total)}</b></div>`
   :`<button class="list tap" data-a="paywall" style="width:100%;text-align:left"><div class="li"><span class="ico">${ic('sparkle',18)}</span><div class="col" style="flex:1"><span class="t">Свои зикры и цели</span><span class="s">Салават, истигфар, свои счётчики и история</span></div>${proBadge()}</div></button>`}`;
 },
@@ -291,26 +291,53 @@ function zkCard(z,i,timed){ const n=z.n||1, c=cnt(i), can=!timed||isPro();
 const STD=[['سُبْحَانَ اللَّهِ','СубханаЛлах'],['الْحَمْدُ لِلَّهِ','Альхамдулиллях'],['اللَّهُ أَكْبَرُ','Аллаху акбар']];
 function tbPhrase(){ const tb=S.tasbih, c=tb.customSel!=null&&tb.custom[tb.customSel]; return c?['',c.ru]:STD[tb.phase%3]; }
 const SP=56, CY=165;
-function beadsHTML(){ const n=S.tasbih.n; let h=''; for(let i=-4;i<=4;i++){ const k=n-i; const mark=k>0&&k%33===0; h+=`<span class="bead ${mark?'mark':''}" style="top:${CY+i*SP}px"></span>`; } return h; }
+function beadsHTML(){ const {n}=tbProgress(); let h=''; for(let i=-4;i<=4;i++){ const k=n-i; const mark=k>0&&k%33===0; h+=`<span class="bead ${mark?'mark':''}" style="top:${CY+i*SP}px"></span>`; } return h; }
 let bAnim=null;
 function bindBeads(){ const b=document.getElementById('beads'); if(!b) return;
   b.addEventListener('pointerdown',e=>{ e.preventDefault(); tbTick(); });
   b.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tbTick(); } }); }
-let tbDoneT=null;
+// Храним номер этапа и локальный счёт, как в предыдущих версиях.
+function tbProgress(){
+  const tb=S.tasbih, series=tb.customSel==null&&tb.target===33;
+  return {series, n:series?33*tb.phase+tb.n:tb.n, goal:series?99:tb.target};
+}
 function tbTick(){
   const tb=S.tasbih, strip=document.getElementById('strip'); if(!strip) return;
   if(bAnim){ clearTimeout(bAnim); bAnim=null; strip.classList.remove('anim'); strip.style.transform=''; strip.innerHTML=beadsHTML(); void strip.offsetWidth; }
-  tb.n++; tb.total++; if(tb.customSel!=null&&tb.custom[tb.customSel]) tb.custom[tb.customSel].n=(tb.custom[tb.customSel].n||0)+1;
-  let complete=false, phaseChanged=false;
-  if(tb.n>=tb.target){ complete=true; tb.n=0; if(tb.target===33&&tb.customSel==null){ tb.phase=(tb.phase+1)%3; phaseChanged=true; } }
+  const {series}=tbProgress();
+  if(tb.n>=tb.target){ tb.n=0; if(series) tb.phase=0; }
+  tb.n++; tb.total++;
+  const custom=tb.customSel!=null&&tb.custom[tb.customSel];
+  if(custom) custom.n=(custom.n||0)+1;
+  const complete=tb.n===tb.target;
+  const advance=complete&&series&&tb.phase<2;
+  if(advance){ tb.phase++; tb.n=0; }
   if(complete){ snd('done'); hap('ok'); setTimeout(()=>fxAt(document.getElementById('tb-n'),16,true),30); } else if(tb.n%33===0){ snd('mark'); hap('medium'); setTimeout(()=>fxAt(document.getElementById('tb-n'),10),30); } else { snd('bead'); hap('light'); }
   strip.classList.add('anim'); strip.style.transform=`translateY(${SP}px)`;
-  bAnim=setTimeout(()=>{ bAnim=null; strip.classList.remove('anim'); strip.style.transform=''; strip.innerHTML=beadsHTML(); updTb(); save(); },170);
-  updTb(complete?tb.target:tb.n); if(complete){ clearTimeout(tbDoneT); tbDoneT=setTimeout(()=>updTb(),420); }
-  if(phaseChanged) setTimeout(()=>{ const ph=tbPhrase(); document.getElementById('tb-ar').innerHTML=ph[0]; document.getElementById('tb-ru').textContent=ph[1]; toast('Следующий зикр: '+ph[1]); },200);
-  else if(complete) toast(tb.customSel!=null?'Круг завершён':'Готово — '+tb.target);
+  bAnim=setTimeout(()=>{
+    bAnim=null; strip.classList.remove('anim'); strip.style.transform='';
+    strip.innerHTML=beadsHTML(); save();
+  },170);
+  updTb();
+  if(advance) toast('Следующий зикр: '+tbPhrase()[1]);
+  else if(complete) toast(series?'Завершено 99 из 99':'Круг завершён');
 }
-function updTb(v){ const tb=S.tasbih, n=v==null?tb.n:v; const ph3=document.querySelector('.tbph'); if(ph3) ph3.innerHTML=STD.map((x,i)=>`<i class="${i<tb.phase%3?'done':i===tb.phase%3?'on':''}"></i>`).join(''); const el=document.getElementById('tb-n'); if(el) el.textContent=n; const arc=document.getElementById('tb-arc'); if(arc) arc.style.strokeDashoffset=(2*Math.PI*45*(1-Math.min(1,n/tb.target))).toFixed(2); const fc=document.getElementById('tb-focus'); if(fc&&v!=null){ fc.classList.remove('hit'); void fc.offsetWidth; fc.classList.add('hit'); } const fs=document.getElementById('fsN'); if(fs){ fs.textContent=n; const ph=tbPhrase(), a=document.getElementById('fsAr'), r=document.getElementById('fsRu'); if(a) a.innerHTML=ph[0]; if(r) r.textContent=ph[1]; } const b=document.getElementById('tb-bar'); if(b) b.style.width=Math.round(Math.min(1,n/tb.target)*100)+'%'; const t=document.getElementById('tb-total'); if(t) t.textContent=fmtNum(tb.total); }
+function updTb(){
+  const {n,goal}=tbProgress(), ph=tbPhrase(), phase=S.tasbih.phase;
+  const byId=id=>document.getElementById(id);
+  document.querySelectorAll('.tbph i').forEach((el,i)=>{
+    el.classList.toggle('done',i<phase||n===goal);
+    el.classList.toggle('on',i===phase&&n<goal);
+  });
+  for(const [id,value] of [['tb-n',n],['fsN',n],['tb-ar',ph[0]],['fsAr',ph[0]],['tb-ru',ph[1]],['fsRu',ph[1]],['tb-total',fmtNum(S.tasbih.total)]]){
+    const el=byId(id);
+    if(el&&el.textContent!==String(value)) el.textContent=value;
+  }
+  byId('beads').setAttribute('aria-label',`Перебрать бусину. Счёт ${n} из ${goal}`);
+  byId('tb-arc').style.strokeDashoffset=(2*Math.PI*45*(1-n/goal)).toFixed(2);
+  const fc=byId('tb-focus');
+  if(fc&&!RM()){ fc.classList.remove('hit'); void fc.offsetWidth; fc.classList.add('hit'); }
+}
 
 /* ---------- кибла ---------- */
 /* Магнитное склонение: модель WMM2025 (пакет magvar, MIT, © 2025 Darren Yeates) */

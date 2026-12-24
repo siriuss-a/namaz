@@ -27,9 +27,43 @@ function madhabSheet(first){
   <p class="muted" style="font-size:12px;margin:14px 0 0;text-align:center">Аср позже только у ханафитов. У шафиитов, маликитов и ханбалитов время Асра одинаковое.</p>`);
 }
 function methodSheet(){ sheet(`<h2 class="h1" style="margin-bottom:14px">Метод расчёта</h2><div class="list">${Object.entries(METHODS).map(([k,m])=>`<button class="li" data-a="setMethod" data-v="${k}"><span class="t" style="font-size:14px">${m.ru}</span>${S.method===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}</div>`); }
-function adjustSheet(){ sheet(`<h2 class="h1" style="margin-bottom:6px">Поправки</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Подгони время под расписание своей мечети.</p>
-  <div class="list">${PR.map(p=>`<div class="li"><span class="t">${p.ru}</span><div class="qc"><button data-a="adj" data-v="${p.id}" data-d="-1" aria-label="Минус минута">${ic('minus',18,2)}</button><span>${(S.adj[p.id]>0?'+':'')+(S.adj[p.id]||0)}</span><button data-a="adj" data-v="${p.id}" data-d="1" aria-label="Плюс минута">${ic('plus',18,2)}</button></div></div>`).join('')}</div>
-  ${tg&&tg.initData&&CONFIG.apiUrl?`<button class="btn ghost" data-a="adjSend" style="margin-top:14px">${ic('chat',18)}Помочь сделать время точнее</button><p class="muted" style="font-size:12px;margin:8px 4px 0">Отправим разработчику твой город и эти поправки — так время в твоём городе станет точным для всех.</p>`:''}`); }
+function prayerPreview(adj=S.adj,madhab=S.madhab){
+  const {y,m,d}=today();
+  return calcTimes(y,m,d,loc(),{method:S.method,madhab,adj});
+}
+function applyOffset(id,minutes){
+  const adj={...S.adj,[id]:minutes}, t=prayerPreview(adj);
+  const order=['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>Math.round(t[k]*60));
+  if(!Number.isInteger(minutes)||order.some((v,i)=>!Number.isFinite(v)||(i&&v<=order[i-1]))){
+    toast('Проверь время и порядок намазов'); return;
+  }
+  S.adj=adj; save(); adjustSheet(); render(); hap('light');
+}
+function offsetSheet(id){
+  const p=PR.find(x=>x.id===id); if(!p) return;
+  const base=prayerPreview({})[id], current=prayerPreview()[id];
+  sheet(`<h2 class="h1">${p.ru}</h2><p>По расчёту сегодня в ${hm(base)}</p>
+    <form data-f="offset" id="offsetForm" data-id="${id}">
+    <label for="localTime">Время по расписанию мечети сегодня</label>
+    <input class="inp" id="localTime" type="time" required value="${hm(current)}">
+    <p class="muted">Разница в минутах будет применяться каждый день, в том числе при смене города.</p>
+    <button class="btn gold" type="submit">Применить поправку</button></form>
+    <button class="btn ghost" style="margin-top:10px" data-a="resetOffset" data-v="${id}">Вернуть расчёт · ${hm(base)}</button>
+    <button class="btn ghost" style="margin-top:10px" data-a="adjust">Назад</button>`);
+}
+function adjustSheet(){
+  const t=prayerPreview(), early=prayerPreview({},'shafii'), late=prayerPreview({},'hanafi');
+  sheet(`<h2 class="h1" style="margin-bottom:6px">Поправки</h2>
+  <p class="muted" style="font-size:14px;margin:0 0 14px">Нажми на время и введи расписание мечети на сегодня. Кнопки меняют поправку на минуту.</p>
+  <div class="list offsets">${PR.map(p=>`<div class="li">
+    <button class="offsetTime" data-a="editOffset" data-v="${p.id}">${p.ru}<b>${hm(t[p.id])}</b></button>
+    <div class="qc"><button data-a="adj" data-v="${p.id}" data-d="-1" aria-label="${p.ru}, минус минута">${ic('minus',18,2)}</button><span>${(S.adj[p.id]>0?'+':'')+(S.adj[p.id]||0)}</span><button data-a="adj" data-v="${p.id}" data-d="1" aria-label="${p.ru}, плюс минута">${ic('plus',18,2)}</button></div></div>`).join('')}</div>
+  <div class="asrInfo"><b>Аср без поправки</b>
+    <div class="between"><span>Ханафитский мазхаб</span><b>${hm(late.asr)}</b></div>
+    <div class="between"><span>Другие три мазхаба</span><b>${hm(early.asr)}</b></div>
+    <button data-a="madhab">Мазхаб · ${MADH[mdh()].ru} ${ic('chev',14)}</button>
+  </div>
+  ${tg&&tg.initData&&CONFIG.apiUrl?`<button class="btn ghost" data-a="adjSend" style="margin-top:14px">${ic('chat',18)}Помочь сделать время точнее</button><p class="muted" style="font-size:12px;margin:8px 4px 0">Отправим разработчику твой город и эти поправки — это поможет проверить расписание.</p>`:''}`); }
 function customSheet(){ sheet(`<h2 class="h1" style="margin-bottom:14px">Свой зикр</h2><form data-f="custom"><label for="cz" class="sr">Название зикра</label><input id="cz" class="inp" placeholder="Например: Салават" maxlength="40"><div class="err" id="czerr"></div><button class="btn gold" type="submit" style="margin-top:6px">Добавить</button></form>`); setTimeout(()=>{ const i=document.getElementById('cz'); if(i) i.focus(); },250); }
 
 /* ---------- действия ---------- */
@@ -129,11 +163,28 @@ const A={
    if(zkTab!=='after'){ for(const kk in S.zk) if(kk.split(':')[1]!==pday().key) delete S.zk[kk]; save(); }
    if(zkTab==='morning'&&AZKAR.morning.every((z,j)=>((store[k]||{})[j]||0)>=(z.n||1))){ S.flags=S.flags||{}; if(!S.flags.azm){ S.flags.azm=1; save(); } }
    if(o[i]===n){ snd('done'); hap('ok'); } else { snd('bead'); hap('light'); } softRender(); if(o[i]===n){ const b=document.querySelector(`[data-a="zk"][data-v="${i}"]`); if(b){ b.classList.add('pop'); fxAt(b,10); } } },
- target:v=>{ S.tasbih.target=+v; S.tasbih.n=0; save(); render(); snd('tap'); hap('select'); },
+ target:v=>{ if(S.tasbih.target===+v) return; S.tasbih.target=+v; S.tasbih.phase=0; S.tasbih.n=0; save(); render(); snd('tap'); hap('select'); },
  tbReset:()=>{ S.tasbih.n=0; S.tasbih.phase=0; save(); render(); hap('medium'); },
+ countBead:tbTick,
+ askDeleteZikr:v=>{
+   const c=S.tasbih.custom[+v]; if(!c) return;
+   sheet(`<h2 class="h1">Удалить зикр?</h2><p dir="auto" style="overflow-wrap:anywhere">${esc(c.ru)}</p>
+     <p class="muted">Счёт этого зикра будет удалён. Общее число повторений сохранится.</p>
+     <div class="grid2"><button class="btn ghost" data-a="closeSheet">Отмена</button>
+     <button class="btn gold" data-a="deleteZikr" data-v="${+v}">Удалить</button></div>`);
+ },
+ deleteZikr:(v,el)=>{
+   const tb=S.tasbih, i=+v;
+   if(!tb.custom[i]||el.disabled) return;
+   el.disabled=true;
+   tb.custom.splice(i,1);
+   if(tb.customSel===i){ tb.customSel=null; tb.n=0; tb.phase=0; tb.target=33; }
+   else if(tb.customSel!=null&&tb.customSel>i) tb.customSel--;
+   save(); closeSheet(); render(); toast('Зикр удалён');
+ },
  addCustom:customSheet,
- useCustom:v=>{ S.tasbih.customSel=+v; S.tasbih.n=0; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); },
- useStd:()=>{ S.tasbih.customSel=null; S.tasbih.n=0; S.tasbih.phase=0; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); },
+ useCustom:v=>{ if(S.tasbih.customSel===+v) return; S.tasbih.customSel=+v; S.tasbih.n=0; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); },
+ useStd:()=>{ S.tasbih.customSel=null; S.tasbih.target=33; S.tasbih.n=0; S.tasbih.phase=0; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); },
  travel:()=>{ S.travel=!S.travel; save(); render(); hap('medium'); snd('tap'); },
  dayOpen:v=>daySheet(v||pday().key),
  dayTog:v=>{ const [k,id]=v.split('|'), d=S.log[k]=S.log[k]||{}; if(d[id]) delete d[id]; else d[id]=true; save(); if(d[id]){ snd('mark2'); hap('medium'); } else { snd('tap'); hap('light'); } dayRefresh(k); if(k===pday().key&&doneCount(k)===5&&d[id]) setTimeout(allDone,420); },
@@ -197,7 +248,9 @@ const A={
  geo:()=>{ toast('Определяю местоположение…'); getLocation((lat,lng)=>{ setPrecise(lat,lng,'Моё место','geo',true); closeSheet(); render(); toast('Город определён'); hap('ok'); },m=>toast(m)); },
  setMadhab:(v,el)=>{ S.madhab=v; if(el.dataset.f==='1'){ S.onboarded=true; save(); citySheet(); return; } save(); closeSheet(); render(); },
  setMethod:v=>{ S.method=v; save(); closeSheet(); render(); },
- adj:(v,el)=>{ S.adj[v]=(S.adj[v]||0)+(+el.dataset.d); save(); adjustSheet(); render(); hap('light'); },
+ editOffset:offsetSheet,
+ resetOffset:v=>applyOffset(v,0),
+ adj:(v,el)=>applyOffset(v,(S.adj[v]||0)+Number(el.dataset.d)),
  setMode:(v,el)=>{ if((S.mode||'auto')===v) return; S.mode=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); }); sg.dataset.i=['auto','day','night'].indexOf(v); }
    const want=themeFor(); snd('toggle'); hap('select'); if(want!==curTheme){ const r=el.getBoundingClientRect(); setTimeout(()=>themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },{x:r.left+r.width/2,y:r.top+r.height/2},()=>render()),180); } else setTimeout(render,260); },
  setTheme:v=>{ if(isPro()){ const lt=isLightT(v); if(lt) S.dayTheme=v; else S.nightTheme=v; S.theme=v; if((S.mode||'auto')!=='auto') S.mode=lt?'day':'night'; save(); const want=themeFor();
@@ -225,6 +278,14 @@ const A={
  paySbp:()=>{ if(CONFIG.sbpBotUrl){ if(tgv('6.1')&&CONFIG.sbpBotUrl.startsWith('https://t.me/')) tg.openTelegramLink(CONFIG.sbpBotUrl); else if(tg) tg.openLink(CONFIG.sbpBotUrl); else window.open(CONFIG.sbpBotUrl,'_blank'); } else { toast('Демо: бот выдал бы ключ после оплаты'); setTimeout(keySheet,700); } }
 };
 const FORMS={
+ offset:()=>{
+   const id=document.getElementById('offsetForm').dataset.id;
+   const [h,m]=document.getElementById('localTime').value.split(':').map(Number);
+   const base=Math.round(prayerPreview({})[id]*60);
+   const minutes=((60*h+m-base+2160)%1440)-720;
+   if(Math.abs(minutes)>180){ toast('Разница больше 3 часов. Проверь город и время'); return; }
+   applyOffset(id,minutes);
+ },
  key:()=>{ const i=document.getElementById('kin'), e=document.getElementById('kerr'), v=(i.value||'').trim().toUpperCase();
    if(!v){ e.textContent='Введи ключ'; hap('warn'); return; } if(!/^NAMAZ-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(v)){ e.textContent='Формат ключа: NAMAZ-XXXX-XXXX'; hap('warn'); return; }
    // В рабочей версии ключ проверяет сервер бота (CONFIG.apiUrl). Сейчас демо: принимается любой ключ верного формата.
