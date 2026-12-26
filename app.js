@@ -642,7 +642,16 @@ function mix(a,b,t){ const A=hex2rgb(a),B=hex2rgb(b); return 'rgb('+A.map((v,i)=
 function skyColors(alt){ for(let i=0;i<SKY.length-1;i++){ const [a1,t1,b1]=SKY[i],[a2,t2,b2]=SKY[i+1]; if(alt<=a2){ const t=Math.max(0,Math.min(1,(alt-a1)/(a2-a1))); return [mix(t1,t2,t),mix(b1,b2,t)]; } } return [SKY[8][1],SKY[8][2]]; }
 const STARS=(()=>{ let s=7; const r=()=>(s=(s*9301+49297)%233280)/233280; return Array.from({length:34},()=>[r()*100,r()*62,r()*3,r()<.2?3:2]); })();
 function moonSvg(){ const ph=fix((Date.now()/864e5+2440587.5-2451550.1)/29.530588853,1); const dx=ph<.5?-32*(ph*2):32*(1-(ph-.5)*2);
-  return `<svg width="64" height="64" viewBox="-10 -10 64 64" aria-hidden="true" style="overflow:visible"><defs><radialGradient id="mg"><stop offset="40%" stop-color="#F6EEDC" stop-opacity=".35"/><stop offset="100%" stop-color="#F6EEDC" stop-opacity="0"/></radialGradient><mask id="mm"><rect width="44" height="44" fill="#000"/><circle cx="22" cy="22" r="15" fill="#fff"/><circle cx="${22+dx}" cy="22" r="15" fill="#000"/></mask></defs><circle cx="22" cy="22" r="30" fill="url(#mg)"/><circle cx="22" cy="22" r="15" fill="rgba(246,238,220,.08)"/><circle cx="22" cy="22" r="15" fill="#F6EEDC" mask="url(#mm)"/></svg>`; }
+  const pits=[[16,15,3.4],[24,12,1.3],[27,26,3.5],[18,29,1.9],[12,23,1.3],[30,18,1.8],[22,22,.95],[25,32,1]];
+  return `<svg width="64" height="64" viewBox="-10 -10 64 64" aria-hidden="true">
+   <defs>
+    <radialGradient id="lunar" cx=".35" cy=".29" r=".75"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#cecfd2"/></radialGradient>
+    <mask id="mm"><circle cx="22" cy="22" r="15" fill="white"/><circle cx="${22+dx}" cy="22" r="15" fill="black"/></mask>
+   </defs>
+   <circle cx="22" cy="22" r="15" fill="#9298a6" opacity=".34"/>
+   <g mask="url(#mm)"><circle cx="22" cy="22" r="15" fill="url(#lunar)"/>
+    ${pits.map(([x,y,r])=>`<circle cx="${x}" cy="${y+.55}" r="${r}" fill="white" opacity=".48"/><circle cx="${x}" cy="${y}" r="${r}" fill="#797e88" opacity=".37"/><circle cx="${x+.25}" cy="${y+.35}" r="${r*.78}" fill="#c6c6c6" opacity=".48"/>`).join('')}
+   </g></svg>`; }
 // состояние неба считается один раз и сразу попадает в разметку — иначе новая карточка 1,2 с «доезжала» из дневного вида (моргание при отметке)
 function skyState(){ const s=sunNow(), [top,bot]=skyColors(s.alt), T=today(), t=times(T.y,T.m,T.d), h=T.min/60, L=loc(); let sun, left, topP;
   if(s.alt>-4){ const p=Math.max(0,Math.min(1,(h-t.sunrise)/(t.sunset-t.sunrise))), maxA=90-Math.abs(L.lat-s.decl); sun=true; left=(10+80*p); topP=(50-36*Math.max(-.1,s.alt/maxA)); }
@@ -651,7 +660,7 @@ function skyState(){ const s=sunNow(), [top,bot]=skyColors(s.alt), T=today(), t=
     left=65+left*.225;
     topP=21+topP*.52;
   }
-  return {cls:s.alt<-6?'isnight':s.alt<2?'isdusk':'', bg:`radial-gradient(120% 90% at 50% 100%, ${bot} 0%, ${top} 70%)`, stars:Math.max(0,Math.min(1,(-s.alt-3)/9)).toFixed(2), sun, left:left.toFixed(2)+'%', top:topP.toFixed(2)+'%'}; }
+  return {cls:!sun?'isnight':s.alt<7?'isdusk':'', bg:`radial-gradient(120% 90% at 50% 100%, ${bot} 0%, ${top} 70%)`, stars:Math.max(0,Math.min(1,(-s.alt-3)/9)).toFixed(2), sun, left:left.toFixed(2)+'%', top:topP.toFixed(2)+'%'}; }
 let SKY0=null;
 function paintSky(st=skyState()){
   const bg=document.getElementById('skybg'); if(!bg) return; const ar=document.getElementById('arch'), orb=document.getElementById('orb');
@@ -690,7 +699,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.8.6';
+const APPV='2.8.7';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -1017,6 +1026,15 @@ const placeShort=()=>S.city==='geo'?shortPlace(S.geo&&S.geo.ru):loc().ru;
 const initials=n=>esc(String(n).trim().slice(0,1).toUpperCase());
 
 /* ---------- экраны ---------- */
+function prayerDrop(id,done){
+ const shape='M20.1 3.9 Q22 1.1 23.9 3.9 L34.2 19.8 C42.4 32.4 34 44 22 44 C10 44 1.6 32.4 9.8 19.8Z';
+ return `<svg viewBox="0 0 44 48" width="44" height="46" aria-hidden="true">
+ <path class="rim" d="${shape}" stroke-width="1.5" stroke-linejoin="round"/>
+ ${done?`<defs><linearGradient id="gold-${id}" x2="0" y2="1"><stop stop-color="#ffe4a8"/><stop offset="1" stop-color="#e7a54c"/></linearGradient>
+ <clipPath id="fill-${id}"><path d="${shape}"/></clipPath></defs>
+ <g clip-path="url(#fill-${id})"><rect class="goldFill" x="0" y="0" width="44" height="48" fill="url(#gold-${id})"/></g>
+ <path class="tickMark" d="M15.5 28.5 l4.4 4.3 8.8-9" pathLength="1" stroke="#291703" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"/>`:''}</svg>`;
+}
 const VIEWS={
 home(){
   const T=today(), P=pday(), t=P.t, np=nextPrayer(), lg=dayLog(P.key), done=doneCount(P.key), st=streak(), ram=ramOn(), cp=curPrayer(t,P), mt=markTarget(P,lg), ex=exDay(P.key), fri=T.n.getUTCDay()===5, pfri=new Date(P.key+'T00:00:00Z').getUTCDay()===5;
@@ -1070,7 +1088,7 @@ home(){
     ${P.shifted?`<p class="muted" style="font-size:12px;margin:-4px 0 10px">День намаза длится до Фаджра — Ишу ещё можно отметить.</p>`:''}
     ${ex?`<div class="exb"><span class="ico">${ic('moon',20)}</span><div class="col" style="flex:1;gap:2px"><b style="font-size:14px">Освобождение от намаза</b><span class="muted" style="font-size:12px">Эти дни не ломают серию</span></div><button class="chip" data-a="exOff">Закончилось</button></div>`:`<div class="tr">${PR.map((p,i)=>{ const isDone=!!lg[p.id], started=t[p.id]*60<=P.min, isNext=!P.shifted&&!np.tomorrow&&np.i===i;
       return `<button data-a="mark" data-v="${p.id}" aria-pressed="${isDone}" aria-label="${p.ru}, ${hm(t[p.id])}${isDone?', выполнен':''}">
-        <span class="dot ${isDone?'done':''} ${isNext&&!isDone?'next':''} ${!started&&!isDone?'future':''}" id="dot-${p.id}">${isDone?ic('check',22,2.4):''}</span>
+        <span class="dot ${isDone?'done':''} ${isNext&&!isDone?'next':''} ${!started&&!isDone?'future':''}" id="dot-${p.id}">${prayerDrop(p.id,isDone)}</span>
         <span class="nm" ${isNext?'style="color:var(--gold)"':''}>${p.ru}</span><span class="tm">${hm(t[p.id])}</span>${S.travel&&p.rk===4?`<span class="rk">2 рак.</span>`:pfri&&p.id==='dhuhr'?`<span class="rk">джума</span>`:''}</button>`;}).join('')}</div>`}
     <div class="between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font-size:13px"><span class="muted">Восход</span><span>${hm(t.sunrise)}</span></div>
   </div>
@@ -1753,7 +1771,8 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('sun','<b>Свет над дюнами.</b> Сияние вокруг солнца теперь затухает равномернее.')}
+   ${li('check','<b>Отметки намаза.</b> Капля заполняется золотом и мягко подпрыгивает.')}
+   ${li('sun','<b>Вечер и ночь.</b> На закате солнце становится оранжевым, а ночью на луне видны кратеры.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
 
@@ -1909,8 +1928,8 @@ const A={
  mark:v=>{ const P=pday(), T={key:P.key}; if(P.t[v]*60>P.min&&!(S.log[P.key]||{})[v]){ toast('Время этого намаза ещё не наступило'); hap('warn'); return; }
    const d=S.log[P.key]=S.log[P.key]||{}; d[v]=!d[v]; if(!d[v]) delete d[v]; save(); if(!d[v]) toastUndo('Отметка снята',()=>{ (S.log[P.key]=S.log[P.key]||{})[v]=true; save(); softRender(); });
    if(d[v]){ snd('mark2'); hap('medium'); } else { snd('tap'); hap('light'); }
-   softRender(); const el=document.getElementById('dot-'+v); if(el&&d[v]){ el.classList.add('pop'); fxAt(el,12); }
-   if(doneCount(T.key)===5&&d[v]) setTimeout(allDone,420); },
+   softRender(); const el=document.getElementById('dot-'+v); if(el&&d[v]&&!RM()) el.classList.add('bounce');
+   if(doneCount(T.key)===5&&d[v]) setTimeout(()=>{if(doneCount(T.key)===5&&pday().key===T.key)allDone();},600); },
  zkTab:v=>{ zkTab=v; render(); hap('select'); snd('tap'); },
  zk:v=>{ const i=+v, z=AZKAR[zkTab][i], n=z.n||1, k=zkKey(), store=zkTab==='after'?zkCount:S.zk; const o=store[k]=store[k]||{}; o[i]=(o[i]||0)+1; if(o[i]>n) o[i]=0;
    if(zkTab!=='after'){ for(const kk in S.zk) if(kk.split(':')[1]!==pday().key) delete S.zk[kk]; save(); }

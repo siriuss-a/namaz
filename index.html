@@ -99,11 +99,6 @@ a{color:var(--gold)}
 /* трекер */
 .tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .tr button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border-radius:14px}
-.dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid rgb(var(--accc) / .35);color:var(--onacc);transition:background .2s,transform .15s}
-.dot.done{background:var(--gold);border-color:var(--gold)}
-.dot.next{border-style:dashed;border-color:var(--gold)}
-.dot.future{opacity:.45}
-.dot.pop{animation:pop .24s}
 @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .tr .nm{font-size:12px;font-weight:700}
 .tr .tm{font-size:11px;color:var(--muted)}
@@ -248,7 +243,6 @@ a{color:var(--gold)}
 .btn,.chip,.tap,.seg button{transition:transform .1s var(--ease-out),background-color .2s ease}
 .btn:active,.chip:active,.tap:active,.seg button:active{transform:scale(.97)}
 .li{transition:background .15s}.li:active{background:var(--goldDim)}
-.tr button:active .dot{transform:scale(.86)}
 #tabs button.bump svg{animation:none}
 @keyframes bump{0%{transform:scale(.7) translateY(3px)}100%{transform:none}}
 .fxring{position:fixed;width:46px;height:46px;pointer-events:none;z-index:85;border-radius:50%;border:2px solid var(--gold);transform:translate(-50%,-50%);animation:fxr .6s ease-out forwards}
@@ -257,7 +251,6 @@ a{color:var(--gold)}
 .fxp{position:fixed;width:7px;height:7px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:85;transform:translate(-50%,-50%);animation:fxp .75s cubic-bezier(.15,.75,.3,1) both}
 .fxp.s{width:4px;height:4px;background:var(--gold2)}
 @keyframes fxp{to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.3);opacity:0}}
-.dot.pop svg path{stroke-dasharray:24;animation:draw .24s .04s ease-out both}
 @keyframes draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 .alldone{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgb(var(--bgc) / .5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .25s;overflow:hidden;transition:opacity .45s}
 .alldone.out{opacity:0}
@@ -576,8 +569,6 @@ body.hs-glass #view.vhome .arch{border:1px solid rgb(var(--fgc) / .14);box-shado
 body.hs-glass #view.vhome .grid2>button[data-v="gaza"],body.hs-glass #view.vhome .grid2>button[data-v2="q"]{background:linear-gradient(135deg,rgb(var(--accc) / .95),rgb(var(--accc) / .55))!important;border:1px solid rgb(255 255 255 / .18);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 14px 34px rgb(var(--accc) / .3)}
 body.hs-glass #view.vhome .wcard .ico,body.hs-glass #view.vhome .nearmq .ico{background:rgb(var(--accc) / .16);border-radius:14px}
 body.hs-glass #view.vhome .wadd{border-color:rgb(var(--fgc) / .16);background:rgb(var(--fgc) / .03)}
-body.hs-glass #view.vhome .dot{border-color:rgb(var(--fgc) / .2);background:rgb(var(--fgc) / .04)}
-body.hs-glass #view.vhome .dot.done{background:var(--gold);box-shadow:0 0 18px rgb(var(--accc) / .45)}
 /* ===== v2.4 «Стекло» — во всём приложении ===== */
 body.hs-glass #view .card,body.hs-glass #view .list,body.hs-glass #view .zk,body.hs-glass #view .seg,body.hs-glass #view .wcard{background:rgb(var(--bgc) / .45);border:1px solid rgb(var(--fgc) / .1);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 1px 0 rgb(255 255 255 / .05),0 10px 30px rgb(0 0 0 / .14)}
 body.hs-glass #view .card,body.hs-glass #view .list,body.hs-glass #view .zk,body.hs-glass #view .wcard{border-radius:24px}
@@ -910,7 +901,32 @@ body.hs-glass.dune-home:before{display:none}
 #arch.h-sky #np-left{padding:0;border:none;color:var(--text);background:none;box-shadow:none;font-weight:650;-webkit-backdrop-filter:none;backdrop-filter:none}
 #arch.h-sky .heromark{background:var(--gold);color:var(--onacc);border:none;animation:none;box-shadow:0 6px 21px rgb(var(--accc) / .18)}
 #arch.h-sky .sun{width:clamp(42px,13vw,60px);height:auto;aspect-ratio:1;background:linear-gradient(#fffde6,#ffc767);box-shadow:none}
-#arch.h-sky .moon svg{width:98px;height:98px;display:block;filter:drop-shadow(0 0 18px #fff3d4aa)}
+#arch.h-sky.isdusk .sun{background:linear-gradient(#ffbd66,#f27b32 82%,#dd6522)}
+#arch.h-sky.isdusk .halo{opacity:.68;filter:hue-rotate(-16deg)}
+#arch.isdusk .horizon{color:#ffa35c}
+#arch.isnight .stars{-webkit-mask-image:linear-gradient(90deg,transparent 26%,#000 65%);mask-image:linear-gradient(90deg,transparent 26%,#000 65%)}
+.tr .dot{display:grid;place-items:center;width:44px;height:46px}
+.tr .dot svg{overflow:visible;transform-origin:50% 90%}
+.tr .dot .rim{fill:rgb(var(--fgc) / .04);stroke:rgb(var(--fgc) / .42)}
+.tr .dot.future .rim{stroke:rgb(var(--fgc) / .26)}
+.tr .dot.next .rim{fill:rgb(var(--accc) / .1);stroke:var(--gold);stroke-dasharray:3.3 3.3}
+.tr .dot.done .rim{stroke:#efb869}
+html[data-scheme=light] .tr .dot.done .rim{stroke:#c8873f}
+.tr .dot.done svg{filter:drop-shadow(0 1px 6px #f7a33941)}
+@media(prefers-reduced-motion:no-preference){
+ .dot.bounce svg{animation:markBounce .56s ease-in-out both}
+ .dot.bounce .goldFill{animation:markFill .205s .055s ease-in-out both}
+ .dot.bounce .tickMark{stroke-dasharray:1;animation:markCheck .235s .21s ease-in-out both}
+}
+@keyframes markBounce{
+ 0%,100%{transform:none}
+ 17%{transform:scale(1.14,.8)}
+ 37.5%{transform:translateY(-6px) scale(.92,1.12)}
+ 63.4%{transform:scale(1.04,.95)}
+}
+@keyframes markFill{from{transform:translateY(48px)}to{transform:none}}
+@keyframes markCheck{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#arch.h-sky .moon svg{width:98px;height:98px;display:block;filter:drop-shadow(0 0 10px #dce6ff66)}
 #arch.h-sky .orb{transition:top 1.6s ease,left 1.6s ease}
 .horizon{--ridge:#967452;position:absolute;inset:auto 0 0;width:100%;height:65%;z-index:3;pointer-events:none;color:rgb(var(--accc))}
 #arch.isnight .horizon{--ridge:#465474;color:#7b96cb}
@@ -928,6 +944,6 @@ body.hs-glass.dune-home:before{display:none}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>document.write('<script crossorigin="anonymous" src="'+window.mihrabAssets+'vendor/auth.js"><\/script>');</script>
-<script src="app.js?v=16573dcc01"></script>
+<script src="app.js?v=f44c3846ea"></script>
 </body>
 </html>

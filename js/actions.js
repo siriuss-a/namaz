@@ -135,8 +135,8 @@ const A={
  mark:v=>{ const P=pday(), T={key:P.key}; if(P.t[v]*60>P.min&&!(S.log[P.key]||{})[v]){ toast('Время этого намаза ещё не наступило'); hap('warn'); return; }
    const d=S.log[P.key]=S.log[P.key]||{}; d[v]=!d[v]; if(!d[v]) delete d[v]; save(); if(!d[v]) toastUndo('Отметка снята',()=>{ (S.log[P.key]=S.log[P.key]||{})[v]=true; save(); softRender(); });
    if(d[v]){ snd('mark2'); hap('medium'); } else { snd('tap'); hap('light'); }
-   softRender(); const el=document.getElementById('dot-'+v); if(el&&d[v]){ el.classList.add('pop'); fxAt(el,12); }
-   if(doneCount(T.key)===5&&d[v]) setTimeout(allDone,420); },
+   softRender(); const el=document.getElementById('dot-'+v); if(el&&d[v]&&!RM()) el.classList.add('bounce');
+   if(doneCount(T.key)===5&&d[v]) setTimeout(()=>{if(doneCount(T.key)===5&&pday().key===T.key)allDone();},600); },
  zkTab:v=>{ zkTab=v; render(); hap('select'); snd('tap'); },
  zk:v=>{ const i=+v, z=AZKAR[zkTab][i], n=z.n||1, k=zkKey(), store=zkTab==='after'?zkCount:S.zk; const o=store[k]=store[k]||{}; o[i]=(o[i]||0)+1; if(o[i]>n) o[i]=0;
    if(zkTab!=='after'){ for(const kk in S.zk) if(kk.split(':')[1]!==pday().key) delete S.zk[kk]; save(); }
