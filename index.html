@@ -575,53 +575,6 @@ a{color:var(--gold)}
 /* 5 Mihrab: шоколад с тонким золотым орнаментом */
 /* 6 Светлый песок: арка светлая, как пергамент, текст тёмный */
 
-/* Арка «в цвет темы»: подстраивается под любую тему */
-body.hs-arT #view.vhome .skybg{background:radial-gradient(120% 85% at 50% 112%,rgb(var(--accc) / .6) 0%,rgb(var(--accc) / .2) 42%,rgb(var(--bgc)) 86%)!important;filter:none!important}
-body.hs-arT #view.vhome .arch{background:rgb(var(--bgc));border:1.5px solid rgb(var(--accc) / .45);box-shadow:0 0 0 6px rgb(var(--accc) / .06),0 24px 50px rgb(0 0 0 / .22)}
-body.hs-arT #view.vhome .arch .shade{display:none!important}
-body.hs-arT #view.vhome .stars i{background:rgb(var(--accc));box-shadow:0 0 4px rgb(var(--accc) / .8)}
-body.hs-arT #view.vhome .archc .name{color:var(--text)!important;text-shadow:none!important}
-body.hs-arT #view.vhome .archc .lbl{color:var(--gold)!important}
-body.hs-arT #view.vhome .archc .time{color:var(--gold)!important;text-shadow:none!important}
-body.hs-arT #view.vhome .archc .pill{background:rgb(var(--fgc) / .08)!important;color:var(--text)!important;border:1px solid rgb(var(--fgc) / .1)!important}
-body.hs-arT #view.vhome .archc .heromark{background:var(--gold)!important;color:var(--onacc)!important}
-body.hs-arT #view.vhome .orb.moon,body.hs-arT #view.vhome .orb{filter:drop-shadow(0 0 10px rgb(var(--accc) / .6))}
-
-/* Светлые темы: ночью арка тёмная, но в оттенке темы; днём — светлая */
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isnight{background:#17100C;border-color:rgb(var(--accc) / .55)}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isnight .skybg{background:radial-gradient(120% 85% at 50% 112%,rgb(var(--accc) / .85) 0%,rgb(var(--accc) / .28) 38%,#1E140F 70%,#120C09 100%)!important}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isnight .stars i{background:#FFE2B8;box-shadow:0 0 4px #FFC98A}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isnight .archc .name{color:#FFF6EA!important}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isnight .archc .lbl{color:#F3C38E!important}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isnight .archc .time{color:#F3C38E!important}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isnight .archc .pill{background:rgb(255 255 255 / .12)!important;color:#FFF6EA!important;border-color:rgb(255 255 255 / .14)!important}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isdusk .skybg{background:radial-gradient(120% 85% at 50% 112%,rgb(var(--accc) / .9) 0%,rgb(var(--accc) / .4) 40%,#5A3424 75%,#2A1A14 100%)!important}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isdusk .archc .name{color:#FFF6EA!important}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isdusk .archc .time,html[data-scheme=light] body.hs-arT #view.vhome .arch.isdusk .archc .lbl{color:#FFE0B8!important}
-html[data-scheme=light] body.hs-arT #view.vhome .arch.isdusk .archc .pill{background:rgb(255 255 255 / .16)!important;color:#FFF6EA!important}
-
-/* Тёмные темы: днём арка светлеет — солнечный свет в цвет темы сверху, на закате тёплый горизонт */
-html[data-scheme=dark] body.hs-arT #view.vhome .arch:not(.isnight):not(.isdusk) .skybg{background:radial-gradient(130% 95% at 50% -5%,rgb(var(--accc) / .75) 0%,rgb(var(--accc) / .38) 38%,rgb(var(--accc) / .12) 70%,rgb(var(--bgc)) 100%)!important}
-html[data-scheme=dark] body.hs-arT #view.vhome .arch:not(.isnight):not(.isdusk){border-color:rgb(var(--accc) / .6);box-shadow:0 0 40px rgb(var(--accc) / .18),0 24px 50px rgb(0 0 0 / .3)}
-html[data-scheme=dark] body.hs-arT #view.vhome .arch:not(.isnight):not(.isdusk) .archc .lbl{color:var(--text)!important;opacity:.85}
-html[data-scheme=dark] body.hs-arT #view.vhome .arch.isdusk .skybg{background:radial-gradient(120% 80% at 50% 112%,rgb(236 140 70 / .85) 0%,rgb(var(--accc) / .35) 40%,rgb(var(--bgc)) 85%)!important}
-
-/* ===== Арка: свет идёт от солнца (и от луны ночью) ===== */
-html body.hs-arT #view.vhome #arch.arch{--sx:50%;--sy:20%}
-html body.hs-arT #view.vhome #arch.arch .shade{display:block!important;z-index:1;pointer-events:none}
-/* день — светло, лучи от солнца */
-html[data-scheme=dark] body.hs-arT #view.vhome #arch.arch:not(.isnight):not(.isdusk) .skybg{background:radial-gradient(circle at var(--sx) var(--sy),rgb(255 246 220 / .95) 0,rgb(255 222 160 / .78) 6%,rgb(var(--accc) / .6) 18%,rgb(var(--accc) / .34) 38%,rgb(var(--accc) / .16) 62%,rgb(var(--accc) / .06) 85%),linear-gradient(180deg,rgb(var(--accc) / .22),rgb(var(--bgc)) 90%),rgb(var(--bgc))!important}
-html[data-scheme=light] body.hs-arT #view.vhome #arch.arch:not(.isnight):not(.isdusk) .skybg{background:radial-gradient(circle at var(--sx) var(--sy),#FFFBEF 0,rgb(255 232 178 / .95) 7%,rgb(var(--accc) / .38) 26%,rgb(var(--accc) / .16) 52%,rgb(var(--accc) / .05) 80%),linear-gradient(180deg,rgb(var(--accc) / .1),rgb(var(--bgc)) 85%),rgb(var(--bgc))!important}
-html body.hs-arT #view.vhome #arch.arch:not(.isnight):not(.isdusk) .shade{background:repeating-conic-gradient(from 0deg at var(--sx) var(--sy),rgb(255 240 200 / .16) 0deg 3deg,transparent 3deg 11deg)!important;-webkit-mask-image:radial-gradient(circle at var(--sx) var(--sy),#000 0,rgb(0 0 0 / .5) 25%,transparent 62%);mask-image:radial-gradient(circle at var(--sx) var(--sy),#000 0,rgb(0 0 0 / .5) 25%,transparent 62%)}
-/* закат — темнее, но свет по-прежнему от низкого солнца */
-html body.hs-arT #view.vhome #arch.arch.isdusk{background:#1C1416}
-html body.hs-arT #view.vhome #arch.arch.isdusk .skybg{background:radial-gradient(circle at var(--sx) var(--sy),rgb(255 236 190 / .95) 0,rgb(255 168 90 / .82) 6%,rgb(236 112 60 / .5) 20%,rgb(190 80 50 / .22) 42%,transparent 70%),linear-gradient(180deg,#1B1420 0%,#2A1A1E 50%,#43241A 100%)!important}
-html body.hs-arT #view.vhome #arch.arch.isdusk .shade{background:repeating-conic-gradient(from 0deg at var(--sx) var(--sy),rgb(255 190 120 / .12) 0deg 3deg,transparent 3deg 13deg)!important;-webkit-mask-image:radial-gradient(circle at var(--sx) var(--sy),#000 0,transparent 50%);mask-image:radial-gradient(circle at var(--sx) var(--sy),#000 0,transparent 50%)}
-/* ночь — темно, мягкий ореол вокруг луны */
-html[data-scheme=dark] body.hs-arT #view.vhome #arch.arch.isnight .skybg{background:radial-gradient(circle at var(--sx) var(--sy),rgb(255 244 222 / .26) 0,rgb(var(--accc) / .12) 16%,transparent 42%),linear-gradient(180deg,rgb(var(--bgc)) 0%,rgb(var(--bgc)) 55%,rgb(var(--accc) / .12) 100%),rgb(var(--bgc))!important}
-html[data-scheme=light] body.hs-arT #view.vhome #arch.arch.isnight .skybg{background:radial-gradient(circle at var(--sx) var(--sy),rgb(255 244 222 / .24) 0,rgb(var(--accc) / .16) 16%,transparent 42%),linear-gradient(180deg,#120C0A 0%,#1A110D 60%,rgb(var(--accc) / .3) 130%)!important}
-html body.hs-arT #view.vhome #arch.arch.isnight .shade{display:none!important}
-
 /* стекло: главная */
 body.hs-glass:before{content:'';position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(38% 26% at 12% 30%,rgb(var(--accc) / .55),transparent 70%),radial-gradient(34% 26% at 92% 58%,rgb(var(--accc) / .22),transparent 70%),radial-gradient(42% 26% at 25% 88%,rgb(var(--accc) / .4),transparent 70%);filter:blur(6px)}
 body.hs-glass #view.vhome .card,body.hs-glass #view.vhome .wcard,body.hs-glass #view.vhome .btn.ghost{background:rgb(var(--bgc) / .45);border:1px solid rgb(var(--fgc) / .1);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border-radius:26px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .06),0 10px 30px rgb(0 0 0 / .18)}
@@ -889,6 +842,58 @@ body.lite .heromark{animation:none!important}
 .leaflet-control-attribution{font-size:11px!important;line-height:1.55!important;background:#fffe!important}
 .accountForm{display:grid;gap:12px}.accountForm .btn{width:100%;margin:0}.accountForm p{line-height:1.45;margin:0;font-size:14px}
 .accountForm .inp{min-height:50px;font-size:16px}.accountForm .danger{color:#f18171}
+/* Смена палитры от точки касания. */
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-new(root){animation:unfold .52s cubic-bezier(.21,.76,.25,1) both}
+ ::view-transition-old(root){animation:dimOld .52s ease-out both}
+ ::view-transition{pointer-events:none}
+ @keyframes unfold{from{clip-path:circle(0 at var(--reveal-at))}to{clip-path:circle(var(--reveal-size) at var(--reveal-at))}}
+ @keyframes dimOld{to{opacity:.82}}
+ .palettes .thc[aria-pressed=true] svg{animation:chosen .28s ease-out both}
+ @keyframes chosen{from{opacity:0;transform:scale(.6)}}
+}
+body:not(.hs-glass) *,body:not(.hs-glass) *:before,body:not(.hs-glass) *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body:not(.hs-glass) :is(#sheet .sb,#drawer .dp,#tabs .tbg,.qtools,#qpl){background:var(--bg2)!important}
+.palettes+.palettes{margin-top:12px}
+#view .thc{display:flex;flex-direction:column;gap:9px;padding:8px;min-width:0;text-align:left;border-radius:21px}
+#view .thc[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.thc .between{padding:0 4px 3px;width:100%;font-size:13px;font-weight:750;gap:3px;flex:1}
+.thc svg{color:var(--gold);flex:none}
+.sample,.miniSky{width:100%;position:relative;display:block;height:74px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 85% 50%,rgb(var(--tint) / .42),transparent 65%),var(--sample);box-shadow:inset 0 0 0 1px rgb(var(--tint) / .23)}
+.sample:after,.miniSky:after{content:"";position:absolute;right:13%;top:22%;height:21px;width:21px;background:rgb(var(--tint));border-radius:50%;box-shadow:0 0 18px rgb(var(--tint) / .45)}
+.sample i,.sample b,.miniSky i{position:absolute;left:11%;top:32%;width:32%;height:5px;border-radius:6px;background:var(--ink)}
+.sample b{width:22%;height:10px;top:51%;background:rgb(var(--tint))}
+.miniSky{--sample:#132039;--tint:255 192 123;--ink:white;height:58px}
+.miniSky.window{background:linear-gradient(#293047 45%,var(--card) 45%);--ink:var(--text)}
+.miniSky.window i{top:68%}.miniSky.window:after{width:12px;height:12px;top:13%}
+.miniSky.minimal{--sample:var(--card);--ink:var(--text);--tint:var(--accc)}
+.miniSky.minimal:after{height:4px;left:11%;width:78%;top:65%;border-radius:4px}
+#arch:after{display:none}
+#view.vhome #arch.h-sky{height:auto;min-height:258px;margin:0 -18px;border:0;border-radius:0;background:none;box-shadow:none;display:flex;align-items:center}
+#arch.h-sky .skybg,#arch.h-sky .stars,#arch.h-sky .horizon{
+ -webkit-mask-image:linear-gradient(transparent,#000 26%,#000 73%,transparent);
+ mask-image:linear-gradient(transparent,#000 26%,#000 73%,transparent)}
+#arch.h-sky .skybg{background:radial-gradient(circle at var(--sx) var(--sy),#ffefbf 0%,#ffb86196 11%,rgb(var(--accc) / .22) 35%,transparent 69%)!important}
+#arch.h-sky.isdusk .skybg{background:radial-gradient(circle at var(--sx) var(--sy),#ffd187,#fa793c99 13%,#a05a8240 42%,transparent 70%)!important}
+#arch.h-sky.isnight .skybg{background:radial-gradient(circle at var(--sx) var(--sy),#adcfff70,#5971ae47 28%,transparent 65%)!important}
+#arch.h-sky .shade{background:linear-gradient(to right,var(--bg),transparent 75%);opacity:.66;z-index:1}
+#arch.h-sky .archc{position:relative;align-items:flex-start;text-align:left;padding:20px 24px 24px;gap:4px;justify-content:center}
+#arch.h-sky .lbl{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.11em}
+#arch.h-sky #np-name{font-size:clamp(36px,10vw,46px);color:var(--text);text-shadow:none}
+#arch.h-sky #np-time{font-size:clamp(46px,14vw,62px);color:var(--text);text-shadow:none;line-height:1.04;letter-spacing:-.045em}
+#arch.h-sky #np-left{padding:0;border:none;color:var(--text);background:none;box-shadow:none;font-weight:650;-webkit-backdrop-filter:none;backdrop-filter:none}
+#arch.h-sky .heromark{background:var(--gold);color:var(--onacc);border:none;animation:none;box-shadow:0 6px 21px rgb(var(--accc) / .18)}
+#arch.h-sky .sun{width:clamp(42px,13vw,60px);height:auto;aspect-ratio:1;background:linear-gradient(#fffde6,#ffc767);box-shadow:0 0 14px #ffe398aa,0 0 48px #ffae46aa}
+#arch.h-sky .moon svg{width:98px;height:98px;display:block;filter:drop-shadow(0 0 18px #fff3d4aa)}
+#arch.h-sky .orb{transition:top 1.6s ease,left 1.6s ease}
+.horizon{position:absolute;inset:auto 0 0;width:100%;height:68%;z-index:3;pointer-events:none;color:rgb(var(--accc))}
+#arch.isnight .horizon{color:#7b96cb}
+#arch.h-window{border-radius:32px;border-color:var(--line);box-shadow:none}
+#arch.h-window .skybg,#arch.h-window .stars{border-radius:0;mask-image:linear-gradient(#000 56%,transparent);-webkit-mask-image:linear-gradient(#000 56%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.lite) #arch.h-sky .orb{animation:skyIn .72s cubic-bezier(.22,.75,.22,1) both}
+ @keyframes skyIn{from{opacity:.4;transform:translate(-50%,calc(-50% + 9px)) scale(.94)}}
+}
 </style>
 </head>
 <body>
@@ -899,6 +904,6 @@ body.lite .heromark{animation:none!important}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>document.write('<script crossorigin="anonymous" src="'+window.mihrabAssets+'vendor/auth.js"><\/script>');</script>
-<script src="app.js?v=f1b70a1ce4"></script>
+<script src="app.js?v=3cd0641659"></script>
 </body>
 </html>

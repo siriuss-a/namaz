@@ -229,18 +229,24 @@ const A={
  editOffset:offsetSheet,
  resetOffset:v=>applyOffset(v,0),
  adj:(v,el)=>applyOffset(v,(S.adj[v]||0)+Number(el.dataset.d)),
- setMode:(v,el)=>{ if((S.mode||'auto')===v) return; S.mode=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); }); sg.dataset.i=['auto','day','night'].indexOf(v); }
-   const want=themeFor(); snd('toggle'); hap('select'); if(want!==curTheme){ const r=el.getBoundingClientRect(); setTimeout(()=>themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },{x:r.left+r.width/2,y:r.top+r.height/2},()=>render()),180); } else setTimeout(render,260); },
- setTheme:v=>{ if(isPro()){ const lt=isLightT(v); if(lt) S.dayTheme=v; else S.nightTheme=v; S.theme=v; if((S.mode||'auto')!=='auto') S.mode=lt?'day':'night'; save(); const want=themeFor();
-     document.querySelectorAll('[data-a="setTheme"]').forEach(b=>{ if(isLightT(b.dataset.v)!==lt) return; const on=b.dataset.v===v; b.setAttribute('aria-pressed',on); b.style.borderColor=on?'var(--gold)':''; b.style.boxShadow=on?'0 0 0 1px var(--gold)':''; });
-     if(want!==curTheme) themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },null,()=>render());
-     else { render(); if(want!==v) toast(lt?'Включится днём · сейчас ночная тема':'Включится после Магриба · сейчас дневная тема'); }
-     snd('toggle'); hap('select'); return; }
-   applyTheme(v); render(); toast('Предпросмотр · темы доступны в PRO'); clearTimeout(previewT); previewT=setTimeout(()=>{ applyTheme(themeFor()); render(); },5000); },
+ autoTheme:(_,el)=>{
+   S.mode=S.mode==='auto'?'manual':'auto';
+   save();snd(S.mode==='auto'?'toggle':'toggleOff');hap('select');changeAppearance(el);
+ },
+ setTheme:(v,el)=>{
+   if(!THEMES[v])return;
+   const field=S.mode==='auto'?(isLightT(v)?'dayTheme':'nightTheme'):'theme';
+   if(S[field]===v)return;
+   S[field]=v;save();snd('select');hap('select');
+   if(themeFor()===v)changeAppearance(el);
+   else {render();toast(isLightT(v)?'Включится с восходом':'Включится после Магриба');}
+ },
  uiToggle:v=>{ S.ui[v]=!S.ui[v]; save(); render(); snd('toggle'); hap('light'); },
- setLite:(v,el)=>{ S.ui.lite=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=['auto','on','off'].indexOf(v); sg.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); }); } hap('select'); snd('toggle'); setTimeout(()=>{ applyStyle(); softRender(); },220); },
- uiStyle:()=>{ S.ui.style=(S.ui.style||'glass')==='glass'?'classic':'glass'; save(); themeReveal(()=>{ applyStyle(); },null,()=>render()); snd('toggle'); hap('light'); },
- toggle:v=>{ S[v]=!S[v]; save(); document.querySelectorAll(`#sheet [data-a="toggle"][data-v="${v}"] .switch`).forEach(x=>x.classList.toggle('on',!!S[v])); if(v==='autoNight'){ const want=nightTheme(); if(want!==curTheme){ const sw=document.querySelector('[data-a="toggle"][data-v="autoNight"] .switch'); if(sw) sw.classList.toggle('on',S.autoNight); themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },null,()=>render()); snd('toggle'); hap('light'); return; } } render(); if(v==='sound'&&!S.sound) stopUI(); else snd(S[v]?'toggle':'toggleOff'); if(v==='vibro'&&S.vibro) hap('medium');  },
+ uiStyle:(_,el)=>{
+   S.ui.style=S.ui.style==='glass'?'classic':'glass';
+   save();snd(S.ui.style==='glass'?'toggle':'toggleOff');hap('light');changeAppearance(el);
+ },
+ toggle:v=>{ S[v]=!S[v]; save(); document.querySelectorAll(`#sheet [data-a="toggle"][data-v="${v}"] .switch`).forEach(x=>x.classList.toggle('on',!!S[v])); render(); if(v==='sound'&&!S.sound) stopUI(); else snd(S[v]?'toggle':'toggleOff'); if(v==='vibro'&&S.vibro) hap('medium');  },
 
  invite:()=>{ const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.id:'';
    const link=CONFIG.botAppUrl?CONFIG.botAppUrl+(uid?'?startapp=ref_'+uid:''):location.href.split('#')[0];

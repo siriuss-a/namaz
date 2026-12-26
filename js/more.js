@@ -75,21 +75,27 @@ qada(){ const rows=qadaRows(), total=rows.reduce((a,[k])=>a+(S.qada[k]||0),0);
   <div class="list">${rows.map(([k,ru])=>`<div class="li"><span class="t">${ru}</span><div class="qc"><button data-a="qada" data-v="${k}" data-d="-1" aria-label="Восполнил ${ru}">${ic('minus',18,2)}</button><button class="qn" data-a="qadaEdit" data-v="${k}" aria-label="Ввести число: ${ru}" id="qn-${k}">${S.qada[k]||0}</button><button data-a="qada" data-v="${k}" data-d="1" aria-label="Добавить пропущенный ${ru}">${ic('plus',18,2)}</button></div></div>`).join('')}</div>
   <p class="muted" style="font-size:12px;margin:14px 4px 0;line-height:1.5">Нажми на число, чтобы вписать его сразу. Удерживай плюс или минус — счёт пойдёт быстрее.${mdh()!=='hanafi'?' Витр восполняют только ханафиты (у них он ваджиб), поэтому его здесь нет.':''}</p>`; },
 themes(){
-  const heroSw=k=>k==='sky'?`<span style="display:block;width:100%;height:64px;border-radius:30px 30px 10px 10px;background:linear-gradient(#0E1A33,#6A4A60);position:relative"><span style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:30px;height:6px;border-radius:3px;background:#fff"></span></span>`:k==='window'?`<span style="display:block;width:100%;height:64px;border-radius:30px 30px 10px 10px;background:var(--card);border:1px solid var(--line);overflow:hidden;position:relative"><span style="position:absolute;left:0;right:0;top:0;height:30px;background:linear-gradient(#0E1A33,#25304B)"></span><span style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:30px;height:6px;border-radius:3px;background:var(--text)"></span></span>`:`<span style="display:block;width:100%;height:64px;border-radius:14px;background:linear-gradient(160deg,var(--card),rgb(var(--accc) / .14));border:1px solid var(--line);position:relative"><span style="position:absolute;left:50%;top:18px;transform:translateX(-50%);width:30px;height:6px;border-radius:3px;background:var(--text)"></span><span style="position:absolute;left:22%;right:22%;bottom:14px;height:4px;border-radius:2px;background:var(--gold)"></span></span>`;
-  const sw=(t)=>`<span style="display:flex;width:100%;height:84px;border-radius:14px;overflow:hidden;background:${t.bg};border:1px solid rgb(${t.accc} / .3);position:relative">
-     <span style="position:absolute;left:12%;right:12%;top:12px;bottom:0;border-radius:60px 60px 0 0;background:${t.card};border:1px solid rgb(${t.accc} / .35);border-bottom:0"></span>
-     <span style="position:absolute;left:50%;top:34px;transform:translateX(-50%);width:26px;height:6px;border-radius:3px;background:${t.text};opacity:.85"></span>
-     <span style="position:absolute;left:50%;top:46px;transform:translateX(-50%);width:16px;height:5px;border-radius:3px;background:${t.gold}"></span>
-     <span style="position:absolute;right:8px;bottom:8px;width:14px;height:14px;border-radius:50%;background:${t.gold}"></span></span>`;
+  const auto=S.mode==='auto',glass=S.ui.style==='glass';
+  const option=(action,label,hint,on,icon)=>`<button class="li" role="switch" aria-checked="${on}" data-a="${action}"><span class="ico">${ic(icon,18)}</span><span class="col" style="flex:1"><span class="t">${label}</span><span class="s">${hint}</span></span><span class="switch ${on?'on':''}"></span></button>`;
+  const palette=(light,selected)=>`<div class="grid2 palettes">${Object.entries(THEMES).filter(([k])=>isLightT(k)===light).map(([k,t])=>`
+   <button class="card tap thc" data-a="setTheme" data-v="${k}" aria-pressed="${selected===k}" style="--sample:${t.bg};--ink:${t.text};--tint:${t.accc}">
+    <span class="sample" aria-hidden="true"><i></i><b></b></span>
+    <span class="between">${t.ru}${selected===k?ic('check',16,2.5):''}</span>
+   </button>`).join('')}</div>`;
+  const heroSw=k=>`<span class="miniSky ${k}"><i></i></span>`;
   return topBar('Оформление','темы и главный экран')+`
-  ${[['day','Днём',k=>isLightT(k),S.dayTheme],['night','Ночью',k=>!isLightT(k),S.nightTheme]].map(([slot,ttl,f,cur])=>`<div class="h2" style="margin-top:${slot==='day'?4:18}px">${ttl}${(S.mode||'auto')!=='auto'&&S.mode!==slot?'<span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0"> · сейчас выключено</span>':''}</div>
-  <div class="grid2">${Object.entries(THEMES).filter(([k])=>f(k)).map(([k,t])=>`<button class="card tap col thc" data-a="setTheme" data-v="${k}" aria-pressed="${cur===k}" style="padding:10px;gap:8px;text-align:left;${cur===k?'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)':''}">${sw(t)}<span class="between" style="width:100%"><b style="font-size:14px">${t.ru}</b>${cur===k?`<span class="gold">${ic('check',18,2.4)}</span>`:''}</span></button>`).join('')}</div>`).join('')}
+  <div class="list">
+    ${option('autoTheme','Автосмена темы',auto?'Светлая с восхода, тёмная с Магриба':'Всегда выбранная вами тема',auto,'moon')}
+    ${option('uiStyle','Стекло',glass?'Полупрозрачные панели':'Непрозрачные панели',glass,'sparkle')}
+  </div>
+  <div class="h2">${auto?'С восхода':'Моя тема'}</div>
+  ${palette(true,auto?S.dayTheme:S.theme)}
+  ${auto?'<div class="h2">После Магриба</div>':''}
+  ${palette(false,auto?S.nightTheme:S.theme)}
   <div class="h2">Карточка намаза</div>
   <div class="grid3" style="margin-bottom:4px">${[['sky','Небо'],['window','Окно'],['minimal','Минимал']].map(([k,l])=>`<button class="card tap col" data-a="setHero" data-v="${k}" style="padding:8px;gap:6px;align-items:center;${(S.hero||'sky')===k?'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)':''}">${heroSw(k)}<b style="font-size:13px">${l}</b></button>`).join('')}</div>
   <div class="h2">Главный экран</div>
   <div class="list">
-    <div class="li modeli"><span class="ico">${ic('flame',18)}</span><div class="col" style="flex:1;min-width:0"><span class="t">Лёгкий режим</span><span class="s">${liteOn()?'Без размытия, быстрее':'Полное стекло'}</span></div><span class="mseg" data-i="${['auto','on','off'].indexOf(S.ui.lite||'auto')}" role="radiogroup" aria-label="Лёгкий режим" style="width:120px">${[['auto','Авто'],['on','Вкл'],['off','Выкл']].map(([k,l])=>`<button data-a="setLite" data-v="${k}" role="radio" aria-checked="${(S.ui.lite||'auto')===k}" class="${(S.ui.lite||'auto')===k?'on':''}">${l}</button>`).join('')}<i></i></span></div>
-    <button class="li" data-a="uiStyle"><span class="ico">${ic('sparkle',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Стиль «Стекло»</span><span class="s">Матовые карточки в цвет темы</span></div><span class="switch ${(S.ui.style||'glass')==='glass'?'on':''}"></span></button>
     <button class="li" data-a="wSheet"><span class="ico">${ic('plus',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Виджеты на главной</span><span class="s">${S.ui.w.length?S.ui.w.length+' добавлено':'ничего не добавлено'}</span></div><span class="chev">${ic('chev',16)}</span></button>
     ${[['quick','Кнопки «После намаза» и «Кибла»'],['labels','Подписи в нижнем меню']].map(([k,l])=>`<button class="li" data-a="uiToggle" data-v="${k}"><span class="t" style="font-size:14px">${l}</span><span class="switch ${S.ui[k]?'on':''}"></span></button>`).join('')}
   </div>`; },
@@ -377,16 +383,8 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('sound','<b>Звуки.</b> Нажатия, свайпы и чётки теперь можно отключить одним переключателем в профиле.')}
-   ${li('lock','<b>Личная копия.</b> Сохраняйте журнал в зашифрованном файле.')}
-   ${li('pin','<b>Карта.</b> Данные OpenStreetMap и маршруты во внешних приложениях.')}
-
-
-
-
-
-
-
+   ${li('sun','<b>Главный экран.</b> Обновили небо и карточку ближайшего намаза.')}
+   ${li('sparkle','<b>Темы.</b> Выберите одну палитру или включите автосмену по восходу и Магрибу. Стекло включается отдельно.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
 
