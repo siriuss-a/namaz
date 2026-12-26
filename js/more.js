@@ -383,8 +383,8 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('sun','<b>Дюны.</b> Плавные переходы и два варианта карточки намаза.')}
-   ${li('sound','<b>Звуки.</b> Вернули прежние звуки нажатий, свайпов и чёток.')}
+   ${li('sun','<b>Мягкий свет.</b> Сияние следует за солнцем и плавно затухает над дюнами.')}
+   ${li('sparkle','<b>Главный экран.</b> Меню, город и дата теперь на одной панели.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
 

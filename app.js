@@ -690,7 +690,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.8.4';
+const APPV='2.8.5';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -992,6 +992,7 @@ function render(){
   if(changed&&!sub){ const b=document.querySelector('#tabs button.on'); if(b) b.classList.add('bump'); }
   if(tgv('6.1')){ try{ sub?tg.BackButton.show():tg.BackButton.hide(); }catch(e){} }
   v.classList.toggle('vhome',!sub&&tab==='home');
+  document.body.classList.toggle('dune-home',!sub&&tab==='home'&&S.hero==='sky');
   if(!sub&&tab==='home'){ mqNearCard(); ayahDayFill(); setTimeout(maybeTour,900); }
   try{ qAfterRender(); }catch(e){ errLog(e,'qAfterRender'); }
   if(!sub&&tab==='tasbih') bindBeads();
@@ -1020,7 +1021,7 @@ const VIEWS={
 home(){
   const T=today(), P=pday(), t=P.t, np=nextPrayer(), lg=dayLog(P.key), done=doneCount(P.key), st=streak(), ram=ramOn(), cp=curPrayer(t,P), mt=markTarget(P,lg), ex=exDay(P.key), fri=T.n.getUTCDay()===5, pfri=new Date(P.key+'T00:00:00Z').getUTCDay()===5;
   return `
-  <div class="between" style="align-items:flex-end;margin-bottom:14px">
+  <div class="between homeHead" style="align-items:flex-end;margin-bottom:14px">
     <div class="row" style="gap:12px;align-items:center;min-width:0">${menuB()}<button class="col tap" data-a="city" style="text-align:left;gap:2px;min-width:0">
       <span class="muted" style="font-size:13px">Ас-саляму алейкум</span>
       <span class="row serif" style="font-size:26px;font-weight:600;gap:6px;max-width:44vw"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())}</span><span class="gold" style="display:flex;flex-shrink:0">${ic('pin',16)}</span></span>
@@ -1752,8 +1753,8 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('sun','<b>Дюны.</b> Плавные переходы и два варианта карточки намаза.')}
-   ${li('sound','<b>Звуки.</b> Вернули прежние звуки нажатий, свайпов и чёток.')}
+   ${li('sun','<b>Мягкий свет.</b> Сияние следует за солнцем и плавно затухает над дюнами.')}
+   ${li('sparkle','<b>Главный экран.</b> Меню, город и дата теперь на одной панели.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
 

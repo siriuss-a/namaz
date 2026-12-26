@@ -83,6 +83,7 @@ function render(){
   if(changed&&!sub){ const b=document.querySelector('#tabs button.on'); if(b) b.classList.add('bump'); }
   if(tgv('6.1')){ try{ sub?tg.BackButton.show():tg.BackButton.hide(); }catch(e){} }
   v.classList.toggle('vhome',!sub&&tab==='home');
+  document.body.classList.toggle('dune-home',!sub&&tab==='home'&&S.hero==='sky');
   if(!sub&&tab==='home'){ mqNearCard(); ayahDayFill(); setTimeout(maybeTour,900); }
   try{ qAfterRender(); }catch(e){ errLog(e,'qAfterRender'); }
   if(!sub&&tab==='tasbih') bindBeads();
@@ -111,7 +112,7 @@ const VIEWS={
 home(){
   const T=today(), P=pday(), t=P.t, np=nextPrayer(), lg=dayLog(P.key), done=doneCount(P.key), st=streak(), ram=ramOn(), cp=curPrayer(t,P), mt=markTarget(P,lg), ex=exDay(P.key), fri=T.n.getUTCDay()===5, pfri=new Date(P.key+'T00:00:00Z').getUTCDay()===5;
   return `
-  <div class="between" style="align-items:flex-end;margin-bottom:14px">
+  <div class="between homeHead" style="align-items:flex-end;margin-bottom:14px">
     <div class="row" style="gap:12px;align-items:center;min-width:0">${menuB()}<button class="col tap" data-a="city" style="text-align:left;gap:2px;min-width:0">
       <span class="muted" style="font-size:13px">Ас-саляму алейкум</span>
       <span class="row serif" style="font-size:26px;font-weight:600;gap:6px;max-width:44vw"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())}</span><span class="gold" style="display:flex;flex-shrink:0">${ic('pin',16)}</span></span>

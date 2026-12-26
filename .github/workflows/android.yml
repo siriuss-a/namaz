@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'Версия для людей, например 2.8.4'
+        description: 'Версия для людей, например 2.8.5'
         required: false
-        default: '2.8.4'
+        default: '2.8.5'
   push:
     branches: ['claude/**']
     paths: ['native/**', '.github/workflows/android.yml']
@@ -33,7 +33,7 @@ jobs:
         run: |
           ./prepare-www.sh
           npx cap add android
-          ./patch-android.sh $((1000 + ${{ github.run_number }})) "${{ inputs.version_name || '2.8.4' }}"
+          ./patch-android.sh $((1000 + ${{ github.run_number }})) "${{ inputs.version_name || '2.8.5' }}"
           npx cap sync android
       - name: Сборка .aab (без подписи, подписывается отдельно ключом загрузки)
         working-directory: native/android
