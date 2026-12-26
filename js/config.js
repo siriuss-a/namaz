@@ -2,7 +2,7 @@
 const CONFIG = {
   appName: 'Mihrab',
   auth: null, // Supabase Auth. Настройки публичного клиента — см. ACCOUNT.md
-  docsV: '2.8.0',
+  docsV: '2.8.1',
 
   botAppUrl: 'https://t.me/Namaztreker_bot/app',
   apiUrl: '',              // сервер бота (Netlify Functions): азан в Telegram, донат звёздами

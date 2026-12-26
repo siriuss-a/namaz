@@ -41,8 +41,8 @@ async function openProgress(code,pass){
  return doc;
 }
 function backupSheet(){
- sheet(`<h2 class="h1">Личная копия</h2>
- <p>История намазов, тасбих, зикры, посты и прогресс чтения. Без координат. Сохраните файл у себя и обновляйте после изменений.</p>
+ sheet(`<h2 class="h1">Резервная копия</h2>
+ <p>Для смены телефона сохраните файл и откройте его на новом устройстве. В копии будут намазы, зикры, тасбих, посты и прогресс чтения. Координаты в неё не входят.</p>
  <p class="muted">Пароль от 12 символов. Восстановить его нельзя. Используйте только свою копию.</p>
  <input id="vaultPass" class="inp" type="password" placeholder="Пароль копии" autocomplete="off" aria-label="Пароль копии">
  <button class="btn gold" id="vaultMake" style="margin:12px 0">Создать копию</button>
@@ -52,8 +52,8 @@ function backupSheet(){
  <textarea id="vaultCode" class="inp" rows="2" placeholder="Или вставьте код копии" aria-label="Код копии"></textarea>
  <button class="btn ghost" id="vaultRestore">Проверить и восстановить</button>
  <p role="status" id="vaultStatus" class="muted"></p><button class="btn ghost" hidden id="vaultConfirm" style="display:none">Заменить текущий прогресс</button>
- <button class="btn ghost" style="margin-top:16px" id="seriesReset">Начать новую серию со следующего дня</button>
- <button class="btn ghost" id="seriesConfirm" style="display:none">Обнулить серию и рекорд, сохранить журнал</button>`);
+ <details style="margin-top:16px"><summary>Управление серией</summary><button class="btn ghost" style="margin-top:16px" id="seriesReset">Начать новую серию со следующего дня</button>
+ <button class="btn ghost" id="seriesConfirm" style="display:none">Обнулить серию и рекорд, сохранить журнал</button></details>`);
  document.getElementById('seriesReset').onclick=()=>{document.getElementById('seriesConfirm').style.display='';};
  document.getElementById('seriesConfirm').onclick=()=>{S.seriesAfter=pday().key;save();closeSheet();render();toast('Журнал сохранён. Новая серия начнётся завтра');};
  const el=id=>document.getElementById('vault'+id);

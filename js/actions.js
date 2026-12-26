@@ -85,7 +85,7 @@ const A={
 
  notifHide:()=>{ S.notifHide=1; save(); render(); },
  vault:()=>backupSheet(),
- acceptTerms:()=>{ if(!checksDone()) return; S.agreements={v:CONFIG.docsV,ts:Date.now(),adult:true,terms:true,privacyRead:true}; S.seenV=APPV; save();
+ acceptTerms:()=>{ if(!checksDone()) return; S.agreements={v:CONFIG.docsV,ts:Date.now(),terms:true,privacyRead:true}; S.seenV=APPV; save();
 
    closeSheet(true); snd('done'); hap('ok'); setTimeout(()=>{ fxBurst(innerWidth/2,innerHeight/2,16,true); if(!S.onboarded) setTimeout(()=>madhabSheet(true),500); },260); },
  doc:v=>showDocument(v),

@@ -336,19 +336,18 @@ function showDocument(file){
  document.body.appendChild(view);view.showModal();
 }
 function welcomeSheet(){
- const docs=[['terms.html','Пользовательское соглашение'],['privacy.html','Политика конфиденциальности'],['consent.html','Выбор пользователя']];
  sheet(`<div class="col" style="align-items:center;text-align:center;gap:10px">
- <span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span>
+ <span class="dlogo" style="width:60px;height:60px;border-radius:18px">${LOGO}</span>
  <h2 class="h1">Добро пожаловать в Mihrab</h2>
- <p class="muted">Бесплатно, без рекламы и подписок. Сверяйте время намаза с расписанием мечети.</p></div>
- <p>Прогресс остаётся на устройстве. Публикация личных отметок и автоматическая отправка в облако отключены.</p>
- ${docs.map(([u,t])=>`<button class="li" data-a="doc" data-v="${u}"><span class="t">${t}</span>${ic('chev',16)}</button>`).join('')}
- ${['Мне исполнилось 18 лет','Принимаю условия использования Mihrab','Ознакомился с политикой конфиденциальности'].map((t,i)=>`<label class="li" style="gap:12px;padding:12px 0;font-size:15px"><input style="width:22px;height:22px;accent-color:var(--gold);flex:none" type="checkbox" class="mihrab-check" id="check${i}">${t}</label>`).join('')}
+ <p class="muted">Расписание намазов, Коран и зикры. Бесплатно и без регистрации.</p></div>
+ <p>Ваши отметки хранятся на этом устройстве. Для переноса на другой телефон сохраните копию в профиле.</p>
+ ${[['terms.html','Условия использования'],['privacy.html','Политика конфиденциальности']].map(([u,t])=>`<button class="li" data-a="doc" data-v="${u}"><span class="t">${t}</span>${ic('chev',16)}</button>`).join('')}
+ ${['Принимаю условия использования','Ознакомился с политикой конфиденциальности'].map((t,i)=>`<label class="li" style="gap:12px;padding:12px 0;font-size:15px"><input style="width:22px;height:22px;accent-color:var(--gold);flex:none" type="checkbox" class="mihrab-check" id="check${i}">${t}</label>`).join('')}
  <button class="btn gold" id="continueApp" data-a="acceptTerms" disabled>Продолжить</button>`);
  document.getElementById('sheet').classList.add('locked');
  for(const el of document.querySelectorAll('.mihrab-check'))el.onchange=()=>{document.getElementById('continueApp').disabled=!checksDone();};
 }
-function checksDone(){return document.querySelectorAll('.mihrab-check:checked').length===3;}
+function checksDone(){return document.querySelectorAll('.mihrab-check:checked').length===2;}
 
 
 

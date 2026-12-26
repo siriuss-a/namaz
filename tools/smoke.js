@@ -31,11 +31,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await page.click('#sheet [data-v="privacy.html"]',{timeout:3000});
   await page.frameLocator('dialog iframe').locator('h1').filter({hasText:'Политика конфиденциальности Mihrab'}).last().waitFor({timeout:4000});
   await page.click('dialog button');
-  assert.equal(await page.locator('.mihrab-check').count(),3);
+  assert.equal(await page.locator('.mihrab-check').count(),2);
   assert.ok(await page.locator('#continueApp').isDisabled());
-  for(const id of ['check0','check1'])await page.locator('#'+id).check();
+  assert.ok(!(await page.locator('#sheet').innerText()).includes('18 лет'));
+  await page.locator('#check0').check();
   assert.ok(await page.locator('#continueApp').isDisabled());
-  await page.locator('#check2').check();
+  await page.locator('#check1').check();
   assert.ok(await page.locator('#continueApp').isEnabled());
   await page.evaluate(()=>{S.onboarded=true; S.tourDone=1;});
   await page.click('#continueApp');
@@ -51,7 +52,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await page.waitForSelector('#vaultConfirm:visible',{timeout:5000});
   await page.click('#vaultConfirm');
   await page.waitForTimeout(400);
-  assert.ok(await page.evaluate(()=>S.agreements.privacyRead&&!CONFIG.apiUrl&&!TABS.some(t=>t[0]==='gaza')));
+  assert.ok(await page.evaluate(()=>S.agreements.privacyRead&&!('adult' in S.agreements)&&!CONFIG.apiUrl&&!TABS.some(t=>t[0]==='gaza')));
   await page.evaluate(() => { S.tourDone = 1; S.onboarded = true; S.agreements = { v: CONFIG.docsV, ts: Date.now() }; S.seenV = APPV; save(); });
   where = 'перезапуск';
   await page.reload();

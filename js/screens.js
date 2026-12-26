@@ -202,11 +202,7 @@ tasbih(){
 },
 profile(){
   return `<div class="hrow">${menuB()}<h1 class="h1">Профиль</h1></div>
-  ${accountRow()}
-  <button class="card between tap" data-a="vault" style="width:100%;margin-top:16px;text-align:left">
-  <div class="col" style="gap:5px"><b>Резервная копия</b><span class="muted" style="font-size:13px">Сохранить или вернуть прогресс</span></div>${ic('lock',24)}</button>
-
-
+  ${CONFIG.auth?accountRow():''}
   <div class="h2">Намаз</div>
   <div class="list">
     <button class="li" data-a="city"><span class="ico">${ic('pin',18)}</span><span class="t">Город</span><span class="s" style="max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())}</span><span class="chev">${ic('chev',16)}</span></button>
@@ -228,6 +224,11 @@ profile(){
   <div class="h2">Азан</div>
   <div class="list">
     <button class="li" data-a="push" data-v="adhan"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан и уведомления</span><span class="s">${esc(adhanName())}</span></div><span class="chev">${ic('chev',16)}</span></button>
+  </div>
+  <div class="h2">Данные и документы</div>
+  <div class="list">
+    <button class="li" data-a="vault"><span class="ico">${ic('lock',18)}</span><div class="col" style="flex:1"><span class="t">Резервная копия</span><span class="s">Сохранить или перенести прогресс</span></div>${ic('chev',16)}</button>
+    ${[['terms.html','Условия использования'],['privacy.html','Конфиденциальность'],['delete.html','Как удалить данные'],['credits.html','Источники и лицензии']].map(([file,label])=>`<button class="li" data-a="doc" data-v="${file}"><span class="t">${label}</span>${ic('chev',16)}</button>`).join('')}
   </div>
   <div class="h2">Ещё</div>
   <div class="list">
