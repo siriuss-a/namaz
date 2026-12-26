@@ -27,7 +27,7 @@ function themeReveal(fn,pt){
  ov.querySelectorAll('[id]').forEach(e=>{e.dataset.id=e.id;e.removeAttribute('id');});
  document.body.appendChild(ov);
  fn();
- const t0=performance.now(),duration=liteOn()?245:490;
+ const t0=performance.now(),duration=liteOn()?320:650;
  function frame(now){
   if(!ov.isConnected)return;
   const p=Math.min(1,Math.max(0,(now-t0)/duration)),r=radius*(1-(1-p)**3);

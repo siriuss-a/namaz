@@ -93,7 +93,7 @@ themes(){
   ${auto?'<div class="h2">После Магриба</div>':''}
   ${palette(false,auto?S.nightTheme:S.theme)}
   <div class="h2">Карточка намаза</div>
-  <div class="grid3" style="margin-bottom:4px">${[['sky','Небо'],['window','Окно'],['minimal','Минимал']].map(([k,l])=>`<button class="card tap col" data-a="setHero" data-v="${k}" style="padding:8px;gap:6px;align-items:center;${(S.hero||'sky')===k?'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)':''}">${heroSw(k)}<b style="font-size:13px">${l}</b></button>`).join('')}</div>
+  <div class="grid2" style="margin-bottom:4px">${[['sky','Дюны'],['minimal','Минимализм']].map(([k,l])=>`<button class="card tap col" data-a="setHero" aria-pressed="${S.hero===k}" data-v="${k}" style="padding:8px;gap:6px;align-items:center;${(S.hero||'sky')===k?'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)':''}">${heroSw(k)}<b style="font-size:13px">${l}</b></button>`).join('')}</div>
   <div class="h2">Главный экран</div>
   <div class="list">
     <button class="li" data-a="wSheet"><span class="ico">${ic('plus',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Виджеты на главной</span><span class="s">${S.ui.w.length?S.ui.w.length+' добавлено':'ничего не добавлено'}</span></div><span class="chev">${ic('chev',16)}</span></button>
@@ -383,9 +383,8 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('check','<b>Обновления.</b> В профиле можно посмотреть версию и проверить обновления.')}
-   ${li('sun','<b>Главный экран.</b> Обновили небо и карточку ближайшего намаза.')}
-   ${li('sparkle','<b>Темы.</b> Выберите одну палитру или включите автосмену по восходу и Магрибу. Стекло включается отдельно.')}
+   ${li('sun','<b>Дюны.</b> Плавные переходы и два варианта карточки намаза.')}
+   ${li('sound','<b>Звуки.</b> Вернули прежние звуки нажатий, свайпов и чёток.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
 

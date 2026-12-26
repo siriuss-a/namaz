@@ -2,29 +2,35 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
-const sandbox={atob,location:{hostname:'127.0.0.1'},document:{addEventListener(){}},S:{sound:false}};
-vm.runInNewContext(fs.readFileSync('js/sound.js','utf8')+';this.keys=Object.keys(uiRecordings)',sandbox);
-test('У каждого отклика плавные края, ограниченный пик и нет тишины вместо сигнала',()=>{
- const rate=24000;for(const key of sandbox.keys){
-  const buf=sandbox.readClip(key);
-  assert.ok(buf.length<rate*.15);
-  assert.equal(Math.abs(buf[0]),0);
-  assert.ok(Math.abs(buf.at(-1))<1e-6);
-  const peak=Math.max(...buf.map(Math.abs));
-  assert.ok(peak>.05&&peak<.16,key);
+const sandbox={atob,document:{addEventListener(){}},S:{sound:false}};
+vm.runInNewContext(fs.readFileSync('js/sound.js','utf8')+';this.kit=PICK;this.files=uiRecordings',sandbox);
+test('У всех событий исходного набора есть встроенные MP3 и допустимая громкость',()=>{
+ const used=new Set();
+ for(const [names,volume] of Object.values(sandbox.kit)){
+  assert.ok(volume>0&&volume<=1);
+  for(const name of [].concat(names)){
+   used.add(name);
+   const b=Buffer.from(sandbox.files[name],'base64');
+   assert.ok(b.length>500&&(b.toString('ascii',0,3)==='ID3'||b[0]===255),name);
+  }
  }
+ assert.equal(used.size,19);
+ assert.equal(sandbox.kit.bead[0].length,5);
 });
-test('Отключение не создаёт аудиоконтекст и останавливает все голоса',()=>{
- let active=0,opened=0;
+test('Отключение блокирует отложенные звуки, одновременно играют максимум три',async()=>{
+ let active=0,opened=0,decoded=0;
  sandbox.window={AudioContext:class {
-  constructor(){opened++;this.state='running';this.sampleRate=48000;}
-  createBuffer(_,n){return {getChannelData:()=>new Float32Array(n)};}
-  createBufferSource(){return {connect(){},disconnect(){},start(){active++;},stop(){active--;}};}
+  constructor(){opened++;this.state='running';}
+  async decodeAudioData(bytes){decoded++;return bytes;}
+  createGain(){return {gain:{},connect(){},disconnect(){}};}
+  createBufferSource(){return {playbackRate:{},connect(){},disconnect(){},start(){active++;},stop(){active--;}};}
  }};
- sandbox.snd('tap');assert.equal(opened,0);
+ await sandbox.snd('tap');assert.equal(opened,0);
  sandbox.S.sound=true;
- for(let i=0;i<30;i++)sandbox.snd('bead');
- assert.equal(active,3);
- sandbox.S.sound=false;sandbox.stopUI();sandbox.snd('tap');
+ const pending=sandbox.snd('tap');
+ sandbox.stopUI();await pending;assert.equal(active,0);
+ for(let i=0;i<30;i++)await sandbox.snd('bead');
+ assert.equal(decoded,19);assert.equal(active,3);
+ sandbox.S.sound=false;sandbox.stopUI();await sandbox.snd('tap');
  assert.equal(active,0);
 });

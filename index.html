@@ -149,7 +149,7 @@ a{color:var(--gold)}
 #sheet{position:fixed;inset:0;z-index:50;display:none}
 #sheet.open{display:block}
 #sheet .sc{position:absolute;inset:0;background:rgba(0,0,0,.6);animation:fade .2s}
-#sheet .sb{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + var(--safeB));max-height:94vh;overflow:auto;animation:up .4s var(--ease-drawer)}
+#sheet .sb{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + var(--safeB));max-height:94vh;overflow:auto;animation:up .5s var(--ease-drawer)}
 .grab{width:40px;height:5px;border-radius:3px;background:rgb(var(--fgc) / .18);margin:0 auto 14px}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -231,13 +231,7 @@ a{color:var(--gold)}
 .arch.h-sky .name{color:#fff;text-shadow:0 2px 22px rgba(0,0,0,.35)}
 .arch.h-sky .archc .time{color:#FFD38A;text-shadow:0 1px 10px rgba(0,0,0,.3)}
 .arch.h-sky .pill{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.arch.h-window{height:340px}
-.arch.h-window .skybg,.arch.h-window .stars{bottom:58%;border-radius:0 0 50% 50% / 0 0 26px 26px}
-.arch.h-window .shade{display:none}
 
-.arch.h-window .archc{padding-bottom:20px}
-.arch.h-window .archc .lbl{color:var(--gold);font-weight:800}
-.arch.h-window .name{font-size:58px}
 .arch.h-minimal{height:auto;min-height:230px;border-radius:30px;background:linear-gradient(160deg,var(--card) 0,rgb(var(--accc) / .1) 100%)}
 .arch.h-minimal:after{border-radius:22px}
 .arch.h-minimal .skybg,.arch.h-minimal .stars,.arch.h-minimal .orb,.arch.h-minimal .shade{display:none}
@@ -455,7 +449,7 @@ a{color:var(--gold)}
 
 /* плавающее боковое меню: открыто или закрыто, пальцем не тянется */
 #drawer .dc{background:rgba(20,14,8,.3);transition:opacity .24s ease} /* без размытия: на весь экран оно стоило кадров при каждом открытии меню */
-#drawer .dp{left:10px;top:calc(10px + var(--safeT));bottom:calc(10px + var(--safeB));width:min(80vw,320px);border-radius:28px;border:1px solid rgb(var(--fgc) / .12);background:rgb(var(--bgc) / .7);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);padding:16px 12px 18px;box-shadow:0 30px 70px rgba(30,15,5,.28),0 2px 8px rgba(30,15,5,.08);transform:translateX(-20px) scale(.98);transform-origin:left center;opacity:0;transition:transform .24s var(--ease-out),opacity .2s ease;touch-action:pan-y}
+#drawer .dp{left:10px;top:calc(10px + var(--safeT));bottom:calc(10px + var(--safeB));width:min(80vw,320px);border-radius:28px;border:1px solid rgb(var(--fgc) / .12);background:rgb(var(--bgc) / .7);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);padding:16px 12px 18px;box-shadow:0 30px 70px rgba(30,15,5,.28),0 2px 8px rgba(30,15,5,.08);transform:translateX(-20px) scale(.98);transform-origin:left center;opacity:0;transition:transform .4s var(--ease-out),opacity .32s ease;touch-action:pan-y}
 #drawer:not(.open) .dp{transition-duration:.2s,.16s}
 #drawer.open .dp{transform:none;opacity:1}
 #drawer .dx{top:14px}
@@ -809,7 +803,6 @@ body.lite .heromark{animation:none!important}
 #arch #np-left{font-size:14px}
 #arch .heromark{min-height:44px;font-size:15px;padding-inline:22px}
 #arch.h-sky .archc{padding-bottom:16px}
-#arch.h-window .archc{padding-bottom:12px}
 .tbstage{border:1px solid var(--line);border-radius:28px;background:linear-gradient(125deg,rgb(var(--fgc) / .025),rgb(var(--accc) / .10));padding:0 8px}
 .tbring{border-radius:50%;background:var(--card);color:var(--gold);font-variant-numeric:tabular-nums;touch-action:manipulation}
 .tbring .tb-n{font-family:var(--sans,inherit);font-size:clamp(46px,14vw,58px);font-weight:700}
@@ -844,8 +837,8 @@ body.lite .heromark{animation:none!important}
 .accountForm .inp{min-height:50px;font-size:16px}.accountForm .danger{color:#f18171}
 /* Смена палитры от точки касания. */
 @media(prefers-reduced-motion:no-preference){
- ::view-transition-new(root){animation:unfold .52s cubic-bezier(.21,.76,.25,1) both}
- ::view-transition-old(root){animation:dimOld .52s ease-out both}
+ ::view-transition-new(root){animation:unfold .66s cubic-bezier(.21,.76,.25,1) both}
+ ::view-transition-old(root){animation:dimOld .66s ease-out both}
  ::view-transition{pointer-events:none}
  @keyframes unfold{from{clip-path:circle(0 at var(--reveal-at))}to{clip-path:circle(var(--reveal-size) at var(--reveal-at))}}
  @keyframes dimOld{to{opacity:.82}}
@@ -864,19 +857,20 @@ body:not(.hs-glass) :is(#sheet .sb,#drawer .dp,#tabs .tbg,.qtools,#qpl){backgrou
 .sample i,.sample b,.miniSky i{position:absolute;left:11%;top:32%;width:32%;height:5px;border-radius:6px;background:var(--ink)}
 .sample b{width:22%;height:10px;top:51%;background:rgb(var(--tint))}
 .miniSky{--sample:#132039;--tint:255 192 123;--ink:white;height:58px}
-.miniSky.window{background:linear-gradient(#293047 45%,var(--card) 45%);--ink:var(--text)}
-.miniSky.window i{top:68%}.miniSky.window:after{width:12px;height:12px;top:13%}
 .miniSky.minimal{--sample:var(--card);--ink:var(--text);--tint:var(--accc)}
 .miniSky.minimal:after{height:4px;left:11%;width:78%;top:65%;border-radius:4px}
 #arch:after{display:none}
 #view.vhome #arch.h-sky{height:auto;min-height:258px;margin:0 -18px;border:0;border-radius:0;background:none;box-shadow:none;display:flex;align-items:center}
-#arch.h-sky .skybg,#arch.h-sky .stars,#arch.h-sky .horizon{
- -webkit-mask-image:linear-gradient(transparent,#000 26%,#000 73%,transparent);
- mask-image:linear-gradient(transparent,#000 26%,#000 73%,transparent)}
+.landscape{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+#arch.h-minimal .landscape{display:none}
+#arch.h-sky .landscape{
+ --fadeSky:linear-gradient(transparent 0%,rgba(0,0,0,.08) 5%,rgba(0,0,0,.85) 19%,#000 26%,#000 73%,rgba(0,0,0,.84) 82%,rgba(0,0,0,.08) 96%,transparent 100%);
+ -webkit-mask-image:var(--fadeSky);mask-image:var(--fadeSky)}
+.miniSky.sky:before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 75% 62% at 20% 118%,#29243a 98%,transparent 100%),radial-gradient(ellipse 72% 91% at 95% 142%,#bb8d63 98%,transparent 100%),radial-gradient(ellipse 96% 87% at 102% 124%,#87654e 98%,transparent 100%)}
 #arch.h-sky .skybg{background:radial-gradient(circle at var(--sx) var(--sy),#ffefbf 0%,#ffb86196 11%,rgb(var(--accc) / .22) 35%,transparent 69%)!important}
 #arch.h-sky.isdusk .skybg{background:radial-gradient(circle at var(--sx) var(--sy),#ffd187,#fa793c99 13%,#a05a8240 42%,transparent 70%)!important}
 #arch.h-sky.isnight .skybg{background:radial-gradient(circle at var(--sx) var(--sy),#adcfff70,#5971ae47 28%,transparent 65%)!important}
-#arch.h-sky .shade{background:linear-gradient(to right,var(--bg),transparent 75%);opacity:.66;z-index:1}
+#arch.h-sky .shade{display:none}
 #arch.h-sky .archc{position:relative;align-items:flex-start;text-align:left;padding:20px 24px 24px;gap:4px;justify-content:center}
 #arch.h-sky .lbl{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.11em}
 #arch.h-sky #np-name{font-size:clamp(36px,10vw,46px);color:var(--text);text-shadow:none}
@@ -886,12 +880,10 @@ body:not(.hs-glass) :is(#sheet .sb,#drawer .dp,#tabs .tbg,.qtools,#qpl){backgrou
 #arch.h-sky .sun{width:clamp(42px,13vw,60px);height:auto;aspect-ratio:1;background:linear-gradient(#fffde6,#ffc767);box-shadow:0 0 14px #ffe398aa,0 0 48px #ffae46aa}
 #arch.h-sky .moon svg{width:98px;height:98px;display:block;filter:drop-shadow(0 0 18px #fff3d4aa)}
 #arch.h-sky .orb{transition:top 1.6s ease,left 1.6s ease}
-.horizon{position:absolute;inset:auto 0 0;width:100%;height:68%;z-index:3;pointer-events:none;color:rgb(var(--accc))}
-#arch.isnight .horizon{color:#7b96cb}
-#arch.h-window{border-radius:32px;border-color:var(--line);box-shadow:none}
-#arch.h-window .skybg,#arch.h-window .stars{border-radius:0;mask-image:linear-gradient(#000 56%,transparent);-webkit-mask-image:linear-gradient(#000 56%,transparent)}
+.horizon{--ridge:#967452;position:absolute;inset:auto 0 0;width:100%;height:68%;z-index:3;pointer-events:none;color:rgb(var(--accc))}
+#arch.isnight .horizon{--ridge:#465474;color:#7b96cb}
 @media(prefers-reduced-motion:no-preference){
- body:not(.lite) #arch.h-sky .orb{animation:skyIn .72s cubic-bezier(.22,.75,.22,1) both}
+ body:not(.lite) #arch.h-sky .orb{animation:skyIn 1.05s cubic-bezier(.22,.75,.22,1) both}
  @keyframes skyIn{from{opacity:.4;transform:translate(-50%,calc(-50% + 9px)) scale(.94)}}
 }
 </style>
@@ -904,6 +896,6 @@ body:not(.hs-glass) :is(#sheet .sb,#drawer .dp,#tabs .tbg,.qtools,#qpl){backgrou
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>document.write('<script crossorigin="anonymous" src="'+window.mihrabAssets+'vendor/auth.js"><\/script>');</script>
-<script src="app.js?v=109ee0e747"></script>
+<script src="app.js?v=a03a99fd5c"></script>
 </body>
 </html>

@@ -112,7 +112,7 @@ const A={
    if(on&&tg&&tgv('6.9')){ tg.requestWriteAccess(ok=>{ if(ok) done(); else toast('Разреши боту писать тебе, чтобы получать азан'); }); } else if(on&&!tg){ toast('Уведомления работают внутри Telegram'); } else done(); },
  natExact:()=>{ const LN=NP('LocalNotifications'); if(!LN||!LN.changeExactNotificationSetting) return; LN.changeExactNotificationSetting().then(r=>{ S.exactOK=r&&r.exact_alarm==='granted'; save(); nativeSchedule(true).catch(()=>{}); render(); }).catch(()=>{}); },
  natNotif:()=>{ S.nativeNotif=S.nativeNotif===false; save(); nativeSchedule(true).catch(()=>{}); render(); hap('light'); snd('toggle'); toast(S.nativeNotif!==false?'Азан будет приходить уведомлением':'Уведомления выключены'); },
- setHero:v=>{ S.hero=v; save(); render(); hap('select'); snd('toggle'); },
+ setHero:v=>{ if(!['sky','minimal'].includes(v)||v===S.hero)return; S.hero=v; save(); render(); hap('select'); snd('toggle'); },
  nameOpen:v=>{ nameSheet(+v); hap('select'); },
  mqGeo:()=>{ toast('Определяю местоположение…'); getLocation((lat,lng)=>{ MQ.at={lat,lng}; MQ.label='Рядом со мной'; MQ.data=null; MQ.key=''; mqLoad(); render(); hap('ok'); },e=>toast(e||'Не удалось определить место')); },
  mqHere:()=>{ if(!MQMap) return; const c=MQMap.getCenter(); MQ.at={lat:c.lat,lng:c.lng}; MQ.label='Точка на карте'; MQ.data=null; MQ.key=''; mqLoad(); render(); hap('select'); },

@@ -1,15 +1,37 @@
-# Отклики интерфейса Mihrab
+# Звуки Mihrab 2.8.4
 
-[100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) от rubberduck, 4 июля 2018. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Только звуки интерфейса. Лицензия не относится к азану и чтению Корана.
+Исходные MP3 из версии 32de21c и последующих коммитов до 2.8.0. Встроены в js/sound.js без перекодирования.
 
-| Событие | Запись из архива |
-| --- | --- |
-| Касание | wood_hit_07.ogg |
-| Чётки | wood_misc_08.ogg |
-| Включение | wood_hit_06.ogg |
-| Возврат | wood_misc_06.ogg |
-| Свайп | wood_misc_09.ogg |
-| Отметка | wood_misc_03.ogg |
-| Завершение | wood_falling_03.ogg |
+Для чёток восстановлен набор wood_soft из snd/bead/w0.mp3 … w4.mp3. У этих файлов отдельного списка авторов в старом каталоге нет.
 
-Фрагменты обрезаны, отфильтрованы и выровнены по уровню, края плавно затухают. Формат PCM 16 бит, 24 кГц, моно. Встроены в js/sound.js.
+Звуки, выбранные пользователем на странице snd/kit/. Все — CC0 1.0 (общественное достояние).
+
+
+
+tap-03.mp3 — «click_002», Kenney — Interface Sounds — https://kenney.nl/assets/interface-sounds
+
+tap-05.mp3 — «click_003», Kenney — Interface Sounds — https://kenney.nl/assets/interface-sounds
+
+tap-22.mp3 — «Click_1.wav», Freesound · JonnyRuss01 — https://freesound.org/people/JonnyRuss01/sounds/478197/
+
+mark-23.mp3 — «Like Button Click - Thumbs Up Feedback SFX», Freesound · LilMati — https://freesound.org/people/LilMati/sounds/714568/
+
+pop-26.mp3 — «Bubble Pop», Freesound · TheBuilder15 — https://freesound.org/people/TheBuilder15/sounds/411462/
+
+error-22.mp3 — «Simple or Cute UI / UX / Interface Cancel sound», Freesound · Feraly_ — https://freesound.org/people/Feraly_/sounds/836449/
+
+mark-04.mp3 — «cute-ui-confirm», SoundKit (Soundza) — https://soundza.com/sound/cute-ui-confirm
+
+mark-02.mp3 — «two-tone-hint-chime», SoundKit (Soundza) — https://soundza.com/sound/two-tone-hint-chime
+
+mark-26.mp3 — «Correct Answer Ding», Freesound · Qvantor — https://freesound.org/people/Qvantor/sounds/878603/
+
+success-17.mp3 — «Soft-Notifications - Bell - Ding-Dong.mp3», Freesound · LegitCheese — https://freesound.org/people/LegitCheese/sounds/571513/
+
+success-21.mp3 — «Celesta Chime Descending», Freesound · Qvantor — https://freesound.org/people/Qvantor/sounds/879801/
+
+sheet-26.mp3 — «UI Pop-up Open», Freesound · Qvantor — https://freesound.org/people/Qvantor/sounds/878253/
+
+sheet-17.mp3 — «UI back sound», Freesound · KieranKeegan — https://freesound.org/people/KieranKeegan/sounds/418231/
+
+swipe-21.mp3 — «swoosh_v2», Freesound · migoreng1 — https://freesound.org/people/migoreng1/sounds/786514/

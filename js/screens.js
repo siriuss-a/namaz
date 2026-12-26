@@ -75,9 +75,9 @@ function render(){
     if(viewMotion) viewMotion.cancel();
     // Одно движение на весь экран без принудительного пересчёта разметки.
     if(!RM()&&v.animate&&!liteOn()) viewMotion=v.animate([
-      {opacity:.54,transform:sub?'translate3d(14px,0,0)':backwards?'translate3d(-10px,0,0)':'translate3d(0,8px,0)'},
+      {opacity:.68,transform:sub?'translate3d(14px,0,0)':backwards?'translate3d(-10px,0,0)':'translate3d(0,8px,0)'},
       {opacity:1,transform:'none'}
-    ],{duration:sub?290:245,easing:'cubic-bezier(.19,.8,.25,1)'});
+    ],{duration:sub?460:400,easing:'cubic-bezier(.24,.72,.26,1)'});
   }
   renderTabs();
   if(changed&&!sub){ const b=document.querySelector('#tabs button.on'); if(b) b.classList.add('bump'); }
@@ -126,16 +126,21 @@ home(){
   ${fri?`<button class="banner tap" data-a="qOpen" data-v="18:1"><span class="gold">${ic('crescent',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Джума мубарак</b><span class="muted" style="font-size:12px">Сура аль-Кахф, салават и садака — сегодня особенно ценны</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   ${S.travel?`<button class="banner tap" data-a="push" data-v="safar"><span class="gold">${ic('route',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Режим путника включён</b><span class="muted" style="font-size:12px">Зухр, Аср и Иша — по 2 ракаата</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   ${(SKY0=skyState(),'')}<div class="arch h-${S.hero||'sky'} ${SKY0.cls}" id="arch" style="--sx:${SKY0.left};--sy:${SKY0.top}">
-    <div class="skybg" id="skybg" style="background:${SKY0.bg}"></div>
+    <div class="landscape" aria-hidden="true"><div class="skybg" id="skybg" style="background:${SKY0.bg}"></div>
     <div class="stars" id="stars" style="opacity:${SKY0.stars}">${STARS.map(([x,y,d,s])=>`<i style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${d.toFixed(2)}s"></i>`).join('')}</div>
     <div class="orb ${SKY0.sun?'sun':'moon'}" id="orb" style="left:${SKY0.left};top:${SKY0.top}">${SKY0.sun?'':moonSvg()}</div>
     <div class="shade"></div>
     ${S.hero==='sky'?`<svg class="horizon" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
-     <path fill="currentColor" opacity=".23" d="M0 128 Q140 118 226 70 T400 38 V150H0Z"/>
-     <path fill="currentColor" opacity=".32" d="M0 141 Q95 86 180 94 C269 103 344 36 400 58 V150H0Z"/>
-     <path fill="var(--bg)" opacity=".74" d="M0 110 Q120 66 242 101 T400 69 V150H0Z"/>
-     <path fill="currentColor" opacity=".22" d="M0 149 C162 163 275 125 400 81 V150H0Z"/>
-    </svg>`:''}
+     <defs>
+      ${[54,40,25].map((n,i)=>`<linearGradient id="sand${i}" x2=".12" y2="1">
+       <stop stop-color="var(--ridge)" style="stop-color:color-mix(in srgb,currentColor ${n}%,var(--bg))"/>
+       <stop offset="1" stop-color="var(--bg)" style="stop-color:color-mix(in srgb,currentColor ${[16,7,0][i]}%,var(--bg))"/>
+      </linearGradient>`).join('')}
+     </defs>
+     <path fill="url(#sand0)" d="M0 126 C180 138 219 9 400 39 V151H0Z"/>
+     <path fill="url(#sand1)" d="M0 105 C165 134 286 36 400 62 V151H0Z"/>
+     <path fill="url(#sand2)" d="M0 118 C119 65 204 162 400 82 V151H0Z"/>
+    </svg>`:''}</div>
     <div class="archc">
       <span class="mini-ic">${ic(np.p.id==='fajr'||np.p.id==='isha'?'moon':'sun',30,1.6)}</span>
       <span class="lbl">${np.tomorrow?'Завтра':'Следующий намаз'}</span>
