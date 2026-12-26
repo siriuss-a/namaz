@@ -895,13 +895,13 @@ body.hs-glass.dune-home:before{display:none}
 #view.vhome #arch.h-sky{overflow:visible}
 #arch.h-sky .landscape{overflow:hidden}
 #arch.h-sky .skybg{display:none}
-#arch.h-sky:before{
- content:"";position:absolute;inset:-100% 0 0;pointer-events:none;
- --cy:calc(50% + var(--sy) / 2);
- -webkit-mask-image:linear-gradient(black 85%,transparent);mask-image:linear-gradient(black 85%,transparent);
- background:radial-gradient(ellipse min(44vw,211px) min(56vw,269px) at var(--sx) var(--cy),#fff6c1 0%,#ffce746b 17%,#ffb45038 31%,#f4a35116 52%,#ef964805 76%,transparent 100%);
-}
-#arch.h-sky.isnight:before{background:radial-gradient(ellipse min(40vw,192px) min(51vw,245px) at var(--sx) var(--cy),#b5cffd50,#83aff320 32%,transparent 91%)}
+#arch.h-sky .halo{position:absolute;inset:-100% 0 0;overflow:hidden;pointer-events:none;
+ -webkit-mask-image:linear-gradient(black 85%,transparent);mask-image:linear-gradient(black 85%,transparent)}
+#arch.h-sky .halo:before{content:"";position:absolute;left:var(--sx);top:calc(50% + var(--sy) / 2);
+ width:96%;aspect-ratio:1;transform:translate(-50%,-50%);transition:top 1.6s ease,left 1.6s ease;
+ background:var(--solar,radial-gradient(circle closest-side,#ffc55a94,transparent)) center/contain no-repeat}
+#arch.h-sky.isnight .halo:before{background:radial-gradient(circle closest-side,#b5cffd50,#83aff320 32%,transparent 91%)}
+@media(prefers-reduced-motion:reduce){#arch.h-sky .halo:before,#arch.h-sky .orb{transition:none}}
 #arch.h-sky .shade{display:none}
 #arch.h-sky .archc{position:relative;align-items:flex-start;text-align:left;padding:20px 24px 24px;gap:4px;justify-content:center}
 #arch.h-sky .lbl{color:rgb(var(--fgc) / .77);font-size:11px;font-weight:800;letter-spacing:.11em}
@@ -909,7 +909,7 @@ body.hs-glass.dune-home:before{display:none}
 #arch.h-sky #np-time{font-size:clamp(46px,14vw,62px);color:var(--text);text-shadow:none;line-height:1.04;letter-spacing:-.045em}
 #arch.h-sky #np-left{padding:0;border:none;color:var(--text);background:none;box-shadow:none;font-weight:650;-webkit-backdrop-filter:none;backdrop-filter:none}
 #arch.h-sky .heromark{background:var(--gold);color:var(--onacc);border:none;animation:none;box-shadow:0 6px 21px rgb(var(--accc) / .18)}
-#arch.h-sky .sun{width:clamp(42px,13vw,60px);height:auto;aspect-ratio:1;background:linear-gradient(#fffde6,#ffc767);box-shadow:0 0 11px #fff3a978,0 0 26px #ffb34645}
+#arch.h-sky .sun{width:clamp(42px,13vw,60px);height:auto;aspect-ratio:1;background:linear-gradient(#fffde6,#ffc767);box-shadow:none}
 #arch.h-sky .moon svg{width:98px;height:98px;display:block;filter:drop-shadow(0 0 18px #fff3d4aa)}
 #arch.h-sky .orb{transition:top 1.6s ease,left 1.6s ease}
 .horizon{--ridge:#967452;position:absolute;inset:auto 0 0;width:100%;height:65%;z-index:3;pointer-events:none;color:rgb(var(--accc))}
@@ -928,6 +928,6 @@ body.hs-glass.dune-home:before{display:none}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>document.write('<script crossorigin="anonymous" src="'+window.mihrabAssets+'vendor/auth.js"><\/script>');</script>
-<script src="app.js?v=7f16fe8462"></script>
+<script src="app.js?v=16573dcc01"></script>
 </body>
 </html>

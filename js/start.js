@@ -118,7 +118,27 @@ function applyStyle(){
  document.body.classList.toggle('lite',liteOn());
  document.body.classList.toggle('hs-glass',S.ui.style==='glass');
 }
+// One cached radial light map. Stochastic alpha rounding avoids concentric bands on dark themes.
+function prepareSunlight(){
+ try{
+  const c=document.createElement('canvas'),n=768;
+  c.width=c.height=n;
+  const ctx=c.getContext('2d'),image=ctx.createImageData(n,n),d=image.data;
+  let seed=381;
+  for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i+=4){
+   const u=(2*x+1)/n-1,v=(2*y+1)/n-1,r2=u*u+v*v;
+   if(r2>=1)continue;
+   const a=180*(1-r2)**3/(1+51*r2);
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   d[i]=255;d[i+1]=201;d[i+2]=104;
+   d[i+3]=Math.floor(a+seed/4294967296);
+  }
+  ctx.putImageData(image,0,0);
+  document.documentElement.style.setProperty('--solar','url('+c.toDataURL()+')');
+ }catch(_){ /* CSS fallback for restricted WebViews */ }
+}
 function init(){ applyStyle();
+  (window.requestIdleCallback||requestAnimationFrame)(prepareSunlight);
   applyTheme(themeFor());
   if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ const modal=document.querySelector('dialog[open]'); if(modal){modal.close();return;}  if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes();  }catch(e){ errLog(e,'tgInit'); } }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }

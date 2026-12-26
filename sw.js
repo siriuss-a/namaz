@@ -1,9 +1,9 @@
-// Mihrab 2.8.5
+// Mihrab 2.8.6
 // Офлайн-режим «Mihrab»: приложение открывается и считает время намаза без интернета.
 // V — версия кода: меняется с каждым выпуском, старый кэш кода удаляется.
 // MEDIA — азан, Коран, тайлы мечетей: хранятся между выпусками, чтобы не качать заново ~25 МБ.
 //   Меняй MEDIA только если заменил содержимое файла под тем же именем.
-const V='namaz-7f16fe8462', MEDIA='namaz-media-1', SHELL=['./','index.html','app.js?v='+V.slice(6),'terms.html','privacy.html','credits.html','consent.html','delete.html','vendor/auth.js','vendor/leaflet.css','vendor/leaflet.js'], NET_WAIT=2000;
+const V='namaz-16573dcc01', MEDIA='namaz-media-1', SHELL=['./','index.html','app.js?v='+V.slice(6),'terms.html','privacy.html','credits.html','consent.html','delete.html','vendor/auth.js','vendor/leaflet.css','vendor/leaflet.js'], NET_WAIT=2000;
 const assets=location.hostname==='namaz-treker.netlify.app'?'https://siriuss-a.github.io/namaz/':'';
 const shellFiles=SHELL.map(path=>path.startsWith('vendor/')||path.endsWith('.html')&&path!=='index.html'?assets+path:path);
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(V).then(c=>c.addAll(shellFiles.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())); });

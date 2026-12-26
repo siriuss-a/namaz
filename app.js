@@ -690,7 +690,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.8.5';
+const APPV='2.8.6';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -1036,7 +1036,7 @@ home(){
   ${fri?`<button class="banner tap" data-a="qOpen" data-v="18:1"><span class="gold">${ic('crescent',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Джума мубарак</b><span class="muted" style="font-size:12px">Сура аль-Кахф, салават и садака — сегодня особенно ценны</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   ${S.travel?`<button class="banner tap" data-a="push" data-v="safar"><span class="gold">${ic('route',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Режим путника включён</b><span class="muted" style="font-size:12px">Зухр, Аср и Иша — по 2 ракаата</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   ${(SKY0=skyState(),'')}<div class="arch h-${S.hero||'sky'} ${SKY0.cls}" id="arch" style="--sx:${SKY0.left};--sy:${SKY0.top}">
-    <div class="landscape" aria-hidden="true"><div class="skybg" id="skybg" style="background:${SKY0.bg}"></div>
+    <div class="halo" aria-hidden="true"></div><div class="landscape" aria-hidden="true"><div class="skybg" id="skybg" style="background:${SKY0.bg}"></div>
     <div class="stars" id="stars" style="opacity:${SKY0.stars}">${STARS.map(([x,y,d,s])=>`<i style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${d.toFixed(2)}s"></i>`).join('')}</div>
     <div class="orb ${SKY0.sun?'sun':'moon'}" id="orb" style="left:${SKY0.left};top:${SKY0.top}">${SKY0.sun?'':moonSvg()}</div>
     <div class="shade"></div>
@@ -1753,8 +1753,7 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('sun','<b>Мягкий свет.</b> Сияние следует за солнцем и плавно затухает над дюнами.')}
-   ${li('sparkle','<b>Главный экран.</b> Меню, город и дата теперь на одной панели.')}
+   ${li('sun','<b>Свет над дюнами.</b> Сияние вокруг солнца теперь затухает равномернее.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
 
@@ -2520,7 +2519,27 @@ function applyStyle(){
  document.body.classList.toggle('lite',liteOn());
  document.body.classList.toggle('hs-glass',S.ui.style==='glass');
 }
+// One cached radial light map. Stochastic alpha rounding avoids concentric bands on dark themes.
+function prepareSunlight(){
+ try{
+  const c=document.createElement('canvas'),n=768;
+  c.width=c.height=n;
+  const ctx=c.getContext('2d'),image=ctx.createImageData(n,n),d=image.data;
+  let seed=381;
+  for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i+=4){
+   const u=(2*x+1)/n-1,v=(2*y+1)/n-1,r2=u*u+v*v;
+   if(r2>=1)continue;
+   const a=180*(1-r2)**3/(1+51*r2);
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   d[i]=255;d[i+1]=201;d[i+2]=104;
+   d[i+3]=Math.floor(a+seed/4294967296);
+  }
+  ctx.putImageData(image,0,0);
+  document.documentElement.style.setProperty('--solar','url('+c.toDataURL()+')');
+ }catch(_){ /* CSS fallback for restricted WebViews */ }
+}
 function init(){ applyStyle();
+  (window.requestIdleCallback||requestAnimationFrame)(prepareSunlight);
   applyTheme(themeFor());
   if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ const modal=document.querySelector('dialog[open]'); if(modal){modal.close();return;}  if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes();  }catch(e){ errLog(e,'tgInit'); } }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }
