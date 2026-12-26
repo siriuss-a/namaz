@@ -678,7 +678,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.8.2';
+const APPV='2.8.3';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -1107,6 +1107,7 @@ tasbih(){
 },
 profile(){
   return `<div class="hrow">${menuB()}<h1 class="h1">Профиль</h1></div>
+  <div class="between" style="margin:10px 0;font-size:13px"><span class="muted">Mihrab ${APPV}</span>${NATIVE?'':'<button class="gold" style="min-height:44px" data-a="checkRelease">Проверить обновления</button>'}</div>
   ${CONFIG.auth?accountRow():''}
   <div class="h2">Намаз</div>
   <div class="list">
@@ -1734,6 +1735,7 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
+   ${li('check','<b>Обновления.</b> В профиле можно посмотреть версию и проверить обновления.')}
    ${li('sun','<b>Главный экран.</b> Обновили небо и карточку ближайшего намаза.')}
    ${li('sparkle','<b>Темы.</b> Выберите одну палитру или включите автосмену по восходу и Магрибу. Стекло включается отдельно.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
@@ -1825,6 +1827,7 @@ function customSheet(){ sheet(`<h2 class="h1" style="margin-bottom:14px">Сво�
 /* ---------- действия ---------- */
 let applyTimes=true;
 const A={
+ checkRelease:()=>checkRelease(true),
  account:()=>accountSheet(),
  tab:v=>go(v), back:()=>pop(), push:v=>push(v), closeSheet,
  sunTog:v=>{ const k=pday().key; S.sun=S.sun||{}; const d=S.sun[k]=S.sun[k]||{}; if(d[v]) delete d[v]; else d[v]=1; save(); softRender(); if(d[v]){ const st=sunStat(); if(st.md===st.m){ snd('done'); hap('ok'); fxBurst(innerWidth/2,innerHeight/3,14,true); } else { snd('mark2'); hap('light'); } } else snd('toggleOff'); },
@@ -2448,8 +2451,37 @@ let mkPullT=-1e9; function marksPull(idata){ if(!CONFIG.apiUrl)return; const id=
     for(const k in d.marks){ if(!/^\d{4}-\d\d-\d\d$/.test(k)) continue; for(const id in d.marks[k]){ if(!PR.some(p=>p.id===id)) continue; const L=S.log[k]=S.log[k]||{}; if(!L[id]){ L[id]=true; got.push(PR.find(p=>p.id===id).ru); } } }
     if(got.length){ save(); softRender(); toast('Из Telegram отмечено: '+got.join(', ')); } }).catch(()=>{}); }
 // вернулся в приложение спустя время — сразу показываем актуальный день и намаз
+let lastReleaseCheck=0,checkingRelease=false;
+async function checkRelease(manual=false){
+ if(NATIVE||checkingRelease||(!manual&&Date.now()-lastReleaseCheck<300000))return;
+ checkingRelease=true;lastReleaseCheck=Date.now();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+ if(manual)toast('Проверяем обновления…');
+ try{
+   const res=await fetch('sw.js?check='+lastReleaseCheck,{cache:'no-store',signal:controller.signal});
+   const match=res.ok&&(await res.text()).match(/^\/\/ Mihrab (\d+\.\d+\.\d+)\s/);
+   if(!match)throw Error('release');
+   const parts=APPV.split('.');
+   const diff=match[1].split('.').map((v,i)=>Number(v)-Number(parts[i])).find(n=>n!==0);
+   if(!diff||diff<0){if(manual)toast('Установлена последняя версия · '+APPV);return;}
+   if(document.hidden)return;
+   const el=document.getElementById('toast');
+   if(!manual&&el.classList.contains('show'))return;
+   clearTimeout(el._t);
+   el.innerHTML='<span>Доступна Mihrab '+match[1]+'</span><button class="tundo">Обновить</button>';
+   el.classList.add('show','act');
+   el.querySelector('button').onclick=()=>{
+     const url=new URL(location.href);
+     url.searchParams.set('mihrab',Date.now());
+     location.replace(url.href);
+   };
+   el._t=setTimeout(()=>el.classList.remove('show','act'),12000);
+ }catch(_){if(manual)toast('Не удалось проверить. Попробуйте позже');}
+ finally{checkingRelease=false;clearTimeout(timer);}
+}
 function resumeApp(){
   if(document.hidden) return;
+  checkRelease();
   marksPull();
   try{ syncNight(null,true); render(); }catch(e){ errLog(e,'resume'); }
 }
@@ -2476,7 +2508,8 @@ function init(){ applyStyle();
   if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ const modal=document.querySelector('dialog[open]'); if(modal){modal.close();return;}  if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes();  }catch(e){ errLog(e,'tgInit'); } }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }
   syncNight(null,true); render(); if(NATIVE) applyTheme(curTheme);
-  if(!NATIVE&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); setTimeout(checkAch,1500); (window.requestIdleCallback||(f=>setTimeout(f,2500)))(()=>{ try{ const dp=document.querySelector('#drawer .dp'); if(dp&&!document.getElementById('drawer').classList.contains('open')&&!dp._h){ const h=drawerHTML(); dp.innerHTML=h; dp._h=h; } }catch(e){ errLog(e,'drawerWarm'); } },{timeout:4000}); setInterval(tick,15000); setTimeout(()=>syncServer(true),1500); setTimeout(()=>marksPull(),1200); if(NATIVE){ setTimeout(()=>nativeSchedule(true).catch(()=>{}),1200); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) nativeSchedule(true).catch(()=>{}); }); }
+  if(!NATIVE&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}); setTimeout(checkAch,1500); (window.requestIdleCallback||(f=>setTimeout(f,2500)))(()=>{ try{ const dp=document.querySelector('#drawer .dp'); if(dp&&!document.getElementById('drawer').classList.contains('open')&&!dp._h){ const h=drawerHTML(); dp.innerHTML=h; dp._h=h; } }catch(e){ errLog(e,'drawerWarm'); } },{timeout:4000}); setInterval(tick,15000); setTimeout(()=>syncServer(true),1500); setTimeout(()=>marksPull(),1200); if(NATIVE){ setTimeout(()=>nativeSchedule(true).catch(()=>{}),1200); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) nativeSchedule(true).catch(()=>{}); }); }
+  setTimeout(()=>checkRelease(),2500);
   document.addEventListener('visibilitychange',resumeApp);
   try{ const go=new URLSearchParams(location.search).get('go')||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
     if(go==='azkar-morning'||go==='azkar-evening'){ zkTab=go==='azkar-morning'?'morning':'evening'; go_t('azkar'); }  }catch(e){ errLog(e,'startParam'); }

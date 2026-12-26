@@ -383,6 +383,7 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
+   ${li('check','<b>Обновления.</b> В профиле можно посмотреть версию и проверить обновления.')}
    ${li('sun','<b>Главный экран.</b> Обновили небо и карточку ближайшего намаза.')}
    ${li('sparkle','<b>Темы.</b> Выберите одну палитру или включите автосмену по восходу и Магрибу. Стекло включается отдельно.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }

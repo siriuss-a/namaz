@@ -15,7 +15,8 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 // версия зависит и от кода, и от разметки/стилей (без самой метки версии), чтобы правка одного index.html тоже обновляла кэш
 const ver = crypto.createHash('sha1').update(app).update(read('index.html').replace(/app\.js\?v=[0-9a-f]+/, 'app.js')).digest('hex').slice(0, 10);
 const html = read('index.html').replace(/<script src="app\.js(\?v=[0-9a-f]+)?"><\/script>/, `<script src="app.js?v=${ver}"></script>`);
-const sw = read('sw.js').replace(/const V='[^']*'/, `const V='namaz-${ver}'`);
+const release = app.match(/const APPV='([0-9.]+)'/)[1];
+const sw = read('sw.js').replace(/\/\/ Mihrab [0-9.]+/, '// Mihrab '+release).replace(/const V='[^']*'/, `const V='namaz-${ver}'`);
 if (!html.includes(`app.js?v=${ver}`)) throw new Error('index.html: не найден <script src="app.js">');
 if (process.argv.includes('--check')) {
   const bad = [['app.js', app], ['index.html', html], ['sw.js', sw]].filter(([f, c]) => read(f) !== c).map(([f]) => f);

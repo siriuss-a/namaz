@@ -66,8 +66,37 @@ let mkPullT=-1e9; function marksPull(idata){ if(!CONFIG.apiUrl)return; const id=
     for(const k in d.marks){ if(!/^\d{4}-\d\d-\d\d$/.test(k)) continue; for(const id in d.marks[k]){ if(!PR.some(p=>p.id===id)) continue; const L=S.log[k]=S.log[k]||{}; if(!L[id]){ L[id]=true; got.push(PR.find(p=>p.id===id).ru); } } }
     if(got.length){ save(); softRender(); toast('Из Telegram отмечено: '+got.join(', ')); } }).catch(()=>{}); }
 // вернулся в приложение спустя время — сразу показываем актуальный день и намаз
+let lastReleaseCheck=0,checkingRelease=false;
+async function checkRelease(manual=false){
+ if(NATIVE||checkingRelease||(!manual&&Date.now()-lastReleaseCheck<300000))return;
+ checkingRelease=true;lastReleaseCheck=Date.now();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+ if(manual)toast('Проверяем обновления…');
+ try{
+   const res=await fetch('sw.js?check='+lastReleaseCheck,{cache:'no-store',signal:controller.signal});
+   const match=res.ok&&(await res.text()).match(/^\/\/ Mihrab (\d+\.\d+\.\d+)\s/);
+   if(!match)throw Error('release');
+   const parts=APPV.split('.');
+   const diff=match[1].split('.').map((v,i)=>Number(v)-Number(parts[i])).find(n=>n!==0);
+   if(!diff||diff<0){if(manual)toast('Установлена последняя версия · '+APPV);return;}
+   if(document.hidden)return;
+   const el=document.getElementById('toast');
+   if(!manual&&el.classList.contains('show'))return;
+   clearTimeout(el._t);
+   el.innerHTML='<span>Доступна Mihrab '+match[1]+'</span><button class="tundo">Обновить</button>';
+   el.classList.add('show','act');
+   el.querySelector('button').onclick=()=>{
+     const url=new URL(location.href);
+     url.searchParams.set('mihrab',Date.now());
+     location.replace(url.href);
+   };
+   el._t=setTimeout(()=>el.classList.remove('show','act'),12000);
+ }catch(_){if(manual)toast('Не удалось проверить. Попробуйте позже');}
+ finally{checkingRelease=false;clearTimeout(timer);}
+}
 function resumeApp(){
   if(document.hidden) return;
+  checkRelease();
   marksPull();
   try{ syncNight(null,true); render(); }catch(e){ errLog(e,'resume'); }
 }
@@ -94,7 +123,8 @@ function init(){ applyStyle();
   if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ const modal=document.querySelector('dialog[open]'); if(modal){modal.close();return;}  if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes();  }catch(e){ errLog(e,'tgInit'); } }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }
   syncNight(null,true); render(); if(NATIVE) applyTheme(curTheme);
-  if(!NATIVE&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); setTimeout(checkAch,1500); (window.requestIdleCallback||(f=>setTimeout(f,2500)))(()=>{ try{ const dp=document.querySelector('#drawer .dp'); if(dp&&!document.getElementById('drawer').classList.contains('open')&&!dp._h){ const h=drawerHTML(); dp.innerHTML=h; dp._h=h; } }catch(e){ errLog(e,'drawerWarm'); } },{timeout:4000}); setInterval(tick,15000); setTimeout(()=>syncServer(true),1500); setTimeout(()=>marksPull(),1200); if(NATIVE){ setTimeout(()=>nativeSchedule(true).catch(()=>{}),1200); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) nativeSchedule(true).catch(()=>{}); }); }
+  if(!NATIVE&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}); setTimeout(checkAch,1500); (window.requestIdleCallback||(f=>setTimeout(f,2500)))(()=>{ try{ const dp=document.querySelector('#drawer .dp'); if(dp&&!document.getElementById('drawer').classList.contains('open')&&!dp._h){ const h=drawerHTML(); dp.innerHTML=h; dp._h=h; } }catch(e){ errLog(e,'drawerWarm'); } },{timeout:4000}); setInterval(tick,15000); setTimeout(()=>syncServer(true),1500); setTimeout(()=>marksPull(),1200); if(NATIVE){ setTimeout(()=>nativeSchedule(true).catch(()=>{}),1200); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) nativeSchedule(true).catch(()=>{}); }); }
+  setTimeout(()=>checkRelease(),2500);
   document.addEventListener('visibilitychange',resumeApp);
   try{ const go=new URLSearchParams(location.search).get('go')||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
     if(go==='azkar-morning'||go==='azkar-evening'){ zkTab=go==='azkar-morning'?'morning':'evening'; go_t('azkar'); }  }catch(e){ errLog(e,'startParam'); }

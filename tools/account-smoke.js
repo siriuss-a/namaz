@@ -32,7 +32,7 @@ const fs=require('node:fs'),path=require('node:path');
    if(f==='/app.js')return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8').replace('auth: null','auth: '+JSON.stringify(config))});
    return r.fulfill({path:file});
   });
-  await p.addInitScript(()=>location.origin==='https://app.test'&&localStorage.setItem('namaz_v1',JSON.stringify({onboarded:true,agreements:{v:'2.8.1'},seenV:'2.8.2',tourDone:1})));
+  await p.addInitScript(()=>location.origin==='https://app.test'&&localStorage.setItem('namaz_v1',JSON.stringify({onboarded:true,agreements:{v:'2.8.1'},seenV:'2.8.3',tourDone:1})));
   await p.goto('https://app.test/index.html');
   const profile=async()=>{await p.evaluate(()=>go('profile'));await p.click('[data-a="account"]');};
   await profile();

@@ -210,6 +210,7 @@ tasbih(){
 },
 profile(){
   return `<div class="hrow">${menuB()}<h1 class="h1">Профиль</h1></div>
+  <div class="between" style="margin:10px 0;font-size:13px"><span class="muted">Mihrab ${APPV}</span>${NATIVE?'':'<button class="gold" style="min-height:44px" data-a="checkRelease">Проверить обновления</button>'}</div>
   ${CONFIG.auth?accountRow():''}
   <div class="h2">Намаз</div>
   <div class="list">

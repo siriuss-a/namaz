@@ -69,6 +69,7 @@ function customSheet(){ sheet(`<h2 class="h1" style="margin-bottom:14px">Сво�
 /* ---------- действия ---------- */
 let applyTimes=true;
 const A={
+ checkRelease:()=>checkRelease(true),
  account:()=>accountSheet(),
  tab:v=>go(v), back:()=>pop(), push:v=>push(v), closeSheet,
  sunTog:v=>{ const k=pday().key; S.sun=S.sun||{}; const d=S.sun[k]=S.sun[k]||{}; if(d[v]) delete d[v]; else d[v]=1; save(); softRender(); if(d[v]){ const st=sunStat(); if(st.md===st.m){ snd('done'); hap('ok'); fxBurst(innerWidth/2,innerHeight/3,14,true); } else { snd('mark2'); hap('light'); } } else snd('toggleOff'); },

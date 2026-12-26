@@ -1,11 +1,12 @@
+// Mihrab 2.8.3
 // Офлайн-режим «Mihrab»: приложение открывается и считает время намаза без интернета.
 // V — версия кода: меняется с каждым выпуском, старый кэш кода удаляется.
 // MEDIA — азан, Коран, тайлы мечетей: хранятся между выпусками, чтобы не качать заново ~25 МБ.
 //   Меняй MEDIA только если заменил содержимое файла под тем же именем.
-const V='namaz-3cd0641659', MEDIA='namaz-media-1', SHELL=['./','index.html','app.js','terms.html','privacy.html','credits.html','consent.html','delete.html','vendor/auth.js','vendor/leaflet.css','vendor/leaflet.js'], NET_WAIT=2000;
+const V='namaz-109ee0e747', MEDIA='namaz-media-1', SHELL=['./','index.html','app.js?v='+V.slice(6),'terms.html','privacy.html','credits.html','consent.html','delete.html','vendor/auth.js','vendor/leaflet.css','vendor/leaflet.js'], NET_WAIT=2000;
 const assets=location.hostname==='namaz-treker.netlify.app'?'https://siriuss-a.github.io/namaz/':'';
 const shellFiles=SHELL.map(path=>path.startsWith('vendor/')||path.endsWith('.html')&&path!=='index.html'?assets+path:path);
-self.addEventListener('install',e=>{ e.waitUntil(caches.open(V).then(c=>c.addAll(shellFiles)).then(()=>self.skipWaiting())); });
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(V).then(c=>c.addAll(shellFiles.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(async ks=>{
   // первый запуск с отдельным кэшем: переносим уже скачанные файлы из старого кэша, чтобы не качать заново
   const mediaCache=await caches.open(MEDIA);
@@ -18,13 +19,28 @@ self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(async ks=>{
 self.addEventListener('fetch',e=>{ const r=e.request, u=new URL(r.url); if(u.searchParams.has('code')||u.searchParams.has('error')||r.method!=='GET'||(u.origin!==location.origin&&!(assets&&u.href.startsWith(assets)))||u.pathname.includes('/api/')) return;
   // оболочка — сначала сеть (свежая версия); если сеть молчит дольше NET_WAIT или её нет — кэш
   if(u.pathname.includes('/vendor/')||u.pathname.endsWith('/')||u.pathname.endsWith('.html')||u.pathname.endsWith('app.js')){
-    const net=fetch(r).then(res=>{ if(res.ok){ const c=res.clone(); caches.open(V).then(x=>x.put(r,c)); } return res; });
-    const cached=()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'&&!u.pathname.endsWith('.html')?caches.match('index.html'):undefined));
-    e.respondWith(new Promise(done=>{ let settled=false; const fin=x=>{ if(!settled&&x){ settled=true; done(x); } };
-      const t=setTimeout(()=>cached().then(fin),NET_WAIT);
-      net.then(res=>{ clearTimeout(t); fin(res); }).catch(()=>{ clearTimeout(t); cached().then(m=>{ if(m) fin(m); else if(!settled){ settled=true; done(Response.error()); } }); });
-      // кэша нет (первый запуск) — ждём сеть сколько нужно
-      setTimeout(()=>{ if(!settled) net.then(fin,()=>{}); },NET_WAIT+50); }));
+    const page=r.mode==='navigate', script=u.pathname.endsWith('/app.js');
+    const key=page&&u.searchParams.has('mihrab')?'index.html':r;
+    const net=fetch(r,page?{cache:'no-store'}:{}).then(res=>{
+      if(!res.ok) throw Error('HTTP '+res.status);
+      const copy=res.clone();
+      caches.open(V).then(c=>c.put(key,copy)).catch(()=>{});
+      return res;
+    });
+    // Скрипт из другого выпуска несовместим с новой разметкой.
+    const cached=async()=>{
+      const c=await caches.open(V);
+      return await c.match(key,{ignoreSearch:!script})||(page&&!u.pathname.endsWith('.html')?await c.match('index.html'):undefined);
+    };
+    e.waitUntil(net.catch(()=>{}));
+    e.respondWith(new Promise(resolve=>{
+      const fallback=async failed=>{
+        const hit=await cached().catch(()=>null);
+        if(hit||failed) resolve(hit||Response.error());
+      };
+      const timer=setTimeout(()=>fallback(false),NET_WAIT);
+      net.then(res=>{clearTimeout(timer);resolve(res);},()=>{clearTimeout(timer);fallback(true);});
+    }));
     return; }
   // тайлы мечетей, азан, Коран, шрифты — из кэша, затем сеть
   if(/\/(mq|adhan|quran|abc|fonts)\//.test(u.pathname)){ e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{ if(res.ok){ const c=res.clone(); caches.open(MEDIA).then(x=>x.put(r,c)); } return res; }))); }
