@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Михраб · время намаза, азкары и Коран</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Mihrab · время намаза, азкары и Коран</title>
+<script>if(/(?:^\#|[?&])tgWebApp(?:Data|Version|Platform)=/.test(location.hash)) document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');</script>
 <style>
 /* шрифты из папки fonts/ — работают без интернета */
 @font-face { font-family: 'Amiri'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/amiri-arabic-0.woff2) format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1; }
@@ -382,7 +382,7 @@ a{color:var(--gold)}
 .qlegend i.l{width:16px;height:3px;border-radius:2px;background:var(--gold);margin-right:2px}
 .qlegend i.a{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid rgb(70 130 220 / .8);margin-left:8px;margin-right:2px}
 
-.betap{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--onacc);background:var(--gold);padding:5px 12px;border-radius:999px;margin-top:6px}
+
 .chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex-shrink:0;margin-top:1px;position:relative;transition:background-color .16s var(--ease-out),border-color .16s var(--ease-out)}
 .chk.on{background:var(--gold);border-color:var(--gold)}
 .chk.on:after{content:'';position:absolute;left:8px;top:3px;width:6px;height:12px;border:solid var(--onacc);border-width:0 3px 3px 0;transform:rotate(45deg)}
@@ -561,7 +561,7 @@ a{color:var(--gold)}
 /* 2 Терракота */
 /* 3 Матовое стекло с золотым ободком */
 /* 4 Индиго с золотом: ночь остаётся ночью, но связана золотом с фоном */
-/* 5 Михраб: шоколад с тонким золотым орнаментом */
+/* 5 Mihrab: шоколад с тонким золотым орнаментом */
 /* 6 Светлый песок: арка светлая, как пергамент, текст тёмный */
 
 /* Арка «в цвет темы»: подстраивается под любую тему */
@@ -784,7 +784,7 @@ body.hs-glass #view .abcc{background:rgb(var(--bgc) / .45);border-color:rgb(var(
 .qmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin:0 0 10px;border-radius:14px;font-size:13px;font-weight:700;color:var(--muted);background:rgb(var(--fgc) / .04);border:1px dashed rgb(var(--fgc) / .14)}.qmore svg{transform:rotate(90deg)}
 .qsent{display:flex;justify-content:center;padding:18px 0}
 
-html.native [data-a="support"],html.native [data-a="paywall"]{display:none!important}
+[data-a="support"],[data-a="paywall"]{display:none!important}
 /* облегчённый режим */
 body.lite *,body.lite *::before,body.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.lite #sheet .sb,body.lite #drawer .dp{background:rgb(var(--bgc) / .985)!important}
@@ -874,6 +874,10 @@ body.lite .heromark{animation:none!important}
  .qtools .qtg:not(.qfs):first-of-type:nth-last-of-type(2){grid-column:1/4}
 }
 @media(prefers-reduced-motion:reduce){.tbring .fg,.tbph i,#fsArc{transition:none!important}}
+ .leaflet-control-attribution a{color:#124763!important;text-decoration:underline}
+.leaflet-control-attribution{font-size:11px!important;line-height:1.55!important;background:#fffe!important}
+.accountForm{display:grid;gap:12px}.accountForm .btn{width:100%;margin:0}.accountForm p{line-height:1.45;margin:0;font-size:14px}
+.accountForm .inp{min-height:50px;font-size:16px}.accountForm .danger{color:#f18171}
 </style>
 </head>
 <body>
@@ -883,6 +887,7 @@ body.lite .heromark{animation:none!important}
 <div id="drawer" aria-hidden="true"><div class="dc"></div><nav class="dp" aria-label="Меню"></nav></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=5f127a7e1d"></script>
+<script src="vendor/auth.js"></script>
+<script src="app.js?v=5687b9b7b9"></script>
 </body>
 </html>

@@ -1,32 +1,21 @@
 /* ======================= НАСТРОЙКИ — меняешь только здесь ======================= */
 const CONFIG = {
-  appName: 'Михраб',
-  beta: true,                  // бета-тест: экран условий при входе, оплата отключена
-  docsV: '1',
-  testersChat: 'https://t.me/+fUTLqknEQLk3ODFi', // чат тестеров для отзывов                  // версия соглашения тестера и согласия
+  appName: 'Mihrab',
+  auth: null, // Supabase Auth. Настройки публичного клиента — см. ACCOUNT.md
+  docsV: '2.8.0',
+
   botAppUrl: 'https://t.me/Namaztreker_bot/app',
-  apiUrl: 'https://namaz-treker.netlify.app/api',              // сервер бота (Netlify Functions): азан в Telegram, донат звёздами
-  donateUrl: '',               // ссылка для доната создателю картой/СБП (CloudTips, Boosty…) — вставь свою, пусто = скрыто
-  stars: [50, 150, 500],       // варианты поддержки звёздами Telegram
+  apiUrl: '',              // сервер бота (Netlify Functions): азан в Telegram, донат звёздами
   instagram: '',
-  // Сборы в Газу: деньги идут напрямую фонду. Когда договоришься с фондом — замени url на прямую ссылку сбора.
-  funds: [
-    { id: 'zakyat', short: 'Закят', name: 'БФ «Закят» ДУМ РТ', place: 'Казань', tag: 'Фонд муфтията Татарстана',
-      about: 'Благотворительный фонд Духовного управления мусульман Татарстана. Собирал помощь жителям Газы и отправлял её вместе с МЧС России. Публикует отчёты.',
-      url: 'https://zakyatrt.com' },
-    { id: 'nadezhda', short: 'Надежда', name: 'Фонд «Надежда»', place: 'Махачкала', tag: 'Сборы через Tooba',
-      about: 'Дагестанский фонд, помогает нуждающимся с 2012 года. Собирал на горячее питание и воду для Газы через платформу Tooba с ежедневными отчётами.',
-      url: 'https://tooba.com/ru' }
-  ]
 };
-// Голоса азана: записи из Internet Archive (отмечены как общественное достояние), файлы в папке adhan/
+// Голоса азана: источник и условия распространения уточняются, файлы в папке adhan/
 const ADHANS = [
-  {id:'makkah',ru:'Мекка, аль-Масджид аль-Харам',sub:'Классический азан Мекки',file:'adhan/makkah.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'aqsa',ru:'Аль-Акса, Иерусалим',sub:'Азан мечети аль-Акса',file:'adhan/aqsa.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'qatami',ru:'Насер аль-Катами',sub:'Мягкий, короткий',file:'adhan/qatami.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'hamathani',ru:'Маджид аль-Хамазани',sub:'Протяжный',file:'adhan/hamathani.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'imadi',ru:'Ахмад аль-Имади',sub:'Чистый и звонкий',file:'adhan/imadi.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'slimane',ru:'Мухтар Хадж Слиман',sub:'Спокойный',file:'adhan/slimane.mp3',credit:'Internet Archive, общественное достояние'}
+  {id:'makkah',ru:'Мекка, аль-Масджид аль-Харам',sub:'Классический азан Мекки',file:'adhan/makkah.mp3',credit:'Требует подтверждения'},
+  {id:'aqsa',ru:'Аль-Акса, Иерусалим',sub:'Азан мечети аль-Акса',file:'adhan/aqsa.mp3',credit:'Требует подтверждения'},
+  {id:'qatami',ru:'Насер аль-Катами',sub:'Мягкий, короткий',file:'adhan/qatami.mp3',credit:'Требует подтверждения'},
+  {id:'hamathani',ru:'Маджид аль-Хамазани',sub:'Протяжный',file:'adhan/hamathani.mp3',credit:'Требует подтверждения'},
+  {id:'imadi',ru:'Ахмад аль-Имади',sub:'Чистый и звонкий',file:'adhan/imadi.mp3',credit:'Требует подтверждения'},
+  {id:'slimane',ru:'Мухтар Хадж Слиман',sub:'Спокойный',file:'adhan/slimane.mp3',credit:'Требует подтверждения'}
 ];
 // Для Фаджра — азан Мишари аль-Афаси со словами «ас-саляту хайрун мин ан-наум»
 const ADHAN_FAJR = {id:'afasy_fajr',ru:'Мишари аль-Афаси (Фаджр)',file:'adhan/afasy_fajr.mp3'};

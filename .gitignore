@@ -3,3 +3,6 @@ native/node_modules/
 native/www/
 native/android/
 native/out/
+
+.env
+.env.*

@@ -1,6 +1,6 @@
 {
   "appId": "io.github.siriussa.mihrab",
-  "appName": "Михраб",
+  "appName": "Mihrab",
   "webDir": "www",
   "android": { "backgroundColor": "#0b1a16" },
   "plugins": {

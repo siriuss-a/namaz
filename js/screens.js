@@ -1,20 +1,20 @@
 /* ---------- навигация ---------- */
 let lastVK='', tab='home', stack=[], zkTab='after', zkCount={};
-const TABS=[['home','home','Сегодня'],['azkar','book','Азкары'],['tasbih','beads','Тасбих'],['gaza','heart','Сборы'],['profile','user','Профиль']];
+const TABS=[['home','home','Сегодня'],['azkar','book','Азкары'],['tasbih','beads','Тасбих'],['quran','quran','Коран'],['profile','user','Профиль']];
 function go_t(t){ tab=t; stack=[]; render(); }
 let pendingTab=0, viewMotion;
-function go(t){
-  if(NATIVE&&t==='gaza') t='quran';
+function go(t,drag=false){
+  if(t==='gaza') t='quran';
   const changed=tab!==t;
   tab=t; stack=[];
   if(!changed){ render(); window.scrollTo(0,0); return; }
-  hap('select');
+  snd(drag?'swipeIn':'select'); hap('select');
   renderTabs();
   cancelAnimationFrame(pendingTab);
   pendingTab=requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); });
 }
 function push(s){ stack.push(s); window.scrollTo(0,0); render(); snd('tap'); hap('select'); }
-function pop(){ stack.pop(); render(); window.scrollTo(0,0); }
+function pop(){ snd('close'); stack.pop(); render(); window.scrollTo(0,0); }
 function toast(t){ const el=document.getElementById('toast'); el.classList.remove('act'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
 // тост с кнопкой «Вернуть» — на случай случайного нажатия
 function toastUndo(t,fn){ const el=document.getElementById('toast'); el.innerHTML=`<span>${esc(t)}</span><button class="tundo">Вернуть</button>`; el.classList.add('show','act'); clearTimeout(el._t); el.querySelector('.tundo').onclick=e=>{ e.stopPropagation(); fn(); el.classList.remove('show','act'); hap('light'); }; el._t=setTimeout(()=>el.classList.remove('show','act'),4000); }
@@ -86,8 +86,6 @@ function render(){
   if(!sub&&tab==='tasbih') bindBeads();
   if(sub==='qibla') afterQibla();
   if(sub==='mosques'){ mqLoad(); setTimeout(mqMapDraw,30); } else if(MQMap){ try{MQMap.remove()}catch(e){} MQMap=null; }
-  if(!sub&&tab==='gaza'){ gzLoad(); if(S.gzPending) setTimeout(gzResume,500); }
-  if(!sub&&tab==='gaza'&&S.celebrate){ S.celebrate=false; save(); setTimeout(celebrate,250); }
 }
 const topBar=(title,sub)=>`<div class="top"><button class="back" data-a="back" aria-label="Назад">${ic('chev',20,2)}</button><div class="col"><h1 class="h1" style="font-size:26px">${title}</h1>${sub?`<span class="muted" style="font-size:13px">${sub}</span>`:''}</div></div>`;
 const step=(n,t,s)=>`<div class="step"><b>${n}</b><div class="col"><span style="font-weight:700">${t}</span><span class="muted" style="font-size:13px">${s}</span></div></div>`;
@@ -99,17 +97,17 @@ function shortPlace(label){ if(!label) return 'Моё место'; const parts=S
   const city=parts.length>1?parts[parts.length-1]:parts[0]; return city&&city.length<=22?city:(city||'').slice(0,20)+'…'; }
 const placeShort=()=>S.city==='geo'?shortPlace(S.geo&&S.geo.ru):loc().ru;
 
-/* ---------- данные джамаата ---------- */
-const DEMO_FRIENDS=[{name:'Брат',streak:12,today:4},{name:'Амир',streak:5,today:5},{name:'Ислам',streak:0,today:2},{name:'Муса',streak:31,today:5}];
-let FRIENDS=null;
-function friends(){ if(FRIENDS) return FRIENDS; if(!CONFIG.jamaat) return [];
-  FRIENDS=[]; fetch(CONFIG.apiUrl.replace(/\/$/,'')+'/friends',{headers:{'X-Init-Data':tg?tg.initData:''}}).then(r=>r.json()).then(d=>{ FRIENDS=d.friends||[]; render(); }).catch(()=>{}); return FRIENDS; }
+
+
+
+
+
 const initials=n=>esc(String(n).trim().slice(0,1).toUpperCase());
 
 /* ---------- экраны ---------- */
 const VIEWS={
 home(){
-  const T=today(), P=pday(), t=P.t, np=nextPrayer(), lg=dayLog(P.key), done=doneCount(P.key), st=streak(), ram=ramOn(), fr=friends(), cp=curPrayer(t,P), mt=markTarget(P,lg), ex=exDay(P.key), fri=T.n.getUTCDay()===5, pfri=new Date(P.key+'T00:00:00Z').getUTCDay()===5;
+  const T=today(), P=pday(), t=P.t, np=nextPrayer(), lg=dayLog(P.key), done=doneCount(P.key), st=streak(), ram=ramOn(), cp=curPrayer(t,P), mt=markTarget(P,lg), ex=exDay(P.key), fri=T.n.getUTCDay()===5, pfri=new Date(P.key+'T00:00:00Z').getUTCDay()===5;
   return `
   <div class="between" style="align-items:flex-end;margin-bottom:14px">
     <div class="row" style="gap:12px;align-items:center;min-width:0">${menuB()}<button class="col tap" data-a="city" style="text-align:left;gap:2px;min-width:0">
@@ -122,8 +120,8 @@ home(){
       <span class="muted" style="font-size:12px">${esc(hijri())}</span>
     </div>
   </div>
-  ${tg&&tg.initData&&!S.notify&&!S.notifHide?`<div class="banner notifb"><span class="gold">${ic('bell',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Включи азан от бота</b><span class="muted" style="font-size:12px">Придёт в Telegram в начале каждого намаза, даже если приложение закрыто</span></div><button class="btn gold" data-a="notify" style="height:38px;width:auto;padding:0 14px;font-size:13px">Включить</button><button class="nb-x" data-a="notifHide" aria-label="Скрыть">${ic('plus',16,2)}</button></div>`:''}
-  ${fri?`<button class="banner tap" ${NATIVE?'data-a="qOpen" data-v="18:1"':'data-a="tab" data-v="gaza"'}><span class="gold">${ic('crescent',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Джума мубарак</b><span class="muted" style="font-size:12px">Сура аль-Кахф, салават и садака — сегодня особенно ценны</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
+
+  ${fri?`<button class="banner tap" data-a="qOpen" data-v="18:1"><span class="gold">${ic('crescent',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Джума мубарак</b><span class="muted" style="font-size:12px">Сура аль-Кахф, салават и садака — сегодня особенно ценны</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   ${S.travel?`<button class="banner tap" data-a="push" data-v="safar"><span class="gold">${ic('route',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Режим путника включён</b><span class="muted" style="font-size:12px">Зухр, Аср и Иша — по 2 ракаата</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   ${(SKY0=skyState(),'')}<div class="arch h-${S.hero||'sky'} ${SKY0.cls}" id="arch" style="--sx:${SKY0.left};--sy:${SKY0.top}">
     <div class="skybg" id="skybg" style="background:${SKY0.bg}"></div>
@@ -156,25 +154,21 @@ home(){
   ${(()=>{ const fi=fastInfo(); if(!fi.length) return ''; const on=!!(S.fast.log||{})[T.key]; return `<button class="card row tap" data-a="fastToday" style="width:100%;margin-top:12px;gap:12px;text-align:left;align-items:center"><span class="ico" style="width:44px;height:44px;border-radius:14px">${ic('moon',20)}</span><div class="col" style="flex:1;gap:2px"><span class="muted" style="font-size:12px">${esc(fi.join(' · '))} — желательный пост</span><b style="font-size:15px">${on?'Ты постишься сегодня — МашаАллах':'Я пощусь сегодня'}</b></div><span class="switch ${on?'on':''}"></span></button>`; })()}
   <div class="grid2" style="margin-top:12px">
     <div class="card col tap" data-a="push" data-v="ach" style="gap:6px"><span class="gold">${ic('flame',22)}</span><span class="serif" style="font-size:30px;font-weight:600;line-height:1">${st} ${plural(st,'день','дня','дней')}</span><span class="muted" style="font-size:12px">без пропусков</span></div>
-    ${NATIVE?`<button class="col tap" data-a="tab" data-v="quran" data-v2="q" style="background:var(--gold);color:var(--onacc);border-radius:22px;padding:16px;gap:6px;text-align:left">
+    <button class="col tap" data-a="tab" data-v="quran" data-v2="q" style="background:var(--gold);color:var(--onacc);border-radius:22px;padding:16px;gap:6px;text-align:left">
       <span>${ic('quran',22,1.9)}</span>
       <b style="font-size:15px;line-height:1.2">Коран</b>
       <span style="font-size:12px;font-weight:700;color:var(--onacc);opacity:.85;white-space:nowrap">${S.q&&S.q.last?'Продолжить ›':'Читать ›'}</span>
-    </button>`:`<button class="col tap" data-a="tab" data-v="gaza" style="background:var(--gold);color:var(--onacc);border-radius:22px;padding:16px;gap:6px;text-align:left">
-      <span>${ic('heart',22,1.9)}</span>
-      <b style="font-size:15px;line-height:1.2">Сборы в Газу</b>
-      <span style="font-size:12px;font-weight:700;color:var(--onacc);opacity:.85;white-space:nowrap">Через фонды ›</span>
-    </button>`}
+    </button>
   </div>
   ${S.ui.quick?`<div class="grid2" style="margin-top:12px">
     <button class="btn ghost tap" data-a="azkarAfter" style="font-size:13px">${ic('book',18)}После намаза</button>
     <button class="btn ghost tap" data-a="push" data-v="qibla" style="font-size:13px">${ic('compass',18)}Кибла</button>
   </div>`:''}
   <button class="card nearmq tap" id="nearMq" data-keep="1" data-a="push" data-v="mosques"><span class="ico">${ic('mosque',20)}</span><div class="col" style="flex:1;gap:2px"><span class="muted" style="font-size:12px">Мечети и места для намаза</span><b style="font-size:15px">Ищу рядом…</b></div></button>
-  ${S.ui.jamaat&&CONFIG.jamaat?`<button class="card between tap" data-a="push" data-v="jamaat" style="width:100%;margin-top:12px;text-align:left">
-    <div class="col" style="gap:2px"><b>Джамаат</b><span class="muted" style="font-size:12px">${fr.length?fr.filter(f=>f.today===5).length+' из '+fr.length+' сегодня без пропусков':'Пригласи брата и друзей'}</span></div>
-    <div class="avs">${fr.slice(0,4).map(f=>`<span class="av">${initials(f.name)}</span>`).join('')}<span class="av" style="background:var(--gold);color:var(--onacc)">${ic('plus',16,2.4)}</span></div>
-  </button>`:''}
+
+
+
+
   ${widgetsHTML()}`;
 },
 azkar(){
@@ -206,39 +200,13 @@ tasbih(){
   <div class="card between" style="margin-top:12px"><span class="muted">Всего зикров за всё время</span><b class="gold" id="tb-total">${fmtNum(tb.total)}</b></div>`
   :`<button class="list tap" data-a="paywall" style="width:100%;text-align:left"><div class="li"><span class="ico">${ic('sparkle',18)}</span><div class="col" style="flex:1"><span class="t">Свои зикры и цели</span><span class="s">Салават, истигфар, свои счётчики и история</span></div>${proBadge()}</div></button>`}`;
 },
-gaza(){
-  const g=S.gz||{n:0,sum:0}, MNOM=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
-  return `<div class="hrow">${menuB()}<h1 class="h1">Сборы в Газу</h1></div>
-  ${CONFIG.beta?`<div class="banner" style="margin-top:12px"><span class="gold">${ic('lock',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Тестовый режим</b><span class="muted" style="font-size:12px">Оплата отключена до запуска — ничего переводить не нужно</span></div></div>`:''}
-  <div class="gzhero"><span class="k">Сбор для Газы · ${MNOM[today().m-1]}</span><h3>Еда, вода и лекарства для семей Газы</h3>
-    <div id="gzlive">${gzLiveHTML()}</div>
-    <button class="btn w big" data-a="gzDonate">${ic('heart',20,2.2)}Помочь сейчас</button></div>
-  <div class="grid2">
-    <div class="card col" style="gap:4px"><span class="muted" style="font-size:12px">Твой вклад</span><b class="serif" style="font-size:26px;line-height:1.1">${g.sum?fmtNum(g.sum)+' ₽':'—'}</b><span class="muted" style="font-size:12px">${g.n||0} ${plural(g.n||0,'перевод','перевода','переводов')}</span></div>
-    <button class="card col tap" data-a="share" data-v="gaza" style="gap:4px;text-align:left"><span class="gold">${ic('share',20)}</span><b style="font-size:15px">Позвать друзей</b><span class="muted" style="font-size:12px">Отправь ссылку — пусть помогут и они</span></button>
-  </div>
-  <div class="h2">${GZ&&GZ.recent&&GZ.recent.length?'Помогли недавно':'Помни'}</div>
-  <div id="gzfeed">${gzFeedHTML()}</div>
-  <div class="h2">Проверенные фонды</div>
-  <div class="stack">${CONFIG.funds.map((f,i)=>`<div class="card fundc">
-    <div class="between" style="align-items:flex-start;gap:10px;margin-bottom:8px"><div class="col" style="gap:2px"><b style="font-size:17px">${esc(f.name)}</b><span class="muted" style="font-size:12px">${esc(f.place)}</span></div><span class="pill" style="font-size:11px;white-space:nowrap">${esc(f.tag)}</span></div>
-    ${GZ&&GZ.funds&&GZ.funds[f.id]?`<div class="fs"><span>Собрано у нас: <b>${fmtNum(GZ.funds[f.id])} ₽</b></span></div>`:''}
-    <p class="muted" style="font-size:13px;line-height:1.45;margin:0 0 14px">${esc(f.about)}</p>
-    <button class="btn gold" data-a="gzDonate" data-v="${f.id}">${ic('heart',18,2)}Пожертвовать</button></div>`).join('')}</div>
-  <div class="h2">Как не попасть на мошенников</div>
-  <div class="card stack">
-    ${step(1,'Только официальные каналы','Переводи через сайт, приложение или реквизиты фонда — не на личные карты незнакомцев.')}
-    ${step(2,'Смотри отчёты','Честный фонд показывает, что и кому доставлено.')}
-    ${step(3,'Проверь юрлицо','У фонда есть ИНН и регистрация — их легко найти.')}
-  </div>
-  <p class="muted" style="font-size:12px;margin:14px 4px 0;line-height:1.45">Деньги идут напрямую фонду — мы не берём ни рубля.</p>
-  <button class="card between tap" data-a="support" style="width:100%;margin-top:14px;text-align:left"><div class="col" style="gap:2px"><b>Поддержать создателя</b><span class="muted" style="font-size:12px">Приложение бесплатное и без рекламы</span></div><span class="gold">${ic('sparkle',20)}</span></button>`;
-},
 profile(){
   return `<div class="hrow">${menuB()}<h1 class="h1">Профиль</h1></div>
-  <button class="card between tap" data-a="support" style="width:100%;margin-top:16px;text-align:left">
-    <div class="col" style="gap:2px"><span class="muted" style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">Бесплатно, без рекламы</span><span class="serif" style="font-size:24px;font-weight:600">Поддержать создателя</span><span class="muted" style="font-size:12px">Звёздами Telegram — по желанию</span></div>
-    <span class="gold">${ic('sparkle',26)}</span></button>
+  ${accountRow()}
+  <button class="card between tap" data-a="vault" style="width:100%;margin-top:16px;text-align:left">
+  <div class="col" style="gap:5px"><b>Резервная копия</b><span class="muted" style="font-size:13px">Сохранить или вернуть прогресс</span></div>${ic('lock',24)}</button>
+
+
   <div class="h2">Намаз</div>
   <div class="list">
     <button class="li" data-a="city"><span class="ico">${ic('pin',18)}</span><span class="t">Город</span><span class="s" style="max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())}</span><span class="chev">${ic('chev',16)}</span></button>
@@ -254,23 +222,19 @@ profile(){
   </div>
   <div class="h2">Ощущения</div>
   <div class="list">
-    <button class="li" data-a="sounds"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Звуки</span><span class="s">${S.sound?'Включены':'Выключены'}</span></div><span class="chev">${ic('chev',16)}</span></button>
-    <button class="li" data-a="beadSheet"><span class="ico">${ic('beads',18)}</span><div class="col" style="flex:1"><span class="t">Звук чёток</span><span class="s">${BEAD_SOUNDS[S.beadSnd]||'Дерево'}</span></div><span class="chev">${ic('chev',16)}</span></button>
-    <button class="li" data-a="toggle" data-v="sound"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Звуки</span><span class="s">Мягкий отклик на касания</span></div><span class="switch ${S.sound?'on':''}"></span></button>
-    <button class="li" data-a="toggle" data-v="soundSilent"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Звук в беззвучном режиме</span><span class="s">Иначе iPhone глушит щелчки, когда выключен звонок</span></div><span class="switch ${S.soundSilent?'on':''}"></span></button>
-    <button class="li" data-a="testSound"><span class="ico">${ic('sound',18)}</span><span class="t">Проверить звук</span><span class="chev">${ic('chev',16)}</span></button>
+    <button class="li" data-a="toggle" data-v="sound" role="switch" aria-checked="${!!S.sound}"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Звуки</span><span class="s">Нажатия, свайпы и чётки</span></div><span class="switch ${S.sound?'on':''}"></span></button>
     <button class="li" data-a="toggle" data-v="vibro"><span class="ico">${ic('vibro',18)}</span><span class="t">Вибрация</span><span class="switch ${S.vibro?'on':''}"></span></button>
   </div>
   <div class="h2">Азан</div>
   <div class="list">
-    <button class="li" data-a="push" data-v="adhan"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан и уведомления</span><span class="s">${esc(adhanName())}${S.notify?' · бот присылает':''}</span></div><span class="chev">${ic('chev',16)}</span></button>
+    <button class="li" data-a="push" data-v="adhan"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан и уведомления</span><span class="s">${esc(adhanName())}</span></div><span class="chev">${ic('chev',16)}</span></button>
   </div>
   <div class="h2">Ещё</div>
   <div class="list">
-    ${CONFIG.beta?`<button class="li" data-a="feedback"><span class="ico">${ic('chat',18)}</span><div class="col" style="flex:1"><span class="t">Сообщить об ошибке</span><span class="s">Идея, баг, неточное время — всё сюда</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
+    <button class="li" data-a="feedback"><span class="ico">${ic('chat',18)}</span><div class="col" style="flex:1"><span class="t">Сообщить об ошибке</span><span class="s">Идея, баг, неточное время — всё сюда</span></div><span class="chev">${ic('chev',16)}</span></button>
     <button class="li" data-a="share"><span class="ico">${ic('share',18)}</span><div class="col" style="flex:1"><span class="t">Поделиться приложением</span><span class="s">Садака джария — польза, которая продолжается</span></div><span class="chev">${ic('chev',16)}</span></button>
     ${tg&&tgv('8.0')?`<button class="li" data-a="homeScreen"><span class="ico">${ic('plus',18)}</span><div class="col" style="flex:1"><span class="t">Иконка на главный экран</span><span class="s">Открывать как обычное приложение</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
-    <button class="li" data-a="toggle" data-v="ramPreview"><span class="ico">${ic('crescent',18)}</span><div class="col" style="flex:1"><span class="t">Показать режим Рамадана</span><span class="s">Как главная выглядит в Рамадан</span></div><span class="switch ${S.ramPreview?'on':''}"></span></button>
+
   </div>
   <p class="muted" style="font-size:12px;margin:18px 4px 0">Время по методу «${esc(METHODS[curMethodKey()].ru)}» для твоих координат. Если в твоей мечети расписание отличается на пару минут — поставь поправки.</p>`;
 }
@@ -397,9 +361,9 @@ function stopCompass(){ if(!cmp.on) return; cmp.on=false; cancelAnimationFrame(c
 function afterQibla(){ cmp.on=false; cmp.aligned=false; qmapDraw(); }
 let QMap=null;
 function qmapDraw(){ const box=document.getElementById('qmap'); if(!box) return; const q=qiblaFrom();
-  loadLeaflet().then(()=>{ if(!document.getElementById('qmap')) return; if(QMap){ try{QMap.remove()}catch(e){} }
-    QMap=L.map(box,{zoomControl:false,attributionControl:false,dragging:true}).setView([q.lat,q.lng],15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(QMap);
+  loadLeaflet().then(()=>{ if(document.getElementById('qmap')!==box) return; if(QMap){ try{QMap.remove()}catch(e){} }
+    QMap=L.map(box,{zoomControl:false,attributionControl:true,dragging:true}).setView([q.lat,q.lng],15);
+    mapTiles().addTo(QMap);
     L.polyline(gcPoints({lat:q.lat,lng:q.lng},KAABA,64),{color:cssv('--gold'),weight:4,opacity:.95}).addTo(QMap);
     L.marker([q.lat,q.lng],{icon:L.divIcon({className:'',html:`<div class="qhead" id="qhead" style="opacity:${cmp.on?1:0}"><i></i></div><div class="mk-me"></div>`,iconSize:[22,22]})}).addTo(QMap);
     setTimeout(()=>QMap&&QMap.invalidateSize(),80); }).catch(()=>{}); }
@@ -423,9 +387,14 @@ function setPrecise(lat,lng,label,src,applyTimes){ S.qloc={lat,lng,label,src}; i
 
 /* ---------- карта (Leaflet + OpenStreetMap) ---------- */
 let LMap=null, mMe=null, mLine=null, mPt=null;
+function mapTiles(){
+ return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19, attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'
+ });
+}
 let LLP=null;
-function loadLeaflet(){ if(window.L) return Promise.resolve(); if(LLP) return LLP; return LLP=new Promise((res,rej)=>{ const c=document.createElement('link'); c.rel='stylesheet'; c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c);
-  const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload=()=>res(); s.onerror=()=>{ LLP=null; rej(); }; document.head.appendChild(s); }); }
+function loadLeaflet(){ if(window.L) return Promise.resolve(); if(LLP) return LLP; return LLP=new Promise((res,rej)=>{ const c=document.createElement('link'); c.rel='stylesheet'; c.href='vendor/leaflet.css'; document.head.appendChild(c);
+  const s=document.createElement('script'); s.src='vendor/leaflet.js'; s.onload=()=>res(); s.onerror=()=>{ LLP=null; rej(); }; document.head.appendChild(s); }); }
 function gcPoints(a,b,n){ const toV=(la,lo)=>[Math.cos(la*R)*Math.cos(lo*R),Math.cos(la*R)*Math.sin(lo*R),Math.sin(la*R)]; const A=toV(a.lat,a.lng),B=toV(b.lat,b.lng); const w=Math.acos(Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2]))); const out=[];
   for(let i=0;i<=n;i++){ const f=i/n, s1=Math.sin((1-f)*w)/Math.sin(w), s2=Math.sin(f*w)/Math.sin(w); const v=A.map((x,j)=>s1*x+s2*B[j]); out.push([Math.atan2(v[2],Math.hypot(v[0],v[1]))/R,Math.atan2(v[1],v[0])/R]); } return out; }
 function mapSheet(focusSearch){
@@ -443,11 +412,11 @@ function mapSheet(focusSearch){
   loadLeaflet().then(()=>{ const el=document.getElementById('map'); if(!el) return;
     if(LMap){ try{LMap.remove()}catch(e){} } mMe=null; mLine=null;
     LMap=L.map(el,{zoomControl:true,attributionControl:true}).setView([q.lat,q.lng],q.src==='city'?11:16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LMap);
+    mapTiles().addTo(LMap);
     L.marker([KAABA.lat,KAABA.lng],{icon:L.divIcon({className:'',html:'<div class="mk-k"></div>',iconSize:[22,22]})}).addTo(LMap);
     placePt(q.lat,q.lng);
     LMap.on('click',e=>{ placePt(e.latlng.lat,e.latlng.lng); mPt.src='map'; setPtLabel('Определяю адрес…'); reverseGeo(e.latlng.lat,e.latlng.lng); hap('light'); });
-    setTimeout(()=>LMap.invalidateSize(),320);
+    setTimeout(()=>{if(el.isConnected&&LMap)LMap.invalidateSize();},320);
   }).catch(()=>{ const el=document.getElementById('map'); if(el) el.innerHTML='<p class="muted" style="padding:16px">Карта не загрузилась. Найди адрес через поиск.</p>'; });
   if(focusSearch) setTimeout(()=>{ const i=document.getElementById('addr'); if(i) i.focus(); },300);
 }

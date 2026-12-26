@@ -121,9 +121,9 @@ const TOUR=[
  ['.tr','Отмечай намазы','Нажми на кружок, когда помолился. Пять из пяти — и растёт серия дней.'],
  ['[data-a="city"]','Твой город','Нажми, чтобы сменить место или включить точный GPS. Время считается для твоих координат.'],
  ['#wAddBtn','Собери главную','Через «+» добавь календарь, сунна-намазы, расписание на завтра и другое.'],
- ['#tabs','Внизу — главное','Азкары, тасбих, сборы и профиль — в одно касание.']];
+ ['#tabs','Внизу — главное','Азкары, тасбих, Коран и профиль — в одно касание.']];
 let tourI=-1;
-function maybeTour(){ if(S.tourDone||tourI>=0||tab!=='home'||stack.length) return; if(S.seenV!==APPV) return; if(CONFIG.beta&&!(S.betaOK&&S.betaOK.v===CONFIG.docsV)) return; if(!S.onboarded) return;
+function maybeTour(){ if(S.tourDone||tourI>=0||tab!=='home'||stack.length) return; if(S.seenV!==APPV) return; if(!(S.agreements&&S.agreements.v===CONFIG.docsV)) return; if(!S.onboarded) return;
   if(document.getElementById('sheet').classList.contains('open')||document.getElementById('drawer').classList.contains('open')) return; tourStart(); }
 function tourStart(){ closeDrawer(); if(tab!=='home'||stack.length){ go_t('home'); } window.scrollTo(0,0); tourI=0; const o=document.createElement('div'); o.id='tour'; o.innerHTML='<div class="spot"></div><div class="tip" role="dialog" aria-live="polite"></div>'; document.body.appendChild(o);
   o.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); if(e.target.closest('.skip')){ tourEnd(); return; } tourNext(); }); setTimeout(tourShow,60); }

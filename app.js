@@ -82,33 +82,22 @@ function calcTimesAt(y,m,d,L,o){ o=o||{};
 }
 /* ======================= НАСТРОЙКИ — меняешь только здесь ======================= */
 const CONFIG = {
-  appName: 'Михраб',
-  beta: true,                  // бета-тест: экран условий при входе, оплата отключена
-  docsV: '1',
-  testersChat: 'https://t.me/+fUTLqknEQLk3ODFi', // чат тестеров для отзывов                  // версия соглашения тестера и согласия
+  appName: 'Mihrab',
+  auth: null, // Supabase Auth. Настройки публичного клиента — см. ACCOUNT.md
+  docsV: '2.8.0',
+
   botAppUrl: 'https://t.me/Namaztreker_bot/app',
-  apiUrl: 'https://namaz-treker.netlify.app/api',              // сервер бота (Netlify Functions): азан в Telegram, донат звёздами
-  donateUrl: '',               // ссылка для доната создателю картой/СБП (CloudTips, Boosty…) — вставь свою, пусто = скрыто
-  stars: [50, 150, 500],       // варианты поддержки звёздами Telegram
+  apiUrl: '',              // сервер бота (Netlify Functions): азан в Telegram, донат звёздами
   instagram: '',
-  // Сборы в Газу: деньги идут напрямую фонду. Когда договоришься с фондом — замени url на прямую ссылку сбора.
-  funds: [
-    { id: 'zakyat', short: 'Закят', name: 'БФ «Закят» ДУМ РТ', place: 'Казань', tag: 'Фонд муфтията Татарстана',
-      about: 'Благотворительный фонд Духовного управления мусульман Татарстана. Собирал помощь жителям Газы и отправлял её вместе с МЧС России. Публикует отчёты.',
-      url: 'https://zakyatrt.com' },
-    { id: 'nadezhda', short: 'Надежда', name: 'Фонд «Надежда»', place: 'Махачкала', tag: 'Сборы через Tooba',
-      about: 'Дагестанский фонд, помогает нуждающимся с 2012 года. Собирал на горячее питание и воду для Газы через платформу Tooba с ежедневными отчётами.',
-      url: 'https://tooba.com/ru' }
-  ]
 };
-// Голоса азана: записи из Internet Archive (отмечены как общественное достояние), файлы в папке adhan/
+// Голоса азана: источник и условия распространения уточняются, файлы в папке adhan/
 const ADHANS = [
-  {id:'makkah',ru:'Мекка, аль-Масджид аль-Харам',sub:'Классический азан Мекки',file:'adhan/makkah.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'aqsa',ru:'Аль-Акса, Иерусалим',sub:'Азан мечети аль-Акса',file:'adhan/aqsa.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'qatami',ru:'Насер аль-Катами',sub:'Мягкий, короткий',file:'adhan/qatami.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'hamathani',ru:'Маджид аль-Хамазани',sub:'Протяжный',file:'adhan/hamathani.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'imadi',ru:'Ахмад аль-Имади',sub:'Чистый и звонкий',file:'adhan/imadi.mp3',credit:'Internet Archive, общественное достояние'},
-  {id:'slimane',ru:'Мухтар Хадж Слиман',sub:'Спокойный',file:'adhan/slimane.mp3',credit:'Internet Archive, общественное достояние'}
+  {id:'makkah',ru:'Мекка, аль-Масджид аль-Харам',sub:'Классический азан Мекки',file:'adhan/makkah.mp3',credit:'Требует подтверждения'},
+  {id:'aqsa',ru:'Аль-Акса, Иерусалим',sub:'Азан мечети аль-Акса',file:'adhan/aqsa.mp3',credit:'Требует подтверждения'},
+  {id:'qatami',ru:'Насер аль-Катами',sub:'Мягкий, короткий',file:'adhan/qatami.mp3',credit:'Требует подтверждения'},
+  {id:'hamathani',ru:'Маджид аль-Хамазани',sub:'Протяжный',file:'adhan/hamathani.mp3',credit:'Требует подтверждения'},
+  {id:'imadi',ru:'Ахмад аль-Имади',sub:'Чистый и звонкий',file:'adhan/imadi.mp3',credit:'Требует подтверждения'},
+  {id:'slimane',ru:'Мухтар Хадж Слиман',sub:'Спокойный',file:'adhan/slimane.mp3',credit:'Требует подтверждения'}
 ];
 // Для Фаджра — азан Мишари аль-Афаси со словами «ас-саляту хайрун мин ан-наум»
 const ADHAN_FAJR = {id:'afasy_fajr',ru:'Мишари аль-Афаси (Фаджр)',file:'adhan/afasy_fajr.mp3'};
@@ -238,7 +227,7 @@ const KAABA={lat:21.4225,lng:39.8262};
 /* ---------- состояние ---------- */
 const KEY='namaz_v1';
 const DEF={ v:4, onboarded:false, city:'krasnodar', geo:null, qloc:null, method:'auto', madhab:'hanafi', adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},
-  log:{}, pro:false, proUntil:null, demo:false, sound:true, vibro:true, theme:'desert', mode:'auto', dayTheme:'white', nightTheme:'desert', mode25:1, hero:'sky', spack:'soft', az:false, fri:true, autoNight:false, fast:{log:{},qada:0}, ach:{}, flags:{}, beadSnd:'wood_soft', snd3:1, soundSilent:false, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['timeline','ayah','quran','sunnah','calendar'],style:'glass'}, ramPreview:false, khatm:[],
+  log:{}, pro:false, proUntil:null,  sound:true, vibro:true, theme:'desert', mode:'auto', dayTheme:'white', nightTheme:'desert', mode25:1, hero:'sky', az:false, fri:true, autoNight:false, fast:{log:{},qada:0}, ach:{}, flags:{}, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['timeline','ayah','quran','sunnah','calendar'],style:'glass'},  khatm:[],
   tasbih:{n:0,target:33,phase:0,total:0,custom:[],customSel:null}, zk:{}, qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0,witr:0},
   travel:false, remind:{on:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},before:0}, adhan:{voice:'',app:true}, notify:false, celebrate:false, updated:0 };
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -248,52 +237,13 @@ function load(){ let r=null; try{ r=localStorage.getItem(KEY); if(r) return migr
   // сохраняем нечитаемую копию, чтобы данные можно было восстановить вручную, а не потерять при первом сохранении
   try{ if(r&&!localStorage.getItem(KEY+'_broken')) localStorage.setItem(KEY+'_broken',r); }catch(_){} } return clone(DEF); }
 
-function migrate(raw){ const o=Object.assign(clone(DEF),raw); if((o.v||0)<3){ o.method='auto'; o.v=3; } if((o.v||0)<4){ if(o.theme==='emerald') o.theme='sand'; o.hero=o.hero||'sky'; o.v=4; } o.tasbih=Object.assign(clone(DEF.tasbih),o.tasbih); o.ui=Object.assign(clone(DEF.ui),o.ui); if(!o.q25){ if(Array.isArray(o.ui.w)&&!o.ui.w.includes('quran')) o.ui.w.unshift('quran'); o.q25=1; } if(!o.q27){ if(Array.isArray(o.ui.w)){ ['ayah','timeline'].forEach(k=>{ if(!o.ui.w.includes(k)) o.ui.w.unshift(k); }); } o.q27=1; } if(!o.theme23){ o.theme='desert'; o.theme23=1; } if(!o.bead23){ o.beadSnd='wood_soft'; o.bead23=1; } if(!o.mode25){ const lt=isLightT(o.theme); o.dayTheme=lt?o.theme:'white'; o.nightTheme=lt?'desert':o.theme; o.mode=o.autoNight?'auto':(lt?'day':'night'); o.mode25=1; } if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan=Object.assign(clone(DEF.adhan),o.adhan||{}); o.log=o.log||{}; o.logT=o.logT||{}; o.fast=Object.assign(clone(DEF.fast),o.fast||{}); o.fast.log=o.fast.log||{}; o.fastT=o.fastT||{}; /* v4: вернулись прежние наборы звуков, а «Тихий» из v3 снова «Мягкий» */ if(!['soft','crisp','wood'].includes(o.spack)) o.spack='soft'; if(!['wood_soft','tap_light','bead_wood','bead_soft','bead_click'].includes(o.beadSnd)) o.beadSnd='wood_soft'; return o; }
-/* ---------- облако Telegram ----------
-   Одно значение в CloudStorage — не больше 4096 символов, а история отметок растёт каждый день.
-   Поэтому всё состояние режется на куски: nz2_0, nz2_1, … и ключ nz2_n с их числом и общей длиной.
-   У каждого дня в истории своё время изменения (logT/fastT), так что отметки с двух устройств
-   объединяются, а не затирают друг друга. */
-const CK='nz2', CHUNK=3800;
-let cloudT=null, cloudSent={}, cloudN=0, cloudReady=false;
-// время изменения каждого дня: сравниваем с тем, что было при прошлом сохранении
-let daySnap={log:{},fast:{}};
-function snapDays(){ daySnap={log:{},fast:{}}; for(const k in S.log) daySnap.log[k]=JSON.stringify(S.log[k]); for(const k in S.fast.log) daySnap.fast[k]=JSON.stringify(S.fast.log[k]); }
-function stampDays(){ const now=Date.now(), S2=[[S.log,'logT','log'],[S.fast.log,'fastT','fast']];
-  for(const [lg,tk,sk] of S2){ S[tk]=S[tk]||{}; const old=daySnap[sk];
-    for(const k in lg){ const j=JSON.stringify(lg[k]); if(old[k]!==j) S[tk][k]=now; }
-    for(const k in old) if(!(k in lg)) S[tk][k]=now; } snapDays(); }
-snapDays();
-function save(){ setTimeout(checkAch,60); S.updated=Date.now(); try{ stampDays(); }catch(e){ errLog(e,'stampDays'); } try{ syncServer(); natSync(); }catch(e){ errLog(e,'sync'); } const j=JSON.stringify(S); try{localStorage.setItem(KEY,j)}catch(e){} cloudPush(); }
-function cloudPush(now){ if(!tgv('6.9')||!cloudReady) return; clearTimeout(cloudT); if(!now){ cloudT=setTimeout(()=>cloudPush(true),2500); return; } cloudT=null;
-  try{ const j=JSON.stringify(S), parts=[]; for(let i=0;i<j.length;){ let e=Math.min(i+CHUNK,j.length); const c=j.charCodeAt(e-1); if(e<j.length&&c>=0xD800&&c<=0xDBFF) e--; parts.push(j.slice(i,e)); i=e; }
-    const CS=tg.CloudStorage, todo=parts.map((v,i)=>[CK+'_'+i,v]).filter(([k,v])=>cloudSent[k]!==v);
-    const meta=JSON.stringify({n:parts.length,len:j.length,u:S.updated}), stale=[]; for(let i=parts.length;i<cloudN;i++) stale.push(CK+'_'+i);
-    let left=todo.length, failed=false; const fin=()=>{ if(failed) return; CS.setItem(CK+'_n',meta,()=>{}); if(stale.length) CS.removeItems(stale,()=>{}); stale.forEach(k=>delete cloudSent[k]); cloudN=parts.length; };
-    if(!left) return fin();
-    todo.forEach(([k,v])=>CS.setItem(k,v,err=>{ if(err){ failed=true; delete cloudSent[k]; } else cloudSent[k]=v; if(--left===0) fin(); })); }catch(e){ errLog(e,'cloudPush'); } }
-// объединить дни: побеждает более поздняя правка дня; если времени нет ни у кого (старые данные) — отметки складываются
-function mergeDays(a,aT,b,bT){ const out={}, T={}, keys=new Set([...Object.keys(a),...Object.keys(b),...Object.keys(aT),...Object.keys(bT)]);
-  for(const k of keys){ const ta=aT[k]||0, tb=bT[k]||0; let v;
-    if(ta>tb) v=a[k]; else if(tb>ta) v=b[k]; else if(a[k]&&b[k]&&typeof a[k]==='object') v=Object.assign({},b[k],a[k]); else v=a[k]!==undefined?a[k]:b[k];
-    if(v!==undefined) out[k]=v; if(ta||tb) T[k]=Math.max(ta,tb); } return [out,T]; }
-function mergeCloud(c){ const mine=S, newer=(c.updated||0)>(mine.updated||0), base=migrate(newer?c:mine), other=newer?mine:c;
-  const [lg,lgT]=mergeDays(base.log,base.logT||{},other.log||{},other.logT||{}); base.log=lg; base.logT=lgT;
-  const of=(other.fast||{}), [fl,flT]=mergeDays(base.fast.log,base.fastT||{},of.log||{},other.fastT||{}); base.fast.log=fl; base.fastT=flT;
-  return base; }
-function cloudApply(c){ const before=JSON.stringify(S), m=mergeCloud(c); cloudReady=true;
-  if(JSON.stringify(m)!==before){ S=m; snapDays(); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} render(); }
-  if(JSON.stringify(c)!==JSON.stringify(S)) cloudPush(); }
-function cloudPull(){ try{ if(!tgv('6.9')) return; const CS=tg.CloudStorage; const giveUp=setTimeout(()=>{ cloudReady=true; },8000);
-    CS.getItems([CK+'_n',KEY],(err,v)=>{ if(err||!v){ clearTimeout(giveUp); cloudReady=true; return; }
-      let meta=null; try{ meta=v[CK+'_n']?JSON.parse(v[CK+'_n']):null; }catch(e){}
-      if(!meta||!meta.n){ clearTimeout(giveUp); let c=null; try{ c=v[KEY]?JSON.parse(v[KEY]):null; }catch(e){} if(c) cloudApply(c); else { cloudReady=true; cloudPush(); } return; }
-      const ks=[]; for(let i=0;i<meta.n;i++) ks.push(CK+'_'+i); cloudN=meta.n;
-      CS.getItems(ks,(e2,parts)=>{ clearTimeout(giveUp); if(e2||!parts){ cloudReady=true; return; } const j=ks.map(k=>parts[k]||'').join('');
-        if(j.length!==meta.len){ cloudReady=true; cloudPush(); return; }
-        try{ const c=JSON.parse(j); ks.forEach(k=>cloudSent[k]=parts[k]); cloudApply(c); }catch(e){ cloudReady=true; cloudPush(); } }); }); }catch(e){ cloudReady=true; } }
-// Telegram может закрыть окно сразу после отметки — дописываем облако, не дожидаясь паузы
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&cloudT) cloudPush(true); });
+function migrate(raw){ const o=Object.assign(clone(DEF),raw); if((o.v||0)<3){ o.method='auto'; o.v=3; } if((o.v||0)<4){ if(o.theme==='emerald') o.theme='sand'; o.hero=o.hero||'sky'; o.v=4; } o.tasbih=Object.assign(clone(DEF.tasbih),o.tasbih); o.ui=Object.assign(clone(DEF.ui),o.ui); if(!o.q25){ if(Array.isArray(o.ui.w)&&!o.ui.w.includes('quran')) o.ui.w.unshift('quran'); o.q25=1; } if(!o.q27){ if(Array.isArray(o.ui.w)){ ['ayah','timeline'].forEach(k=>{ if(!o.ui.w.includes(k)) o.ui.w.unshift(k); }); } o.q27=1; } if(!o.theme23){ o.theme='desert'; o.theme23=1; } if(!o.mode25){ const lt=isLightT(o.theme); o.dayTheme=lt?o.theme:'white'; o.nightTheme=lt?'desert':o.theme; o.mode=o.autoNight?'auto':(lt?'day':'night'); o.mode25=1; } if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan=Object.assign(clone(DEF.adhan),o.adhan||{}); o.log=o.log||{}; o.logT=o.logT||{}; o.fast=Object.assign(clone(DEF.fast),o.fast||{}); o.fast.log=o.fast.log||{}; o.fastT=o.fastT||{}; for(const k of ['spack','beadSnd','bead23','snd3','soundSilent']) delete o[k]; return o; }
+function save(){
+ setTimeout(checkAch,60); S.updated=Date.now();
+ try{natSync();}catch(e){errLog(e,'notifications');}
+ try{localStorage.setItem(KEY,JSON.stringify(S));}
+ catch(e){errLog(e,'storage');toast('Не удалось сохранить прогресс. Сделайте резервную копию.');}
+}
 const isPro=()=>true; // приложение полностью бесплатное
 
 /* ---------- темы оформления ---------- */
@@ -311,46 +261,331 @@ let curTheme='emerald', previewT=null;
 function applyTheme(id){ const t=THEMES[id]||THEMES.desert; curTheme=id; const st=document.documentElement.style; for(const k in t){ if(k!=='ru') st.setProperty('--'+k,t[k]); } document.documentElement.style.colorScheme=(id==='sand'||id==='white')?'light':'dark'; document.documentElement.dataset.scheme=(id==='sand'||id==='white')?'light':'dark'; try{ const SA=NP('SafeArea'); if(SA) SA.setSystemBarsStyle({style:(id==='sand'||id==='white')?'LIGHT':'DARK'}); }catch(e){} applyTgColors(); }
 function applyTgColors(){ if(!tgv('6.1')) return; const t=THEMES[curTheme]||THEMES.emerald; try{ tg.setHeaderColor(t.bg); tg.setBackgroundColor(t.bg); if(tgv('7.10')) tg.setBottomBarColor(t.bg2); }catch(e){} }
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-/* ---------- звук: настоящие записи (CC0: Kenney UI Audio, «100 CC0 metal and wood SFX»), без музыки и колокольчиков ---------- */
-const SOUNDS={"bead_wood": "data:audio/wav;base64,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LQAAAOT/zv+x/6n/yv/l/9b/tf+4/+T/BwASABYAFgARABEABgDY/47/X/9e/2L/Vv9b/4r/xv/0/wUABAAEABYAGQACAO//6//u//b/BwANAN7/j/90/6f/9P8pADEAEQD5/xIASQBnAFQAKgADAO7/8v8AAOz/uf+n/9z/LQBYAEcAEQDj/+P/CgAmABEA3P+x/53/lf+X/7H/8P82AFMAOgAjAEUAiQCjAHEAMwAmADYAIQDY/5b/kv+2/8n/wP/F//D/LABXAFIAKgAIAAIA+f/S/7f/1/8NAA4A1f+u/8T///8wAEkASwBCAEEAQwA8ACoAIgAeAAwA7P/J/63/ov+3/+T/BQALABQAOwByAJIAiABWABQA8P8AABwAEgDy/+b/9P/7/wAACwAMAAAAAAAOABAAAwD//wMAAQACABIAFQACAP7/IQBMAE8ALQALAAAAAQAAAPv/+P8BABQAGwAUABUAJgAvACMADQD4/9v/vv++/+H//P/3/+f/5f/0/wwAHgAdAAoA8v/d/9H/4P8FACIAHAASABsAHQABAO//CAArACoAIAAuAC0A/f/K/87/+v8hADAAJwAQAAQADwAYAAcA8//z/wAABwAIAAAA7f/U/8P/uf+3/9L/DgBBAEMAJQAVABoAHwAVAAcABAAKABUAIAAhABMA/v/n/9D/wP+//8X/y//b//v/EgAOAAMA///w/9P/yf/k/xAALAAmAAgA6f/c/9//5f/z/wcAGAAjAC8AQABEADEAFwAHAP//8P/V/8P/yf/a/+H/2//U/9n/7P8AAAEA+////xQAKQAlABMAAwD5//T/+P/+//7//P/6//j//P8LABkAFQAAAPD/6v/t//j/AgABAPf/8//5////AAAAAAAAAAAGAA4ADwAFAPv/9v/9/wgACQD9//n/CgAbABIA/P/u/+//9v8AAAkADwANAAYABAAMABsAIwAYAAYA//8CAAMA+//r/9//3v/r//n/9//r/+7/AgATABQADQAKAA0AEQAOAAYAAAABAAgADwATAA8ABgAAAAYAEAAOAAIA+f/1/+7/6P/q/+//8f/s/+f/5f/p//H/9v/1//P/+v8HABEAEQANAA8AFgAYABIACQADAAAAAAACAAYABwAEAP//8v/k/+D/5//v//P/+P/7//v/+f/1/+//6v/q//D/9//9/wMADgAYABgADwAIAAYAAwD+//z/AAAFAAgACQAEAPr/9P/4//z/9//v/+3/8P/0//f/+/8AAAkADAAHAAAA+v/3//j/+v/6//f/9f/4////BQAJAAgABAAEAAYAAwD8//X/8//2//z/AAABAP///f8AAAYACwAKAAMAAAAAAP//+P/y//H/8f/x//T/+/8BAAQAAwABAP7/+f/2//n/AAADAAUABgAIAAoACgAJAAoACgAHAAEA/////////P/5//v///////v/+f/7//7/AAAAAP7/+//6//7/AgAFAAUABgAHAAgABwAFAAUABwAGAAUABQAFAAQAAwACAAEAAAAAAP7//v/+//7//f/9/wAABAADAP//+//8////AQAEAAYACAAIAAcABQAAAP7//f/+//7//v///wAAAAAAAAAAAAACAAUABQACAAAAAAAAAAAA/v/9//3//v///wAAAAAAAAAAAAAAAAAA/v/8//z//v8AAAAAAAABAAMAAwACAAIAAwADAAAAAAAAAAEAAQABAAEAAAAAAAEAAQAAAP7//v////////////7//v///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAgACAAIAAgACAAIAAgABAAAA///+//7//v///////v///wAAAAAAAAAAAAD//////////wAAAAAAAAEAAQABAAIAAgABAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", "bead_soft": "data:audio/wav;base64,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xP8kADoA+v+9/5H/gv/J/y0AOgAKAAgALAAmABMAMwBTACUA0P+V/3b/cf+l/wcAWQB7AIkAdgAXAJj/V/9j/4v/uv/e/93/1f/u/wIA7//R/8z/1f/j//n/FQAwAEMARwAuAAAA6P/1//7/6f/o/xsAVgBmAEkADADE/6r/0v8AAAYAAQALABMACgAFAA4ADwAAAPH/5v/m/wYASQCEAIsAaAA2AP7/0P/J/9f/2v/d//z/IgAsACAAHAAkAC4ALgAPAN3/xf/n/ygASgAzAAEA2v+8/6j/qP+//+v/HQA8ADYAHQARABkAGgAHAPX/8f/z//r/EgAtADIAHwD+/9b/tv+6/+D/BAAOAAwADQAJAPv/7f/p/+v/9v8FAAgA9//u//v/CgANABEAGgAeABsADwD9/+z/7v/7////9//w/+//7//y//7/CQAFAPr//P8FAAsADgAQAAkA+v/q/+L/4f/j/+j/7//8/wsADgABAPf///8LAAsABAAEAAcABAD+//f/9P/3/wAABAAAAPj/9P/4/wIADAANAAgAAgD8//L/6//v////CgAKAAQAAgAGAAkABQD///7/AgAEAAEAAwARACEAJwAkABkABQDy/+v/8P/z//X//P8DAAEA+v/5////BAAEAAIAAAD///7///8AAP3//P/+//3/+P/1//X/+P/9/wMACAAIAAcABwAFAAIAAQAAAP3/+P/0//T/9//8/wAAAQAAAAAAAgACAAAA//8BAAMAAQAAAP7/+//6//v//f///wAAAAAAAAEAAwAFAAcABgAEAAMAAAAAAAAAAAD///7//v/+////AAAAAP////8AAAAAAAAAAAEAAQACAAIAAQAAAP7//////wAAAQAEAAYABQACAAAA/////wAA/////wAAAAABAAAAAAAAAAAAAQABAAAA/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==", "bead_click": "data:audio/wav;base64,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+f7g/tv+zv4E/zz/Y/+K/73/IwBrAMAA1wAHAVMBYwFrAXABmwGuAZUBVAH6AOAAvwBqAC4A8v/T/8H/uf+x/4X/m//M/+//IAAkAEYAeACBALkAuQC5AMwA1QDdALIAtAC6AJIAgQCLAIwAoACQAJAAgwCOALIAnwCdAKIAuACQAJQAnACMAHYATQBKADgAMQApAC0AOAB7AIcAbACCAKMArACXANAA6ADIAK4AvgCzAJAAeQBHAB8ACwANABcANABJAHoAkgCUALcAvwD1ABYBCwEsAS0BLQEhAQEB+gDvAOwA5QDpAOcAuwCvAMYA+AAvASkBLQFJAV0BNQFAAZEBdwFgAVsBbgFFAR8BRQE9AVEBawGsAcoBxwEFAhgCHwJJAmICZQJqAoACagJBAksCLgINAgoCAwISAvAB4wERAikCOAIhAkwCdAKIApECggK2Aq0CqgKAApoCugKZAqYCfAJ8AlYCSgIrAhUCMgI5AkICJQIGAgMCHQILAjgCVwJ+ArMCmgKfAqMCsQKqAsgCAAPOApQChgJfAlMCZgJ5AnwCfQJuAlQCbgJcAicCVgKTAoECcwJJAngCqwKWAsgCwgLDArMCjQKGAowCqQKgAo0CVAJHAkkCMgJDAkQCXQJJAjMCPgIwAmACrgLiAtsCzAK9AtQC/AIhA1ADaANuAzgDFgPbAswC4gLmAgADqQKVArMCmwLCAtkC7gIiA0wDWQNRA1EDRwM3A1kDcwMnAwwD9ALvAgkD9AIkAxsDMANMA00DWAOBA9ID3QPJA6wD0gO9A8MD1QPLA+IDuQPGA6oDnQOjA5sDwQPAA74DwgO0A+EDAgQNBEgEWQRNBCQEHAQ0BCcEOgRDBBEE9APyA9kDzAPfA/UDKgRpBFAEZASCBH4EmQShBJMEdASPBKAEhQRPBDoEXQRIBB4ECAT/AwMEDAQJBBAELARVBGsEUgRbBIEEkQSgBH0EegR8BEwEXARQBCkEMgQvBAsE5gPuAxIEGQQNBPoDAAQOBBYEFAQDBBgEGQT4A+oD2gPKA8QDwwPbA+cD2gPWA+0D9wPlA+8D/APyA9YDxgO2A6UDnwOTA30DVwNFAzkDPQM+Az0DOgMkAzIDPQM8A0oDRQNCA1MDUwNRA0QDRQNDAzwDPwMdAxUDAQPgAtwC1ALCAqQCfwJ3An8CeAJzAm0CdgJ5AnYCcwJwAnMCeAKGApcCjAJ8AnUCbQJ2Al4CPwIwAiACEQL8AesB3QHEAcQBxAGnAaMBnwGpAawBqQGqAbEBvQG+Aa8BjQGTAZABeQFrAVEBRAE7ATQBLwEgARYBFAEdAR0BFgEaARkBFgEOAf0AAAH9AOoA0gDAAMEAtwCdAJEAiQBzAG8AcQBwAGwAXgBfAGQAawBxAGYAYwBkAGAAWgBEADgANAAuAB8ADQALAAAA+f/5//P//f/0//H/9f/s/+3/7P/k/9//2//Y/9n/yP++/7H/sP+x/6j/n/+T/5L/kv+O/4f/iv+E/4P/iP+C/3z/ev90/3X/e/9y/2//Z/9m/2T/W/9V/1P/U/9N/0r/Tv9O/0b/Rv9G/0P/Rf9D/0T/Rv89/z//Rf9C/0H/Rv9I/0f/Rf9C/z//Pf88/z3/PP84/zL/Lv8u/yb/If8h/x//IP8e/xn/Hv8k/yb/Kf8s/y7/L/8v/y//Lf8v/zL/Mv8w/y3/MP8u/yr/Lv8v/zD/M/8y/zL/M/80/zf/Pv89/zr/Pv8+/0L/Q/9E/0X/Qv9C/0L/Q/9F/0X/SP9J/0j/Sf9I/0r/TP9N/0//Uf9T/1P/Vv9Y/1j/XP9e/17/YP9f/2H/Y/9n/2n/bP9w/2//cv9z/3P/dP93/3j/ev98/3z/ff+A/4T/iP+H/4n/jP+M/43/jv+P/5D/kP+Q/5H/k/+S/5L/lf+W/5b/l/+Y/5r/m/+d/5//ov+j/6X/qP+q/6z/rv+w/7H/sv+0/7b/tv+3/7j/uv+7/7z/v//A/8D/wv/E/8T/xP/E/8X/xv/H/8j/yf/K/8v/zP/O/8//0f/S/9T/1f/X/9f/2P/Z/9r/2//c/93/3f/d/93/3v/f/+D/4P/h/+L/4v/j/+T/5v/n/+j/6f/q/+v/7P/t/+3/7v/u/+//7//v//D/8P/x//H/8v/y//L/8//z//T/9P/1//X/9v/2//f/9//4//j/+f/5//n/+v/6//v/+//7//z//P/8//z//f/9//3//f/+//7//v/+//////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="};
-const BEAD_SOUNDS={wood_soft:'Мягкое дерево',tap_light:'Лёгкий стук',bead_wood:'Щелчок',bead_soft:'Мягкий щелчок',bead_click:'Тонкий щелчок'};
-const BEAD_SET={wood_soft:['bw0','bw1','bw2','bw3','bw4'],tap_light:['bg0','bg1','bg2','bg3','bg4']};
-const GHS=location.hostname.endsWith('github.io')||location.hostname==='127.0.0.1'||location.protocol==='file:'||!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?'':'https://siriuss-a.github.io/namaz/'; // в Android всё лежит внутри приложения — Коран и звуки работают без интернета // новые звуки лежат на GitHub Pages
-['0','1','2','3','4'].forEach(i=>{ SOUNDS['bw'+i]=GHS+'snd/bead/w'+i+'.mp3'; SOUNDS['bg'+i]=GHS+'snd/bead/g'+i+'.mp3'; }); ['A','E'].forEach(k=>{ SOUNDS['sw'+k]=GHS+'snd/ui/sw_'+k+'.mp3'; });
-let AC=null, unlocked=false; const BUF={}, POOL={};
-function setSession(){ try{ if(navigator.audioSession) navigator.audioSession.type=S.soundSilent?'playback':'ambient'; }catch(e){} }
-function ac(){ return AC; }
-// Разблокировка звука: iOS/Telegram разрешают звук только после касания (touchend/click)
-function unlockAudio(){
-  if(unlocked&&AC&&AC.state==='running') return;
-  setSession();
-  try{ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }
-    if(AC){ if(AC.state!=='running') AC.resume().catch(()=>{}); const b=AC.createBuffer(1,1,22050), s=AC.createBufferSource(); s.buffer=b; s.connect(AC.destination); s.start(0); }
-  }catch(e){}
-  unlocked=true; loadSounds();
+// Password and CryptoKey remain in this session only. Never include location, identity or consents.
+const backupFields=['log','seriesAfter','exOn','exFrom','tasbih','zk','fast','qada','ach','qBm','q','kh','khatm'];
+const backupLimit=8*1024*1024;
+async function backupKey(pass,salt){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
-['touchend','click','keydown','pointerup'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-function loadSounds(){ const c=AC; if(!c) return; for(const k in SOUNDS){ if(BUF[k]||BUF[k]===0) continue; BUF[k]=0;
-  fetch(SOUNDS[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>c.decodeAudioData(b,res,rej))).then(buf=>{BUF[k]=buf;}).catch(()=>{ delete BUF[k]; }); } }
-// Запасной путь — обычный <audio>, если Web Audio не запустился
-function playEl(k,vol){ try{ let pool=POOL[k]; if(!pool){ pool=POOL[k]=[0,1,2].map(()=>{ const a=new Audio(SOUNDS[k]); a.preload='auto'; return a; }); pool.i=0; }
-  const a=pool[pool.i++%pool.length]; a.volume=Math.max(0,Math.min(1,vol==null?1:vol)); a.currentTime=0; const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){} }
-function playSoft(k,vol,rate){ const c=AC, b=BUF[k]; if(!c||!b||c.state!=='running'){ play(k,vol); return; }
-  const s=c.createBufferSource(); s.buffer=b; s.playbackRate.value=rate||1; const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=4200; lp.Q.value=.4;
-  const g=c.createGain(); g.gain.value=vol; const dl=c.createDelay(); dl.delayTime.value=.075; const fb=c.createGain(); fb.gain.value=.16;
-  s.connect(lp); lp.connect(g); g.connect(c.destination); g.connect(dl); dl.connect(fb); fb.connect(c.destination); s.start(); }
-function play(k,vol,delay,rate){ const c=AC, b=BUF[k]; if(!c||!b||c.state!=='running'){ if(delay) setTimeout(()=>playEl(k,vol),delay*1000); else playEl(k,vol); return; } const s=c.createBufferSource(); s.buffer=b; s.playbackRate.value=rate||1; const g=c.createGain(); g.gain.value=vol==null?1:vol; s.connect(g); g.connect(c.destination); s.start(c.currentTime+(delay||0)); }
-// Звуки, выбранные вручную на странице snd/kit/ (CC0, авторы — snd/v4/CREDITS.txt). Играют в любом наборе; остальные события — из набора.
-const PICK={tap:[['tap-03','tap-05'],.32],select:['tap-22',.42],toggleOn:['mark-23',.5],toggleOff:['pop-26',.45],warn:['error-22',.7],
-  mark:['mark-04',.7],milestone:['mark-02',.5],complete:['mark-26',.55],success:['success-17',.5],celebrate:['success-21',.6],open:['sheet-26',.32],close:['sheet-17',.26],swipe:['swipe-21',.4]};
-new Set(Object.values(PICK).flatMap(p=>[].concat(p[0]))).forEach(n=>{ SOUNDS['p/'+n]=GHS+'snd/v4/'+n+'.mp3'; });
-function sfx(ev,vol){ const pk=PICK[ev]; if(!pk) return; let n=pk[0]; if(Array.isArray(n)) n=n[Math.floor(Math.random()*n.length)]; play('p/'+n,(vol||1)*pk[1],0,.985+Math.random()*.03); }
-function snd(k){ if(!S.sound) return; try{
-  if(k==='bead'){ const set=BEAD_SET[S.beadSnd], key=set?set[Math.floor(Math.random()*set.length)]:(S.beadSnd||'bead_soft'), r=.96+Math.random()*.08, v=set?.95:.75; play(key,v,0,r); return; }
-  if(k==='whoosh'){ play(Math.random()<.5?'swA':'swE',.42,0,.98+Math.random()*.04); return; }
-  if(k==='swipeIn'||k==='swipeOut'){ sfx('swipe'); return; }
-  const M={tap:'tap',toggle:'toggleOn',toggleOff:'toggleOff',mark:'milestone',done:'complete',ok:'success',mark2:'mark',all:'celebrate',pop:'open',drop:'success',close:'close',warn:'warn',select:'select',swipe:'swipe'};
-  sfx(M[k]||k); }catch(e){} }
+async function backupZip(bytes,unzip){
+ const input=new Blob([bytes]).stream().pipeThrough(unzip?new DecompressionStream('gzip'):new CompressionStream('gzip'));
+ const reader=input.getReader(),blocks=[];let total=0;
+ for(;;){
+  const {done,value}=await reader.read();if(done)break;
+  total+=value.length;
+  if(total>backupLimit){await reader.cancel();throw Error('size');}
+  blocks.push(value);
+ }
+ return new Uint8Array(await new Blob(blocks).arrayBuffer());
+}
+async function sealProgress(state,pass){
+ if(pass.length<12)throw Error('password');
+ const data={};
+ for(const k of backupFields)if(state[k]!==undefined)data[k]=state[k];
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const raw=new TextEncoder().encode(JSON.stringify({version:1,saved:Date.now(),data}));
+ if(raw.length>backupLimit)throw Error('size');
+ const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},await backupKey(pass,salt),await backupZip(raw,false));
+ const bytes=new Uint8Array(await new Blob([salt,iv,encrypted]).arrayBuffer());
+ let text='';
+ for(let i=0;i<bytes.length;i+=16000)text+=String.fromCharCode(...bytes.subarray(i,i+16000));
+ return 'MIHRAB1.'+btoa(text);
+}
+async function openProgress(code,pass){
+ if(!code.startsWith('MIHRAB1.')||code.length>backupLimit*2)throw Error('format');
+ const bytes=Uint8Array.from(atob(code.slice(8)),c=>c.charCodeAt(0));
+ const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},await backupKey(pass,bytes.slice(0,16)),bytes.slice(28));
+ const doc=JSON.parse(new TextDecoder().decode(await backupZip(decrypted,true)),(k,v)=>{
+  if(['__proto__','constructor','prototype'].includes(k))throw Error('unsafe');
+  return v;
+ });
+ if(doc.version!==1||!doc.data?.log||!Array.isArray(doc.data.tasbih?.custom)||Object.keys(doc.data).some(k=>!backupFields.includes(k)))throw Error('format');
+ return doc;
+}
+function backupSheet(){
+ sheet(`<h2 class="h1">Личная копия</h2>
+ <p>История намазов, тасбих, зикры, посты и прогресс чтения. Без координат. Сохраните файл у себя и обновляйте после изменений.</p>
+ <p class="muted">Пароль от 12 символов. Восстановить его нельзя. Используйте только свою копию.</p>
+ <input id="vaultPass" class="inp" type="password" placeholder="Пароль копии" autocomplete="off" aria-label="Пароль копии">
+ <button class="btn gold" id="vaultMake" style="margin:12px 0">Создать копию</button>
+ ${tgv('6.9')&&tg.CloudStorage?'<button class="btn ghost" id="vaultLegacy">Получить прежнюю копию из Telegram</button><p class="muted">Только чтение по вашему запросу. Укажите пароль для шифрования полученной копии. Старые данные не удаляются.</p>':''}
+ <a id="vaultSave" hidden class="gold">Скачать файл Mihrab</a>
+ <p><label>Открыть файл с другого устройства<input id="vaultFile" type="file" style="width:100%;margin-top:8px"></label></p>
+ <textarea id="vaultCode" class="inp" rows="2" placeholder="Или вставьте код копии" aria-label="Код копии"></textarea>
+ <button class="btn ghost" id="vaultRestore">Проверить и восстановить</button>
+ <p role="status" id="vaultStatus" class="muted"></p><button class="btn ghost" hidden id="vaultConfirm" style="display:none">Заменить текущий прогресс</button>
+ <button class="btn ghost" style="margin-top:16px" id="seriesReset">Начать новую серию со следующего дня</button>
+ <button class="btn ghost" id="seriesConfirm" style="display:none">Обнулить серию и рекорд, сохранить журнал</button>`);
+ document.getElementById('seriesReset').onclick=()=>{document.getElementById('seriesConfirm').style.display='';};
+ document.getElementById('seriesConfirm').onclick=()=>{S.seriesAfter=pday().key;save();closeSheet();render();toast('Журнал сохранён. Новая серия начнётся завтра');};
+ const el=id=>document.getElementById('vault'+id);
+ const pwd=el('Pass'),code=el('Code'),status=el('Status'),link=el('Save'),confirm=el('Confirm'),file=el('File');
+ let pending=null,busy=false;
+ const reset=()=>{pending=null;confirm.hidden=true;confirm.style.display='none';link.hidden=true;link.removeAttribute('href');status.textContent='';};
+ code.oninput=pwd.oninput=reset;
+ file.onchange=async()=>{reset();code.value='';const f=file.files[0];if(!f)return;
+  if(f.size>backupLimit*2){status.textContent='Файл слишком большой';return;}
+  try{code.value=await f.text();}catch(e){status.textContent='Не удалось прочитать файл';}};
+ async function run(make,legacy=false){
+  if(busy)return;reset();
+  if(pwd.value.length<12){status.textContent='Нужно не менее 12 символов';return;}
+  busy=true;status.textContent='Обработка на устройстве…';
+  try{
+   if(make){
+    const pass=pwd.value;const value=await sealProgress(legacy?await readPreviousProgress(tg.CloudStorage):S,pass);
+    link.download='Mihrab-'+new Date().toISOString().slice(0,10)+'.mihrab';
+    link.href='data:application/octet-stream;base64,'+btoa(value);link.hidden=false;code.value=value;
+    status.textContent='Скачайте файл или скопируйте код в надёжное место. Он не отправлен на сервер.';
+   }else{
+    const before=JSON.stringify(S);const doc=await openProgress(code.value.trim(),pwd.value);
+    pending={before,doc};status.textContent='Копия от '+new Date(doc.saved).toLocaleString('ru-RU')+'. Дней в журнале: '+Object.keys(doc.data.log).length+'. Все текущие записи будут заменены. Сохраните их отдельно.';
+    confirm.hidden=false;confirm.style.display='';
+   }
+  }catch(e){status.textContent=legacy?'Не удалось получить целую копию Telegram. Прогресс не изменён.':make?'Не удалось создать копию. Проверьте поддержку шифрования и сжатия.':'Проверьте пароль и код копии. Данные не изменены.';}
+  finally{busy=false;pwd.value='';}
+ }
+ if(el('Legacy'))el('Legacy').onclick=()=>run(true,true);
+ el('Make').onclick=()=>run(true);el('Restore').onclick=()=>run(false);
+ confirm.onclick=()=>{
+  if(!pending)return;
+  if(JSON.stringify(S)!==pending.before){reset();status.textContent='Прогресс изменился. Проверьте копию повторно.';return;}
+  try{
+   const next=clone(S);for(const k of backupFields)delete next[k];
+   const restored=migrate({...next,...pending.doc.data,updated:Date.now(),logT:{},fastT:{}});
+   localStorage.setItem(KEY,JSON.stringify(restored));S=restored;
+  }catch(e){status.textContent='Не удалось записать копию. Исходные данные сохранены.';return;}
+  reset();closeSheet();render();toast('Прогресс восстановлен');
+ };
+}
+// One-way migration: read only on explicit request. No writes or deletion on Telegram.
+async function readPreviousProgress(store){
+ const read=keys=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('timeout')),12000);
+  store.getItems(keys,(err,value)=>{clearTimeout(timer);if(err||!value)reject(Error('storage'));else resolve(value);});
+ });
+ const meta=await read(['nz2_n','namaz_v1']);
+ let raw=meta.namaz_v1;
+ if(meta.nz2_n){
+  const {n,len}=JSON.parse(meta.nz2_n);
+  if(!Number.isInteger(n)||n<1||n>1023)throw Error('format');
+  const keys=Array.from({length:n},(_,i)=>'nz2_'+i);
+  const items=await read(keys);
+  if(keys.some(k=>!items[k]))throw Error('incomplete');
+  raw=keys.map(k=>items[k]).join('');
+  if(raw.length!==len)throw Error('incomplete');
+ }
+ if(!raw)throw Error('empty');
+ const state=JSON.parse(raw);
+ if(!state.log||!state.tasbih)throw Error('format');
+ return state;
+}
+// Device journal and authentication deliberately use separate stores.
+// No marks, personal dhikr, location, or backup keys are sent to Auth.
+const sessionKey='mihrab.auth.v1';
+const nativeReturn='io.github.siriussa.mihrab://auth/callback';
+let authClient=null,accountUser=null,accountBusy=false;
+function accountRow(){
+ const label=accountUser?(accountUser.email||accountUser.phone||'Аккаунт Mihrab'):'Войти в Mihrab';
+ return `<button class="card between tap" data-a="account" style="text-align:left;width:100%;margin-top:16px;gap:14px">
+ <span class="ico">${ic('user',23)}</span><span class="col" style="flex:1;min-width:0;gap:4px">
+ <b style="overflow-wrap:anywhere">${esc(label)}</b><span class="muted" style="font-size:13px">${accountUser?'Управление аккаунтом':'Google или номер телефона'}</span>
+ </span>${ic('chev',16)}</button>`;
+}
+function refreshIdentity(user){
+ accountUser=user||null;
+ const row=document.querySelector('[data-a="account"]');
+ if(row)row.outerHTML=accountRow();
+}
+async function authReturn(value){
+ const url=new URL(value);
+ if(NATIVE&&(url.protocol!=='io.github.siriussa.mihrab:'||url.host!=='auth'||url.pathname!=='/callback'))return;
+ const code=url.searchParams.get('code');
+ if(!code&&!url.searchParams.has('error'))return;
+ if(!NATIVE){
+  for(const key of ['code','error','error_code','error_description'])url.searchParams.delete(key);
+  history.replaceState(null,'',url);
+ }
+ try{
+  if(!code)throw Error('cancelled');
+  const {data,error}=await authClient.exchangeCodeForSession(code);
+  if(error||!data.session)throw Error('oauth');
+  refreshIdentity(data.session.user);
+  toast('Вход выполнен');
+ }catch(e){toast('Вход через Google не завершён');}
+}
+async function initAccounts(){
+ const cfg=CONFIG.auth;
+ if(!cfg||!cfg.url||!cfg.publicKey||!cfg.deleteUrl||!window.MihrabAuth)return;
+ try{
+  if([cfg.url,cfg.deleteUrl].some(s=>new URL(s).protocol!=='https:'))return;
+  authClient=new window.MihrabAuth({url:cfg.url,headers:{apikey:cfg.publicKey},
+   storageKey:sessionKey,flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true});
+  authClient.onAuthStateChange((_event,session)=>refreshIdentity(session?.user));
+  if(NATIVE){
+   const app=NP('App');
+   if(app){
+    await app.addListener('appUrlOpen',e=>authReturn(e.url));
+    const launch=await app.getLaunchUrl();
+    if(launch?.url)await authReturn(launch.url);
+   }
+  }else await authReturn(location.href);
+ }catch(e){authClient=null;toast('Сервис аккаунтов недоступен');}
+}
+function accountSheet(){
+ const logged=!!accountUser;
+ const notice='<p class="muted">Журнал хранится отдельно на устройстве. Вход не синхронизирует его. Выход и удаление аккаунта не стирают местные отметки.</p>';
+ const googleUnavailable=!!tg;
+ sheet(`<div class="accountForm">
+ <h2 class="h1">${logged?'Аккаунт Mihrab':'Вход в Mihrab'}</h2>
+ ${logged?`<b style="overflow-wrap:anywhere">${esc(accountUser.email||accountUser.phone||'Mihrab')}</b>${notice}
+ <button class="btn ghost" id="authOut">Выйти из аккаунта</button>
+ <button class="btn ghost danger" id="authRemove">Удалить аккаунт</button>`:
+ `${notice}<p>При первом входе создаётся аккаунт. Регистрация необязательна.</p>
+ ${authClient?'':'<p class="muted">Сервис входа пока не подключён. Все функции журнала доступны без регистрации.</p>'}
+ ${googleUnavailable?'<p>Для входа через Google откройте Mihrab в обычном браузере или в Android-приложении.</p>':'<button class="btn gold" id="authGoogle">Войти через Google</button>'}
+ <label for="authPhone">Номер телефона</label><input id="authPhone" class="inp" type="tel" autocomplete="tel" placeholder="+7 900 000 00 00" maxlength="24">
+ <button class="btn ghost" id="authSend">Получить код по SMS</button>
+ <div id="authCodeBox" hidden><label for="authCode">Код из SMS</label><input id="authCode" class="inp" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+ <button class="btn gold" id="authVerify">Подтвердить вход</button></div>
+ <button class="btn ghost" data-a="closeSheet">Продолжить без входа</button>`}
+ <p id="authStatus" role="status" aria-live="polite"></p>
+ <button class="btn ghost" data-a="doc" data-v="delete.html">Как удалить данные</button></div>`);
+ const by=id=>document.getElementById('auth'+id),status=by('Status'),form=status.parentElement;
+ const buttons=[...form.querySelectorAll('button[id^="auth"],input')];
+ function lock(busy){for(const b of buttons)b.disabled=busy||!authClient;}
+ lock(false);
+ let sentPhone='',sentTime=0;
+ function bind(id,fn){
+  const button=by(id);if(!button)return;
+  button.onclick=async()=>{
+   if(accountBusy||!authClient)return;
+   accountBusy=true;lock(true);status.textContent='Подождите…';
+   try{await fn();}
+   catch(e){status.textContent=e.status===429?'Слишком много попыток. Попробуйте позже.':'Не удалось выполнить запрос. Проверьте соединение и повторите.';}
+   finally{accountBusy=false;lock(false);}
+  };
+ }
+ bind('Google',async()=>{
+  const redirectTo=NATIVE?nativeReturn:location.origin+location.pathname;
+  const {data,error}=await authClient.signInWithOAuth({provider:'google',options:{redirectTo,skipBrowserRedirect:true,queryParams:{prompt:'select_account'}}});
+  if(error||!data.url)throw error||Error('redirect');
+  if(NATIVE){await NP('Browser').open({url:data.url});if(form.isConnected)closeSheet();}
+  else location.assign(data.url);
+ });
+ bind('Send',async()=>{
+  const phone=by('Phone').value.replace(/[\s()-]/g,'');
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){status.textContent='Введите номер с кодом страны, начиная с +.';return;}
+  if(Date.now()-sentTime<60000){status.textContent='Повторная отправка через минуту.';return;}
+  const {error}=await authClient.signInWithOtp({phone,options:{shouldCreateUser:true,channel:'sms'}});
+  if(error)throw error;
+  if(!form.isConnected)return;
+  sentPhone=phone;sentTime=Date.now();by('CodeBox').hidden=false;
+  status.textContent='Введите код для номера '+phone;
+ });
+ bind('Verify',async()=>{
+  const token=by('Code').value.trim();
+  if(sentPhone!==by('Phone').value.replace(/[\s()-]/g,'')||!sentPhone){status.textContent='Запросите код для указанного номера.';return;}
+  if(!/^\d{4,10}$/.test(token)){status.textContent='Введите цифровой код из SMS.';return;}
+  const {data,error}=await authClient.verifyOtp({phone:sentPhone,token,type:'sms'});
+  if(error||!data.session){status.textContent='Код неверный или устарел.';return;}
+  refreshIdentity(data.session.user);if(form.isConnected)closeSheet();toast('Вход выполнен');
+ });
+ bind('Out',async()=>{
+  const {error}=await authClient.signOut({scope:'local'});
+  if(error)throw error;
+  refreshIdentity(null);if(form.isConnected)closeSheet();toast('Вы вышли из Mihrab');
+ });
+ const subject=accountUser?.id;
+ bind('Remove',async()=>{
+  if(by('Remove').dataset.confirm!=='yes'){
+   by('Remove').dataset.confirm='yes';
+   by('Remove').textContent='Удалить мой аккаунт навсегда';
+   status.textContent='Учётная запись и доступ через неё будут удалены без возможности отмены. Личные файлы и журнал останутся на устройстве. Для отмены закройте окно.';
+   return;
+  }
+  const {data:{session}}=await authClient.getSession();
+  if(!session||session.user.id!==subject)throw Error('session');
+  const response=await fetch(CONFIG.auth.deleteUrl,{method:'DELETE',headers:{Authorization:'Bearer '+session.access_token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+  if(response.status===403){status.textContent='Для удаления выйдите и войдите повторно. Затем подтвердите удаление в течение пяти минут.';return;}
+  if(response.status!==204)throw Error('delete');
+  try{await authClient.signOut({scope:'local'});}catch(e){/* session revoked by deletion */}
+  localStorage.removeItem(sessionKey);refreshIdentity(null);
+  if(form.isConnected)closeSheet();toast('Аккаунт удалён. Журнал остался на устройстве.');
+ });
+}
+const GHS=location.hostname.endsWith('github.io')||location.hostname==='127.0.0.1'||location.protocol==='file:'||!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?'':'https://siriuss-a.github.io/namaz/';
+// Original dry UI sounds. Duration (ms), resonance (Hz), peak, air mix.
+const uiTones={
+ tap:[44,690,.11,.08], select:[39,790,.085,.06], bead:[54,540,.095,.105],
+ toggle:[60,830,.12,.07], toggleOff:[60,580,.106,.07],
+ pop:[82,510,.106,.18], close:[76,420,.09,.18],
+ swipeIn:[122,740,.065,1], swipeOut:[116,580,.059,1],
+ mark2:[72,760,.12,.06], mark:[96,850,.118,.04],
+ done:[124,940,.125,.035], ok:[104,895,.116,.04], all:[146,995,.119,.036],
+ warn:[86,365,.125,.16]
+};
+function uiSamples(key,rate){
+ const [ms,hz,level,air]=uiTones[key], out=new Float32Array(Math.ceil(rate*ms/1000));
+ let seed=127, slow=0, fast=0, phase=0, peak=0;
+ for(let i=0;i<out.length;i++){
+  const t=i/(out.length-1);
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const noise=seed/2147483648-1;
+  const band=2*Math.PI*hz*(key==='swipeIn'?.65+t:1.55-t)/rate;
+  slow+=(noise-slow)*Math.min(.95,band*.55);
+  fast+=(noise-fast)*Math.min(.98,band*2.7);
+  phase+=2*Math.PI*hz*(1+.44*Math.exp(-t*14))/rate;
+  const body=Math.sin(phase)+.28*Math.sin(phase*1.78)*Math.exp(-t*6);
+  const envelope=air===1?Math.sin(Math.PI*t)**2:(1-Math.exp(-t*44))*Math.exp(-5*t)*(1-t);
+  out[i]=envelope*((1-air)*body+air*(fast-slow)*2);
+  peak=Math.max(peak,Math.abs(out[i]));
+ }
+ for(let i=0;i<out.length;i++)out[i]*=level/peak;
+ return out;
+}
+let uiAudio=null;
+const uiCache=new Map(), uiVoices=new Set();
+function stopUI(){
+ for(const src of uiVoices){src.stop();src.disconnect();}
+ uiVoices.clear();
+}
+function unlockAudio(){
+ if(!S.sound||document.hidden)return;
+ try{
+  if(!uiAudio||uiAudio.state==='closed'){
+   const Context=window.AudioContext||window.webkitAudioContext;
+   if(!Context)return;
+   uiAudio=new Context({latencyHint:'interactive'});
+   uiCache.clear();
+  }
+  if(uiAudio.state!=='running')uiAudio.resume().catch(()=>{});
+ }catch(e){ /* Web Audio optional */ }
+}
+for(const ev of ['touchend','pointerup','keydown','click'])document.addEventListener(ev,unlockAudio,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopUI();});
+function snd(key){
+ if(!S.sound||document.hidden)return;
+ if(key==='drop')key='ok';
+ if(!uiTones[key])return;
+ try{
+  unlockAudio();
+  const c=uiAudio;
+  if(!c||c.state!=='running')return;
+  if(!uiCache.has(key)){
+   const samples=uiSamples(key,c.sampleRate);
+   const b=c.createBuffer(1,samples.length,c.sampleRate);
+   b.getChannelData(0).set(samples);
+   uiCache.set(key,b);
+  }
+  const src=c.createBufferSource();
+  src.buffer=uiCache.get(key);
+  if(uiVoices.size>=3){const oldest=uiVoices.values().next().value; oldest.stop();uiVoices.delete(oldest);}
+  src.connect(c.destination);
+  src.onended=()=>{uiVoices.delete(src);src.disconnect();};
+  src.start();uiVoices.add(src);
+ }catch(e){ /* Never interrupt navigation for optional audio. */ }
+}
 function hap(k){ if(!S.vibro) return; try{
   if(tgv('6.1')){ if(k==='select') tg.HapticFeedback.selectionChanged(); else if(k==='ok') tg.HapticFeedback.notificationOccurred('success'); else if(k==='warn') tg.HapticFeedback.notificationOccurred('warning'); else tg.HapticFeedback.impactOccurred(k||'light'); return; }
   if(navigator.vibrate) navigator.vibrate(k==='ok'?[14,50,14]:k==='heavy'?28:k==='medium'?16:k==='warn'?[30,40,30]:8);
@@ -380,7 +615,7 @@ let RAMC=null;
 function ramadanInfo(){ const k=today().key+':'+(S.hijriAdj||0); if(RAMC&&RAMC.k===k) return RAMC.v; RAMC={k,v:ramadanInfo0()}; return RAMC.v; }
 function ramadanInfo0(){ const n=now(), h=hijriParts(n); if(!h) return {on:false,until:null}; if(h.m===9) return {on:true,day:h.d};
   for(let i=1;i<400;i++){ const x=hijriParts(new Date(n.getTime()+i*864e5)); if(x&&x.m===9&&x.d===1) return {on:false,until:i}; } return {on:false,until:null}; }
-const ramOn=()=>ramadanInfo().on||S.ramPreview;
+const ramOn=()=>ramadanInfo().on;
 
 /* ---------- живое небо ---------- */
 function sunNow(){ const L=loc(), ms=Date.now(), jd=ms/864e5+2440587.5, sp=sunPos(jd); const utcH=(ms/36e5)%24; const H=15*(utcH+L.lng/15+sp.eqt-12);
@@ -417,7 +652,7 @@ function allDone(){ const st=streak(), w=document.createElement('div'); w.classN
   w.innerHTML=`<div class="adc"><span class="adi">${ic('crescent',46,1.5)}</span><b>МашаАллах!</b><span>Все 5 намазов сегодня</span>${st>1?`<em>${ic('flame',16,2)}${st} ${plural(st,'день','дня','дней')} подряд</em>`:''}</div>`+Array.from({length:36},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--dx:${(Math.random()*90-45).toFixed(0)}px;animation-delay:${(Math.random()*.8).toFixed(2)}s;width:${(4+Math.random()*7).toFixed(0)}px;height:${(4+Math.random()*7).toFixed(0)}px"></i>`).join('');
   w.addEventListener('click',()=>w.remove()); document.body.appendChild(w); snd('all'); hap('ok'); setTimeout(()=>{ const c=w.querySelector('.adi'); if(c) fxAt(c,16,true); },260); setTimeout(()=>w.classList.add('out'),2700); setTimeout(()=>w.remove(),3200); }
 function curPrayer(t,T){ let c=null; for(const p of PR){ if(t[p.id]*60<=T.min) c=p; } if(c&&c.id==='fajr'&&t.sunrise*60<=T.min) c=null; return c; }
-function shareApp(text){ const url='https://t.me/Namaztreker_bot/app', t=text||'Время намаза, азан, кибла, места для намаза и сборы в Газу — бесплатно и без рекламы'; hap('light');
+function shareApp(text){ const url='https://t.me/Namaztreker_bot/app', t=text||'Mihrab · Время намаза, азан, кибла и места для намаза — бесплатно и без рекламы'; hap('light');
   const link='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(t);
   if(tg&&tgv('6.1')){ try{ tg.openTelegramLink(link); return; }catch(e){} }
   if(navigator.share){ navigator.share({text:t,url}).catch(()=>{}); return; } openExt(link); }
@@ -435,7 +670,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.7-beta';
+const APPV='2.8.0';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -447,15 +682,16 @@ function drawerAcc(h){ const parts=h.split('<div class="dsec">'); let out=parts[
     out+=`<div class="dacc ${i===open?'open':''}" data-i="${i}"><button class="dah" data-a="dsec" data-v="${i}" aria-expanded="${i===open}"><span class="ico">${ic(DSEC_IC[n]||'list',18)}</span><span class="col" style="flex:1;min-width:0;gap:1px"><b>${n}</b><small>${esc(sub)}</small></span><span class="dch">${ic('chev',16,2)}</span></button><div class="dgrp"><div>${b}</div></div></div>`; });
   return out+tail; }
 function drawerHTML(){ const cur=stack.length?'sub:'+stack[stack.length-1]:'tab:'+tab, it=(i,t,v,badge)=>`<button class="dli ${v===cur?'cur':''}" data-a="dgo" data-v="${v}"><span class="ico">${ic(i,18)}</span><span>${t}</span>${badge?`<em>${badge}</em>`:''}</button>`, np=nextPrayer(), ev=hEvents().list[0];
-  return drawerAcc(`<button class="dx" data-a="drawerX" aria-label="Закрыть меню">${ic('plus',22,2)}</button><div class="dh"><span class="dlogo">${LOGO}</span><div class="col" style="gap:3px;min-width:0"><b>Михраб</b><span class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())} · ${esc(hijri())}</span></div></div>
+  return drawerAcc(`<button class="dx" data-a="drawerX" aria-label="Закрыть меню">${ic('plus',22,2)}</button><div class="dh"><span class="dlogo">${LOGO}</span><div class="col" style="gap:3px;min-width:0"><b>Mihrab</b><span class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())} · ${esc(hijri())}</span></div></div>
   <button class="dnext" data-a="dgo" data-v="tab:home" style="width:calc(100% - 4px);text-align:left"><span class="muted" style="font-size:12px">Следующий намаз</span><b>${np.p.ru} · ${hm(np.at)}</b><span class="gold" style="font-size:12px;font-weight:800">${leftStr(np.left)}</span></button>
   <div class="dsec">Намаз</div>${it('home','Сегодня','tab:home')}${it('clock','Расписание на месяц','sub:month')}${it('chart','Статистика','sub:stats')}${it('list','Каза-намазы','sub:qada')}${it('bell','Азан и уведомления','sub:adhan')}
   <div class="dsec">Коран</div>${it('book','Коран','sub:quran',S.q&&S.q.last?'продолжить':'')}${it('sparkle','Правила таджвида','sub:tajweed')}${it('bookmark','Хатм','sub:khatm',S.kh&&S.kh.start?Math.round((S.kh.done||0)/604*100)+'%':'')}${it('list','Арабский алфавит','sub:abc')}
   <div class="dsec">Поклонение</div>${it('clock','Окна намаза','sub:timeline')}${it('hand','Как совершать намаз','sub:guide')}${it('book','Азкары','tab:azkar')}${it('beads','Тасбих','tab:tasbih')}${it('sparkle','99 имён Аллаха','sub:names')}${it('star','Исламский календарь','sub:calendar',ev&&ev.days<=14?daysLeft(ev.days):'')}${it('moon','Пост','sub:fast',fastInfo().length?'сегодня':'')}${it('crescent','Рамадан','sub:ramadan',ramadanInfo().on?'идёт':'')}${it('star','Достижения','sub:ach')}${it('sun','Сунна-намазы','sub:sunnah')}
   <div class="dsec">Рядом и в пути</div>${it('card','Закят','sub:zakat')}${it('mosque','Мечети и места для намаза','sub:mosques')}${it('compass','Кибла','sub:qibla')}${it('route','Намаз путника','sub:safar',S.travel?'вкл':'')}
-  ${NATIVE?'':`<div class="dsec">Садака</div>${it('heart','Сборы в Газу','tab:gaza')}${it('sparkle','Поддержать создателя','support')}`}
-  <div class="dsec">Приложение</div>${CONFIG.beta?it('chat','Сообщить об ошибке','feedback','бета')+it('users','Чат тестеров','testersChat'):''}${it('user','Настройки','tab:profile')}${it('sparkle','Как пользоваться','tourStart')}${it('sound','Звуки','sounds')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
-  <p class="dver">«Михраб» ${APPV} · бесплатно и без рекламы<br>Отметки хранятся на телефоне${NATIVE?'':' и в твоём Telegram'}<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`); }
+
+  <div class="dsec">Приложение</div>${it('chat','Поддержка','feedback')}${it('user','Настройки','tab:profile')}${it('sparkle','Как пользоваться','tourStart')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
+  <p class="dver">Mihrab ${APPV} · бесплатно<br>Отметки сохраняются на устройстве<br>
+  ${[['terms','Условия'],['privacy','Конфиденциальность'],['delete','Удаление данных'],['credits','Источники']].map(([u,t])=>`<a href="#" data-a="doc" data-v="${u}.html" style="color:inherit">${t}</a>`).join(' · ')}</p>`); }
 function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySelector('.dp'); if(d.classList.contains('open')) return; const reopen=mono()-(d._closedAt||-1e9)<450&&dp.children.length;
   if(!reopen){
     const h=drawerHTML();
@@ -466,47 +702,7 @@ function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySele
 function closeDrawer(){ const d=document.getElementById('drawer'); if(!d.classList.contains('open')) return; d._closedAt=mono(); d.classList.remove('open'); snd('swipeOut'); d.setAttribute('aria-hidden','true'); try{ if(tgv('6.1')&&!stack.length) tg.BackButton.hide(); }catch(e){} }
 const menuB=()=>`<button class="menub" data-a="drawer" aria-label="Меню">${ic('menu',22,2)}</button>`;
 
-/* ---------- сбор в Газу: общая статистика (как в Tooba) ---------- */
 const mono=()=>(window.performance&&performance.now)?performance.now():Date.now(); /* монотонные часы: перевод времени на телефоне не блокирует нажатия */
-let GZ=null, GZT=-1e9;
-function gzLoad(force){ if(!CONFIG.apiUrl) return; if(!force&&mono()-GZT<30000) return; GZT=mono();
-  fetch(API()+'/gaza').then(r=>r.json()).then(d=>{ if(!d.ok) return; GZ=d; if(tab==='gaza'&&!stack.length){ const l=document.getElementById('gzlive'), f=document.getElementById('gzfeed'); if(l) l.innerHTML=gzLiveHTML(); if(f) f.innerHTML=gzFeedHTML(); } }).catch(()=>{}); }
-function gzLiveHTML(){ if(!GZ) return `<div class="gzsum"><b>…</b><span>загружаю сбор</span></div><div class="gzbar"><i style="width:3%"></i></div><div class="gzmeta"><span>&nbsp;</span></div>`;
-  if(!GZ.live&&!GZ.total) return `<p class="gzsoon">Помоги за минуту: выбери проверенный фонд и сумму. Каждый перевод — это еда, вода и лекарства для семьи в Газе.</p>`;
-  const m=GZ.month, pct=Math.min(100,m.sum/GZ.goal*100);
-  return `<div class="gzsum"><b>${fmtNum(m.sum)} ₽</b><span>собрано из ${fmtNum(GZ.goal)} ₽ — цель месяца</span></div><div class="gzbar"><i style="width:${Math.max(2,pct).toFixed(1)}%"></i></div>
-  <div class="gzmeta"><span>${ic('users',14)}${m.donors} ${plural(m.donors,'человек помог','человека помогли','человек помогли')}</span><span>всего ${fmtNum(GZ.total)} ₽</span></div>`; }
-const ago=ts=>{ const m=Math.round((Date.now()-ts)/6e4); return m<1?'только что':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'; };
-const fundShort=id=>{ const f=CONFIG.funds.find(x=>x.id===id); return f?f.short:'фонд'; };
-function gzFeedHTML(){ const r=(GZ&&GZ.recent)||[]; if(!r.length&&GZ&&!GZ.live) return `<div class="card hadith"><span class="q">«</span><p>Садака не уменьшает имущество.</p><span class="src">Пророк Мухаммад (мир ему) · Муслим, 2588</span></div>`; if(!r.length) return `<div class="card col" style="align-items:center;text-align:center;gap:6px;padding:20px"><span class="gold">${ic('heart',24)}</span><b>Стань первым в этом месяце</b><span class="muted" style="font-size:13px">После перевода фонду отметь сумму — она появится здесь и в общем сборе.</span></div>`;
-  return `<div class="list feed">${r.slice(0,6).map(x=>`<div class="li"><span class="av">${x.name?initials(x.name):ic('heart',15)}</span><div class="col" style="flex:1;gap:2px;min-width:0"><span class="t">${x.name?esc(x.name):'Аноним'}</span><span class="s">${esc(fundShort(x.fund))} · ${ago(x.ts)}</span></div><b class="gold">${fmtNum(x.amount)} ₽</b></div>`).join('')}</div>`; }
-let gzSel={fund:null,amount:1000,anon:false};
-function gzDonateSheet(fund){ gzSel.fund=fund||gzSel.fund||CONFIG.funds[0].id;
-  sheet(`<div class="col" style="align-items:center;text-align:center;gap:4px;margin-bottom:12px"><span class="gold">${ic('heart',32,1.7)}</span><h2 class="h1">Помочь Газе</h2><span class="muted" style="font-size:13px">Выбери фонд и сумму — это займёт минуту</span></div>
-  <div class="seg" style="grid-template-columns:repeat(${CONFIG.funds.length},1fr);margin:0 0 6px">${CONFIG.funds.map(f=>`<button class="${gzSel.fund===f.id?'on':''}" data-a="gzFund" data-v="${f.id}">${esc(f.short)}</button>`).join('')}</div>
-  <div class="amt">${[300,500,1000,2000,5000,10000].map(n=>`<button class="${gzSel.amount===n?'on':''}" data-a="gzAmt" data-v="${n}">${fmtNum(n)} ₽</button>`).join('')}</div>
-  <input id="gzSum" class="inp" type="number" inputmode="numeric" min="10" placeholder="Другая сумма, ₽">
-  <button class="li" data-a="gzAnon" style="padding:0 4px;border:0;margin-top:4px"><span class="t" style="font-size:14px">Не показывать моё имя</span><span class="switch ${gzSel.anon?'on':''}" id="gzAnonSw"></span></button>
-  <button class="btn gold" data-a="gzGo" style="margin-top:6px">${ic('heart',18,2.2)}Перейти к оплате</button>
-  <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">Деньги идут напрямую фонду</p>`); }
-// Возвращение после оплаты: проверяем статус платежа у ЮKassa. Засчитывается только succeeded.
-let gzPoll=null;
-function gzResume(){ const p=S.gzPending; if(!p||Date.now()-p.ts<3000) return; if(Date.now()-p.ts>24*3600e3){ S.gzPending=null; save(); return; }
-  if(p.pid){ clearTimeout(gzPoll); let n=0; const chk=()=>fetch(API()+'/pay?id='+encodeURIComponent(p.pid)+'&fund='+p.fund).then(r=>r.json()).then(d=>{
-      if(!S.gzPending||S.gzPending.pid!==p.pid) return;
-      if(d.status==='succeeded'){ S.gzPending=null; gzPersonal(d.amount||p.amount,true); }
-      else if(d.status==='canceled'){ S.gzPending=null; save(); toast('Оплата не прошла — деньги не списаны'); hap('warn'); }
-      else if(++n<12){ if(n===1) toast('Проверяю оплату…'); gzPoll=setTimeout(chk,3000); } }).catch(()=>{}); chk(); return; }
-  if(p.ext&&!document.getElementById('sheet').classList.contains('open')) gzConfirmSheet(); }
-function gzConfirmSheet(){ const p=S.gzPending; if(!p) return; const f=CONFIG.funds.find(x=>x.id===p.fund)||{};
-  sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:12px"><span class="gold">${ic('heart',34,1.6)}</span><h2 class="h1">Получилось помочь?</h2><span class="muted" style="font-size:14px">Отметь сумму — она сохранится в твоём вкладе. Пусть Аллах примет.</span></div>
-  <input id="gzSum" class="inp" type="number" inputmode="numeric" min="10" value="${p.amount||''}" placeholder="Сумма, ₽">
-  <div class="grid2" style="margin-top:12px"><button class="btn ghost" data-a="gzNo">Не перевёл</button><button class="btn gold" data-a="gzYes">${ic('check',18,2.4)}Перевёл</button></div>`); }
-function gzPersonal(amount,confirmed){ S.gz=S.gz||{n:0,sum:0}; S.gz.n++; S.gz.sum+=amount; S.gz.last=Date.now(); S.gzPending=null; save();
-  closeSheet(); setTimeout(()=>{ render(); allDoneGaza(amount,confirmed); },250); if(confirmed) gzLoad(true); }
-function allDoneGaza(amount,confirmed){ const w=document.createElement('div'); w.className='alldone';
-  w.innerHTML=`<div class="adc"><span class="adi">${ic('heart',42,1.8)}</span><b>Джазака Ллаху хайран!</b><span>${fmtNum(amount)} ₽ для семей Газы</span><em>${ic('users',15,2)}Пусть Аллах примет</em></div>`+Array.from({length:36},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--dx:${(Math.random()*90-45).toFixed(0)}px;animation-delay:${(Math.random()*.8).toFixed(2)}s;width:${(4+Math.random()*7).toFixed(0)}px;height:${(4+Math.random()*7).toFixed(0)}px"></i>`).join('');
-  w.querySelector('b').style.fontSize='30px'; w.addEventListener('click',()=>w.remove()); document.body.appendChild(w); snd('all'); hap('ok'); setTimeout(()=>{ const c=w.querySelector('.adi'); if(c) fxAt(c,16,true); },260); setTimeout(()=>w.classList.add('out'),2900); setTimeout(()=>w.remove(),3400); }
 
 /* ---------- достижения ---------- */
 const ACH=[
@@ -520,7 +716,6 @@ const ACH=[
  ['z10k','Десять тысяч','10 000 зикров на тасбихе','beads',()=>S.tasbih.total>=10000],
  ['fast','Постящийся','Отметил первый пост','moon',()=>Object.keys((S.fast||{}).log||{}).length>0],
  ['fast10','Десять постов','10 дней поста','moon',()=>Object.keys((S.fast||{}).log||{}).length>=10],
- ['sadaqa','Садака','Помог Газе','heart',()=>!!(S.gz&&S.gz.n)],
  ['khatm','Хатм','Прочитал весь Коран','crescent',()=>(S.khatm||[]).length===30],
  ['place','Указатель пути','Добавил место для намаза','mosque',()=>!!(S.flags&&S.flags.place)],
  ['share','Зовущий к благу','Поделился приложением','share',()=>!!(S.flags&&S.flags.share)]];
@@ -540,7 +735,7 @@ function prayerEnd(t,id){ return {fajr:t.sunrise,dhuhr:t.asr,asr:t.maghrib,maghr
 
 /* ---------- поделиться расписанием ---------- */
 function shareTimes(){ const T=today(), t=times(T.y,T.m,T.d); const lines=[`Время намаза · ${placeShort()} · ${T.d} ${MN[T.m-1]}`,...PR.map(p=>`${p.ru} — ${hm(t[p.id])}`)];
-  lines.splice(2,0,`Восход — ${hm(t.sunrise)}`); shareApp(lines.join('\n')+'\n\nВсё время намаза, азан и кибла — в приложении «Михраб»:'); S.flags=S.flags||{}; S.flags.share=1; save(); }
+  lines.splice(2,0,`Восход — ${hm(t.sunrise)}`); shareApp(lines.join('\n')+'\n\nВсё время намаза, азан и кибла — в приложении «Mihrab»:'); S.flags=S.flags||{}; S.flags.share=1; save(); }
 
 /* ---------- карточка «Мой день» для сторис (светлая) ---------- */
 function dayCard(){ const T=pday(), t=T.t, lg=dayLog(T.key), done=doneCount(T.key), st=streak(), W=1080, H=1920, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
@@ -560,9 +755,9 @@ function dayCard(){ const T=pday(), t=T.t, lg=dayLog(T.key), done=doneCount(T.ke
   x.fillStyle='#6E5A4A'; x.font='500 38px Manrope, system-ui, sans-serif'; x.fillText('Время намаза, азан и кибла',W/2,1440); x.fillText('в Telegram: @Namaztreker_bot',W/2,1494);
   return c.toDataURL('image/png'); }
 async function shareDay(){ toast('Готовлю карточку…'); await (document.fonts&&document.fonts.ready); const url=dayCard(); S.flags=S.flags||{}; S.flags.share=1; save();
-  if(tg&&tg.initData&&tgv('7.8')&&tg.shareToStory){ try{ const r=await fetch(API()+'/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,img:url})}); const d=await r.json();
-      if(d.ok){ tg.shareToStory(d.url,{text:'Держу намаз вместе с «Михраб» 🤍',widget_link:{url:'https://t.me/Namaztreker_bot/app',name:'Открыть «Михраб»'}}); return; } }catch(e){} }
-  try{ const blob=await (await fetch(url)).blob(), file=new File([blob],'namaz-day.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:'Мой день с намазом'}); return; } }catch(e){}
+  if(CONFIG.apiUrl&&tg&&tg.initData&&tgv('7.8')&&tg.shareToStory){ try{ const r=await fetch(API()+'/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,img:url})}); const d=await r.json();
+      if(d.ok){ tg.shareToStory(d.url,{text:'Держу намаз вместе с «Mihrab» 🤍',widget_link:{url:'https://t.me/Namaztreker_bot/app',name:'Открыть «Mihrab»'}}); return; } }catch(e){} }
+  try{ const blob=await (await fetch(url)).blob(), file=new File([blob],'Mihrab-day.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:'Мой день с намазом'}); return; } }catch(e){}
   sheet(`<h2 class="h1" style="margin-bottom:10px">Карточка дня</h2><img src="${url}" alt="Карточка дня" style="width:100%;border-radius:18px;display:block"><p class="muted" style="font-size:13px;text-align:center;margin:10px 0 0">Нажми и удерживай картинку, чтобы сохранить</p>`); }
 
 /* ---------- тасбих на весь экран ---------- */
@@ -600,8 +795,26 @@ function exOff(){ if(!S.exOn) return; const end=pday().key; for(let k=S.exFrom,i
 function markTarget(P,lg){ const cp=curPrayer(P.t,P); if(cp) return lg[cp.id]?null:cp; const past=PR.filter(p=>P.t[p.id]*60<=P.min&&!lg[p.id]); return past.length?past[past.length-1]:null; }
 const dayLog=k=>S.log[k]||{};
 const doneCount=k=>PR.filter(p=>dayLog(k)[p.id]).length;
-function streak(){ const P=pday(); let n=(doneCount(P.key)===5&&!exDay(P.key))?1:0, k=keyAdd(P.key,-1); for(let i=0;i<3650;i++,k=keyAdd(k,-1)){ if(exDay(k)) continue; if(doneCount(k)===5) n++; else break; } return n; }
-function bestStreak(){ const ks=Object.keys(S.log).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort(); if(!ks.length) return 0; let best=0,cur=0; const end=pday().key; for(let k=ks[0],i=0;k<=end&&i<4000;k=keyAdd(k,1),i++){ if(exDay(k)) continue; if(doneCount(k)===5){ cur++; best=Math.max(best,cur); } else if(k!==end) cur=0; } return best; }
+function streakCounts(){
+ const end=pday().key;
+ const keys=Object.keys(S.log).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&(!S.seriesAfter||k>S.seriesAfter)&&k<=end).sort();
+ let previous='',current=0,best=0;
+ for(const k of keys){
+  if(S.exOn&&S.exFrom&&k>=S.exFrom) break;
+  if(previous&&keyAdd(previous,1)!==k) current=0;
+  if(!exDay(k)){
+   if(doneCount(k)===5) current++;
+   else if(k!==end) current=0;
+  }
+  best=Math.max(best,current); previous=k;
+ }
+ const edge=S.exOn&&S.exFrom&&S.exFrom<=end?S.exFrom:end;
+ if(previous&&previous!==edge&&keyAdd(previous,1)!==edge) current=0;
+ return {current,best};
+}
+function streak(){return streakCounts().current;}
+function bestStreak(){return streakCounts().best;}
+
 
 /* ---------- иконки ---------- */
 const IC={
@@ -676,21 +889,21 @@ const SAFAR={
 };
 /* ---------- навигация ---------- */
 let lastVK='', tab='home', stack=[], zkTab='after', zkCount={};
-const TABS=[['home','home','Сегодня'],['azkar','book','Азкары'],['tasbih','beads','Тасбих'],['gaza','heart','Сборы'],['profile','user','Профиль']];
+const TABS=[['home','home','Сегодня'],['azkar','book','Азкары'],['tasbih','beads','Тасбих'],['quran','quran','Коран'],['profile','user','Профиль']];
 function go_t(t){ tab=t; stack=[]; render(); }
 let pendingTab=0, viewMotion;
-function go(t){
-  if(NATIVE&&t==='gaza') t='quran';
+function go(t,drag=false){
+  if(t==='gaza') t='quran';
   const changed=tab!==t;
   tab=t; stack=[];
   if(!changed){ render(); window.scrollTo(0,0); return; }
-  hap('select');
+  snd(drag?'swipeIn':'select'); hap('select');
   renderTabs();
   cancelAnimationFrame(pendingTab);
   pendingTab=requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); });
 }
 function push(s){ stack.push(s); window.scrollTo(0,0); render(); snd('tap'); hap('select'); }
-function pop(){ stack.pop(); render(); window.scrollTo(0,0); }
+function pop(){ snd('close'); stack.pop(); render(); window.scrollTo(0,0); }
 function toast(t){ const el=document.getElementById('toast'); el.classList.remove('act'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
 // тост с кнопкой «Вернуть» — на случай случайного нажатия
 function toastUndo(t,fn){ const el=document.getElementById('toast'); el.innerHTML=`<span>${esc(t)}</span><button class="tundo">Вернуть</button>`; el.classList.add('show','act'); clearTimeout(el._t); el.querySelector('.tundo').onclick=e=>{ e.stopPropagation(); fn(); el.classList.remove('show','act'); hap('light'); }; el._t=setTimeout(()=>el.classList.remove('show','act'),4000); }
@@ -762,8 +975,6 @@ function render(){
   if(!sub&&tab==='tasbih') bindBeads();
   if(sub==='qibla') afterQibla();
   if(sub==='mosques'){ mqLoad(); setTimeout(mqMapDraw,30); } else if(MQMap){ try{MQMap.remove()}catch(e){} MQMap=null; }
-  if(!sub&&tab==='gaza'){ gzLoad(); if(S.gzPending) setTimeout(gzResume,500); }
-  if(!sub&&tab==='gaza'&&S.celebrate){ S.celebrate=false; save(); setTimeout(celebrate,250); }
 }
 const topBar=(title,sub)=>`<div class="top"><button class="back" data-a="back" aria-label="Назад">${ic('chev',20,2)}</button><div class="col"><h1 class="h1" style="font-size:26px">${title}</h1>${sub?`<span class="muted" style="font-size:13px">${sub}</span>`:''}</div></div>`;
 const step=(n,t,s)=>`<div class="step"><b>${n}</b><div class="col"><span style="font-weight:700">${t}</span><span class="muted" style="font-size:13px">${s}</span></div></div>`;
@@ -775,17 +986,17 @@ function shortPlace(label){ if(!label) return 'Моё место'; const parts=S
   const city=parts.length>1?parts[parts.length-1]:parts[0]; return city&&city.length<=22?city:(city||'').slice(0,20)+'…'; }
 const placeShort=()=>S.city==='geo'?shortPlace(S.geo&&S.geo.ru):loc().ru;
 
-/* ---------- данные джамаата ---------- */
-const DEMO_FRIENDS=[{name:'Брат',streak:12,today:4},{name:'Амир',streak:5,today:5},{name:'Ислам',streak:0,today:2},{name:'Муса',streak:31,today:5}];
-let FRIENDS=null;
-function friends(){ if(FRIENDS) return FRIENDS; if(!CONFIG.jamaat) return [];
-  FRIENDS=[]; fetch(CONFIG.apiUrl.replace(/\/$/,'')+'/friends',{headers:{'X-Init-Data':tg?tg.initData:''}}).then(r=>r.json()).then(d=>{ FRIENDS=d.friends||[]; render(); }).catch(()=>{}); return FRIENDS; }
+
+
+
+
+
 const initials=n=>esc(String(n).trim().slice(0,1).toUpperCase());
 
 /* ---------- экраны ---------- */
 const VIEWS={
 home(){
-  const T=today(), P=pday(), t=P.t, np=nextPrayer(), lg=dayLog(P.key), done=doneCount(P.key), st=streak(), ram=ramOn(), fr=friends(), cp=curPrayer(t,P), mt=markTarget(P,lg), ex=exDay(P.key), fri=T.n.getUTCDay()===5, pfri=new Date(P.key+'T00:00:00Z').getUTCDay()===5;
+  const T=today(), P=pday(), t=P.t, np=nextPrayer(), lg=dayLog(P.key), done=doneCount(P.key), st=streak(), ram=ramOn(), cp=curPrayer(t,P), mt=markTarget(P,lg), ex=exDay(P.key), fri=T.n.getUTCDay()===5, pfri=new Date(P.key+'T00:00:00Z').getUTCDay()===5;
   return `
   <div class="between" style="align-items:flex-end;margin-bottom:14px">
     <div class="row" style="gap:12px;align-items:center;min-width:0">${menuB()}<button class="col tap" data-a="city" style="text-align:left;gap:2px;min-width:0">
@@ -798,8 +1009,8 @@ home(){
       <span class="muted" style="font-size:12px">${esc(hijri())}</span>
     </div>
   </div>
-  ${tg&&tg.initData&&!S.notify&&!S.notifHide?`<div class="banner notifb"><span class="gold">${ic('bell',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Включи азан от бота</b><span class="muted" style="font-size:12px">Придёт в Telegram в начале каждого намаза, даже если приложение закрыто</span></div><button class="btn gold" data-a="notify" style="height:38px;width:auto;padding:0 14px;font-size:13px">Включить</button><button class="nb-x" data-a="notifHide" aria-label="Скрыть">${ic('plus',16,2)}</button></div>`:''}
-  ${fri?`<button class="banner tap" ${NATIVE?'data-a="qOpen" data-v="18:1"':'data-a="tab" data-v="gaza"'}><span class="gold">${ic('crescent',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Джума мубарак</b><span class="muted" style="font-size:12px">Сура аль-Кахф, салават и садака — сегодня особенно ценны</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
+
+  ${fri?`<button class="banner tap" data-a="qOpen" data-v="18:1"><span class="gold">${ic('crescent',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Джума мубарак</b><span class="muted" style="font-size:12px">Сура аль-Кахф, салават и садака — сегодня особенно ценны</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   ${S.travel?`<button class="banner tap" data-a="push" data-v="safar"><span class="gold">${ic('route',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Режим путника включён</b><span class="muted" style="font-size:12px">Зухр, Аср и Иша — по 2 ракаата</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
   ${(SKY0=skyState(),'')}<div class="arch h-${S.hero||'sky'} ${SKY0.cls}" id="arch" style="--sx:${SKY0.left};--sy:${SKY0.top}">
     <div class="skybg" id="skybg" style="background:${SKY0.bg}"></div>
@@ -832,25 +1043,21 @@ home(){
   ${(()=>{ const fi=fastInfo(); if(!fi.length) return ''; const on=!!(S.fast.log||{})[T.key]; return `<button class="card row tap" data-a="fastToday" style="width:100%;margin-top:12px;gap:12px;text-align:left;align-items:center"><span class="ico" style="width:44px;height:44px;border-radius:14px">${ic('moon',20)}</span><div class="col" style="flex:1;gap:2px"><span class="muted" style="font-size:12px">${esc(fi.join(' · '))} — желательный пост</span><b style="font-size:15px">${on?'Ты постишься сегодня — МашаАллах':'Я пощусь сегодня'}</b></div><span class="switch ${on?'on':''}"></span></button>`; })()}
   <div class="grid2" style="margin-top:12px">
     <div class="card col tap" data-a="push" data-v="ach" style="gap:6px"><span class="gold">${ic('flame',22)}</span><span class="serif" style="font-size:30px;font-weight:600;line-height:1">${st} ${plural(st,'день','дня','дней')}</span><span class="muted" style="font-size:12px">без пропусков</span></div>
-    ${NATIVE?`<button class="col tap" data-a="tab" data-v="quran" data-v2="q" style="background:var(--gold);color:var(--onacc);border-radius:22px;padding:16px;gap:6px;text-align:left">
+    <button class="col tap" data-a="tab" data-v="quran" data-v2="q" style="background:var(--gold);color:var(--onacc);border-radius:22px;padding:16px;gap:6px;text-align:left">
       <span>${ic('quran',22,1.9)}</span>
       <b style="font-size:15px;line-height:1.2">Коран</b>
       <span style="font-size:12px;font-weight:700;color:var(--onacc);opacity:.85;white-space:nowrap">${S.q&&S.q.last?'Продолжить ›':'Читать ›'}</span>
-    </button>`:`<button class="col tap" data-a="tab" data-v="gaza" style="background:var(--gold);color:var(--onacc);border-radius:22px;padding:16px;gap:6px;text-align:left">
-      <span>${ic('heart',22,1.9)}</span>
-      <b style="font-size:15px;line-height:1.2">Сборы в Газу</b>
-      <span style="font-size:12px;font-weight:700;color:var(--onacc);opacity:.85;white-space:nowrap">Через фонды ›</span>
-    </button>`}
+    </button>
   </div>
   ${S.ui.quick?`<div class="grid2" style="margin-top:12px">
     <button class="btn ghost tap" data-a="azkarAfter" style="font-size:13px">${ic('book',18)}После намаза</button>
     <button class="btn ghost tap" data-a="push" data-v="qibla" style="font-size:13px">${ic('compass',18)}Кибла</button>
   </div>`:''}
   <button class="card nearmq tap" id="nearMq" data-keep="1" data-a="push" data-v="mosques"><span class="ico">${ic('mosque',20)}</span><div class="col" style="flex:1;gap:2px"><span class="muted" style="font-size:12px">Мечети и места для намаза</span><b style="font-size:15px">Ищу рядом…</b></div></button>
-  ${S.ui.jamaat&&CONFIG.jamaat?`<button class="card between tap" data-a="push" data-v="jamaat" style="width:100%;margin-top:12px;text-align:left">
-    <div class="col" style="gap:2px"><b>Джамаат</b><span class="muted" style="font-size:12px">${fr.length?fr.filter(f=>f.today===5).length+' из '+fr.length+' сегодня без пропусков':'Пригласи брата и друзей'}</span></div>
-    <div class="avs">${fr.slice(0,4).map(f=>`<span class="av">${initials(f.name)}</span>`).join('')}<span class="av" style="background:var(--gold);color:var(--onacc)">${ic('plus',16,2.4)}</span></div>
-  </button>`:''}
+
+
+
+
   ${widgetsHTML()}`;
 },
 azkar(){
@@ -882,39 +1089,13 @@ tasbih(){
   <div class="card between" style="margin-top:12px"><span class="muted">Всего зикров за всё время</span><b class="gold" id="tb-total">${fmtNum(tb.total)}</b></div>`
   :`<button class="list tap" data-a="paywall" style="width:100%;text-align:left"><div class="li"><span class="ico">${ic('sparkle',18)}</span><div class="col" style="flex:1"><span class="t">Свои зикры и цели</span><span class="s">Салават, истигфар, свои счётчики и история</span></div>${proBadge()}</div></button>`}`;
 },
-gaza(){
-  const g=S.gz||{n:0,sum:0}, MNOM=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
-  return `<div class="hrow">${menuB()}<h1 class="h1">Сборы в Газу</h1></div>
-  ${CONFIG.beta?`<div class="banner" style="margin-top:12px"><span class="gold">${ic('lock',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">Тестовый режим</b><span class="muted" style="font-size:12px">Оплата отключена до запуска — ничего переводить не нужно</span></div></div>`:''}
-  <div class="gzhero"><span class="k">Сбор для Газы · ${MNOM[today().m-1]}</span><h3>Еда, вода и лекарства для семей Газы</h3>
-    <div id="gzlive">${gzLiveHTML()}</div>
-    <button class="btn w big" data-a="gzDonate">${ic('heart',20,2.2)}Помочь сейчас</button></div>
-  <div class="grid2">
-    <div class="card col" style="gap:4px"><span class="muted" style="font-size:12px">Твой вклад</span><b class="serif" style="font-size:26px;line-height:1.1">${g.sum?fmtNum(g.sum)+' ₽':'—'}</b><span class="muted" style="font-size:12px">${g.n||0} ${plural(g.n||0,'перевод','перевода','переводов')}</span></div>
-    <button class="card col tap" data-a="share" data-v="gaza" style="gap:4px;text-align:left"><span class="gold">${ic('share',20)}</span><b style="font-size:15px">Позвать друзей</b><span class="muted" style="font-size:12px">Отправь ссылку — пусть помогут и они</span></button>
-  </div>
-  <div class="h2">${GZ&&GZ.recent&&GZ.recent.length?'Помогли недавно':'Помни'}</div>
-  <div id="gzfeed">${gzFeedHTML()}</div>
-  <div class="h2">Проверенные фонды</div>
-  <div class="stack">${CONFIG.funds.map((f,i)=>`<div class="card fundc">
-    <div class="between" style="align-items:flex-start;gap:10px;margin-bottom:8px"><div class="col" style="gap:2px"><b style="font-size:17px">${esc(f.name)}</b><span class="muted" style="font-size:12px">${esc(f.place)}</span></div><span class="pill" style="font-size:11px;white-space:nowrap">${esc(f.tag)}</span></div>
-    ${GZ&&GZ.funds&&GZ.funds[f.id]?`<div class="fs"><span>Собрано у нас: <b>${fmtNum(GZ.funds[f.id])} ₽</b></span></div>`:''}
-    <p class="muted" style="font-size:13px;line-height:1.45;margin:0 0 14px">${esc(f.about)}</p>
-    <button class="btn gold" data-a="gzDonate" data-v="${f.id}">${ic('heart',18,2)}Пожертвовать</button></div>`).join('')}</div>
-  <div class="h2">Как не попасть на мошенников</div>
-  <div class="card stack">
-    ${step(1,'Только официальные каналы','Переводи через сайт, приложение или реквизиты фонда — не на личные карты незнакомцев.')}
-    ${step(2,'Смотри отчёты','Честный фонд показывает, что и кому доставлено.')}
-    ${step(3,'Проверь юрлицо','У фонда есть ИНН и регистрация — их легко найти.')}
-  </div>
-  <p class="muted" style="font-size:12px;margin:14px 4px 0;line-height:1.45">Деньги идут напрямую фонду — мы не берём ни рубля.</p>
-  <button class="card between tap" data-a="support" style="width:100%;margin-top:14px;text-align:left"><div class="col" style="gap:2px"><b>Поддержать создателя</b><span class="muted" style="font-size:12px">Приложение бесплатное и без рекламы</span></div><span class="gold">${ic('sparkle',20)}</span></button>`;
-},
 profile(){
   return `<div class="hrow">${menuB()}<h1 class="h1">Профиль</h1></div>
-  <button class="card between tap" data-a="support" style="width:100%;margin-top:16px;text-align:left">
-    <div class="col" style="gap:2px"><span class="muted" style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">Бесплатно, без рекламы</span><span class="serif" style="font-size:24px;font-weight:600">Поддержать создателя</span><span class="muted" style="font-size:12px">Звёздами Telegram — по желанию</span></div>
-    <span class="gold">${ic('sparkle',26)}</span></button>
+  ${accountRow()}
+  <button class="card between tap" data-a="vault" style="width:100%;margin-top:16px;text-align:left">
+  <div class="col" style="gap:5px"><b>Резервная копия</b><span class="muted" style="font-size:13px">Сохранить или вернуть прогресс</span></div>${ic('lock',24)}</button>
+
+
   <div class="h2">Намаз</div>
   <div class="list">
     <button class="li" data-a="city"><span class="ico">${ic('pin',18)}</span><span class="t">Город</span><span class="s" style="max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())}</span><span class="chev">${ic('chev',16)}</span></button>
@@ -930,23 +1111,19 @@ profile(){
   </div>
   <div class="h2">Ощущения</div>
   <div class="list">
-    <button class="li" data-a="sounds"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Звуки</span><span class="s">${S.sound?'Включены':'Выключены'}</span></div><span class="chev">${ic('chev',16)}</span></button>
-    <button class="li" data-a="beadSheet"><span class="ico">${ic('beads',18)}</span><div class="col" style="flex:1"><span class="t">Звук чёток</span><span class="s">${BEAD_SOUNDS[S.beadSnd]||'Дерево'}</span></div><span class="chev">${ic('chev',16)}</span></button>
-    <button class="li" data-a="toggle" data-v="sound"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Звуки</span><span class="s">Мягкий отклик на касания</span></div><span class="switch ${S.sound?'on':''}"></span></button>
-    <button class="li" data-a="toggle" data-v="soundSilent"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Звук в беззвучном режиме</span><span class="s">Иначе iPhone глушит щелчки, когда выключен звонок</span></div><span class="switch ${S.soundSilent?'on':''}"></span></button>
-    <button class="li" data-a="testSound"><span class="ico">${ic('sound',18)}</span><span class="t">Проверить звук</span><span class="chev">${ic('chev',16)}</span></button>
+    <button class="li" data-a="toggle" data-v="sound" role="switch" aria-checked="${!!S.sound}"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Звуки</span><span class="s">Нажатия, свайпы и чётки</span></div><span class="switch ${S.sound?'on':''}"></span></button>
     <button class="li" data-a="toggle" data-v="vibro"><span class="ico">${ic('vibro',18)}</span><span class="t">Вибрация</span><span class="switch ${S.vibro?'on':''}"></span></button>
   </div>
   <div class="h2">Азан</div>
   <div class="list">
-    <button class="li" data-a="push" data-v="adhan"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан и уведомления</span><span class="s">${esc(adhanName())}${S.notify?' · бот присылает':''}</span></div><span class="chev">${ic('chev',16)}</span></button>
+    <button class="li" data-a="push" data-v="adhan"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан и уведомления</span><span class="s">${esc(adhanName())}</span></div><span class="chev">${ic('chev',16)}</span></button>
   </div>
   <div class="h2">Ещё</div>
   <div class="list">
-    ${CONFIG.beta?`<button class="li" data-a="feedback"><span class="ico">${ic('chat',18)}</span><div class="col" style="flex:1"><span class="t">Сообщить об ошибке</span><span class="s">Идея, баг, неточное время — всё сюда</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
+    <button class="li" data-a="feedback"><span class="ico">${ic('chat',18)}</span><div class="col" style="flex:1"><span class="t">Сообщить об ошибке</span><span class="s">Идея, баг, неточное время — всё сюда</span></div><span class="chev">${ic('chev',16)}</span></button>
     <button class="li" data-a="share"><span class="ico">${ic('share',18)}</span><div class="col" style="flex:1"><span class="t">Поделиться приложением</span><span class="s">Садака джария — польза, которая продолжается</span></div><span class="chev">${ic('chev',16)}</span></button>
     ${tg&&tgv('8.0')?`<button class="li" data-a="homeScreen"><span class="ico">${ic('plus',18)}</span><div class="col" style="flex:1"><span class="t">Иконка на главный экран</span><span class="s">Открывать как обычное приложение</span></div><span class="chev">${ic('chev',16)}</span></button>`:''}
-    <button class="li" data-a="toggle" data-v="ramPreview"><span class="ico">${ic('crescent',18)}</span><div class="col" style="flex:1"><span class="t">Показать режим Рамадана</span><span class="s">Как главная выглядит в Рамадан</span></div><span class="switch ${S.ramPreview?'on':''}"></span></button>
+
   </div>
   <p class="muted" style="font-size:12px;margin:18px 4px 0">Время по методу «${esc(METHODS[curMethodKey()].ru)}» для твоих координат. Если в твоей мечети расписание отличается на пару минут — поставь поправки.</p>`;
 }
@@ -1073,9 +1250,9 @@ function stopCompass(){ if(!cmp.on) return; cmp.on=false; cancelAnimationFrame(c
 function afterQibla(){ cmp.on=false; cmp.aligned=false; qmapDraw(); }
 let QMap=null;
 function qmapDraw(){ const box=document.getElementById('qmap'); if(!box) return; const q=qiblaFrom();
-  loadLeaflet().then(()=>{ if(!document.getElementById('qmap')) return; if(QMap){ try{QMap.remove()}catch(e){} }
-    QMap=L.map(box,{zoomControl:false,attributionControl:false,dragging:true}).setView([q.lat,q.lng],15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(QMap);
+  loadLeaflet().then(()=>{ if(document.getElementById('qmap')!==box) return; if(QMap){ try{QMap.remove()}catch(e){} }
+    QMap=L.map(box,{zoomControl:false,attributionControl:true,dragging:true}).setView([q.lat,q.lng],15);
+    mapTiles().addTo(QMap);
     L.polyline(gcPoints({lat:q.lat,lng:q.lng},KAABA,64),{color:cssv('--gold'),weight:4,opacity:.95}).addTo(QMap);
     L.marker([q.lat,q.lng],{icon:L.divIcon({className:'',html:`<div class="qhead" id="qhead" style="opacity:${cmp.on?1:0}"><i></i></div><div class="mk-me"></div>`,iconSize:[22,22]})}).addTo(QMap);
     setTimeout(()=>QMap&&QMap.invalidateSize(),80); }).catch(()=>{}); }
@@ -1099,9 +1276,14 @@ function setPrecise(lat,lng,label,src,applyTimes){ S.qloc={lat,lng,label,src}; i
 
 /* ---------- карта (Leaflet + OpenStreetMap) ---------- */
 let LMap=null, mMe=null, mLine=null, mPt=null;
+function mapTiles(){
+ return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19, attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'
+ });
+}
 let LLP=null;
-function loadLeaflet(){ if(window.L) return Promise.resolve(); if(LLP) return LLP; return LLP=new Promise((res,rej)=>{ const c=document.createElement('link'); c.rel='stylesheet'; c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c);
-  const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload=()=>res(); s.onerror=()=>{ LLP=null; rej(); }; document.head.appendChild(s); }); }
+function loadLeaflet(){ if(window.L) return Promise.resolve(); if(LLP) return LLP; return LLP=new Promise((res,rej)=>{ const c=document.createElement('link'); c.rel='stylesheet'; c.href='vendor/leaflet.css'; document.head.appendChild(c);
+  const s=document.createElement('script'); s.src='vendor/leaflet.js'; s.onload=()=>res(); s.onerror=()=>{ LLP=null; rej(); }; document.head.appendChild(s); }); }
 function gcPoints(a,b,n){ const toV=(la,lo)=>[Math.cos(la*R)*Math.cos(lo*R),Math.cos(la*R)*Math.sin(lo*R),Math.sin(la*R)]; const A=toV(a.lat,a.lng),B=toV(b.lat,b.lng); const w=Math.acos(Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2]))); const out=[];
   for(let i=0;i<=n;i++){ const f=i/n, s1=Math.sin((1-f)*w)/Math.sin(w), s2=Math.sin(f*w)/Math.sin(w); const v=A.map((x,j)=>s1*x+s2*B[j]); out.push([Math.atan2(v[2],Math.hypot(v[0],v[1]))/R,Math.atan2(v[1],v[0])/R]); } return out; }
 function mapSheet(focusSearch){
@@ -1119,11 +1301,11 @@ function mapSheet(focusSearch){
   loadLeaflet().then(()=>{ const el=document.getElementById('map'); if(!el) return;
     if(LMap){ try{LMap.remove()}catch(e){} } mMe=null; mLine=null;
     LMap=L.map(el,{zoomControl:true,attributionControl:true}).setView([q.lat,q.lng],q.src==='city'?11:16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LMap);
+    mapTiles().addTo(LMap);
     L.marker([KAABA.lat,KAABA.lng],{icon:L.divIcon({className:'',html:'<div class="mk-k"></div>',iconSize:[22,22]})}).addTo(LMap);
     placePt(q.lat,q.lng);
     LMap.on('click',e=>{ placePt(e.latlng.lat,e.latlng.lng); mPt.src='map'; setPtLabel('Определяю адрес…'); reverseGeo(e.latlng.lat,e.latlng.lng); hap('light'); });
-    setTimeout(()=>LMap.invalidateSize(),320);
+    setTimeout(()=>{if(el.isConnected&&LMap)LMap.invalidateSize();},320);
   }).catch(()=>{ const el=document.getElementById('map'); if(el) el.innerHTML='<p class="muted" style="padding:16px">Карта не загрузилась. Найди адрес через поиск.</p>'; });
   if(focusSearch) setTimeout(()=>{ const i=document.getElementById('addr'); if(i) i.focus(); },300);
 }
@@ -1151,7 +1333,7 @@ async function addrSearch(live){ const i=document.getElementById('addr'), err=do
   box._d=f; box.style.display='block';
   box.innerHTML=f.map((x,k)=>{ const t=fmtPlace(x); return `<button class="li" data-a="pickAddr" data-v="${k}" style="min-height:54px;padding-top:6px;padding-bottom:6px"><span class="ico" style="width:30px;height:30px">${ic('pin',16)}</span><div class="col" style="flex:1;min-width:0"><span class="t" style="font-size:14px">${esc(t.main)}</span>${t.sub?`<span class="s">${esc(t.sub)}</span>`:''}</div></button>`; }).join(''); }
 async function reverseGeo(lat,lng){ try{ const r=await fetch('https://photon.komoot.io/reverse?lang=default&lat='+(+lat).toFixed(3)+'&lon='+(+lng).toFixed(3)); const d=await r.json(); const f=(d.features||[])[0]; if(Math.abs(mPt.lat-lat)>1e-9) return; if(f){ const t=fmtPlace(f); setPtLabel(t.main+(t.sub?', '+t.sub:'')); } else setPtLabel('Точка на карте'); }catch(e){ setPtLabel('Точка на карте'); } }
-/* ---------- PRO-экраны и подэкраны ---------- */
+/* Дополнительные экраны */
 const SUB={
 safar(){ const m=SAFAR[mdh()];
   return topBar('Режим путника','по '+MADH[mdh()].g+' мазхабу')+`
@@ -1199,13 +1381,13 @@ ramadan(){ const ri=ramadanInfo(), T=today(), t=times(T.y,T.m,T.d), done=S.khatm
   ${isPro()?`<div class="card"><div class="between" style="margin-bottom:12px"><b>${done} из 30 джузов</b><span class="muted" style="font-size:12px">по джузу в день</span></div><div class="bar" style="margin-bottom:14px"><i style="width:${Math.round(done/30*100)}%"></i></div>
    <div class="juz">${Array.from({length:30},(_,i)=>`<button class="${S.khatm.includes(i+1)?'on':''}" data-a="juz" data-v="${i+1}" aria-pressed="${S.khatm.includes(i+1)}" aria-label="Джуз ${i+1}">${i+1}</button>`).join('')}</div></div>`
    :`<button class="list tap" data-a="paywall" style="width:100%;text-align:left"><div class="li"><span class="ico">${ic('book',18)}</span><div class="col" style="flex:1"><span class="t">План хатма</span><span class="s">30 джузов за месяц с отметками</span></div>${proBadge()}</div></button>`}`; },
-jamaat(){ const fr=friends(), demo=!CONFIG.apiUrl;
-  return topBar('Джамаат','держим намаз вместе')+`
-  ${demo?`<div class="banner"><span class="gold">${ic('sparkle',20)}</span><span class="muted" style="font-size:12px">Пример. Настоящие друзья появятся, когда подключим бота.</span></div>`:''}
-  <div class="list">${fr.map((f,i)=>`<div class="li" style="min-height:64px"><span class="av" style="margin:0">${initials(f.name)}</span><div class="col" style="flex:1"><span class="t">${esc(f.name)}</span><span class="s">${f.streak>0?f.streak+' '+plural(f.streak,'день','дня','дней')+' без пропусков':'серия прервалась'}</span></div>
-    <div class="col" style="align-items:flex-end;gap:4px"><span style="font-size:12px;font-weight:800;color:${f.today===5?'var(--gold)':'var(--muted)'}">${f.today}/5</span>${f.today<5?`<button class="chip" style="height:30px;padding:0 10px;font-size:12px" data-a="nudge" data-v="${i}">${ic('hand',14)}Напомнить</button>`:''}</div></div>`).join('')||`<div class="li"><span class="muted">Пока никого нет</span></div>`}</div>
-  <button class="btn gold" data-a="invite" style="margin-top:14px">${ic('share',18,2)}Пригласить в Telegram</button>
-  <p class="muted" style="font-size:12px;margin:14px 4px 0">Друзья видят только серию и сколько намазов отмечено сегодня — без подробностей.</p>`; },
+
+
+
+
+
+
+
 stats(){ const P=pday(), cells=[], first=Object.keys(S.log).filter(k=>doneCount(k)>0||exDay(k)).sort()[0]||P.key; let sum=0, full=0, act=0;
   // дни до начала пользования приложением не считаем пропусками
   for(let i=27;i>=0;i--){ const k=keyAdd(P.key,-i), c=doneCount(k), e=exDay(k)||k<first; if(!e){ sum+=c; act++; if(c===5) full++; } cells.push([k,c,e,k<first]); }
@@ -1244,11 +1426,11 @@ themes(){
     <div class="li modeli"><span class="ico">${ic('flame',18)}</span><div class="col" style="flex:1;min-width:0"><span class="t">Лёгкий режим</span><span class="s">${liteOn()?'Без размытия, быстрее':'Полное стекло'}</span></div><span class="mseg" data-i="${['auto','on','off'].indexOf(S.ui.lite||'auto')}" role="radiogroup" aria-label="Лёгкий режим" style="width:120px">${[['auto','Авто'],['on','Вкл'],['off','Выкл']].map(([k,l])=>`<button data-a="setLite" data-v="${k}" role="radio" aria-checked="${(S.ui.lite||'auto')===k}" class="${(S.ui.lite||'auto')===k?'on':''}">${l}</button>`).join('')}<i></i></span></div>
     <button class="li" data-a="uiStyle"><span class="ico">${ic('sparkle',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Стиль «Стекло»</span><span class="s">Матовые карточки в цвет темы</span></div><span class="switch ${(S.ui.style||'glass')==='glass'?'on':''}"></span></button>
     <button class="li" data-a="wSheet"><span class="ico">${ic('plus',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Виджеты на главной</span><span class="s">${S.ui.w.length?S.ui.w.length+' добавлено':'ничего не добавлено'}</span></div><span class="chev">${ic('chev',16)}</span></button>
-    ${[['quick','Кнопки «После намаза» и «Кибла»'],['jamaat','Блок «Джамаат»'],['labels','Подписи в нижнем меню']].map(([k,l])=>`<button class="li" data-a="uiToggle" data-v="${k}"><span class="t" style="font-size:14px">${l}</span><span class="switch ${S.ui[k]?'on':''}"></span></button>`).join('')}
+    ${[['quick','Кнопки «После намаза» и «Кибла»'],['labels','Подписи в нижнем меню']].map(([k,l])=>`<button class="li" data-a="uiToggle" data-v="${k}"><span class="t" style="font-size:14px">${l}</span><span class="switch ${S.ui[k]?'on':''}"></span></button>`).join('')}
   </div>`; },
 remind(){ return SUB.adhan(); },
 adhan(){ const playing=ADH.id;
-  return topBar('Азан и уведомления',NATIVE?'голос и уведомления':'голос, напоминания, бот')+`
+  return topBar('Азан и уведомления',NATIVE?'голос и уведомления':'голос и напоминания')+`
   <div class="h2" style="margin-top:6px">Голос азана</div>
   <div class="list">${ADHANS.map(a=>`<div class="li" style="gap:10px">
     <button class="playb ${playing===a.id?'on':''}" data-a="adhanPlay" data-v="${a.id}" aria-label="${playing===a.id?'Остановить':'Послушать'} ${esc(a.ru)}">${ic(playing===a.id?'stop':'play',16,2.2)}</button>
@@ -1259,17 +1441,17 @@ adhan(){ const playing=ADH.id;
     <button class="li" data-a="adhanApp"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Азан в приложении</span><span class="s">Звучит, когда приложение открыто</span></div><span class="switch ${S.adhan.app?'on':''}"></span></button>
     ${NATIVE?`<button class="li" data-a="natNotif"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан в уведомлениях</span><span class="s">Звучит, даже когда приложение закрыто</span></div><span class="switch ${S.nativeNotif!==false?'on':''}"></span></button>
     <button class="li" data-a="natExact"><span class="ico">${ic('clock',18)}</span><div class="col" style="flex:1"><span class="t">Точное время</span><span class="s">Разреши «Будильники», чтобы азан не опаздывал</span></div><span class="chev">${ic('chev',16)}</span></button>`
-    :`<button class="li" data-a="notify"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан от бота в Telegram</span><span class="s">Сообщение с азаном в начале намаза</span></div><span class="switch ${S.notify?'on':''}"></span></button>`}
+    :''}
   </div>
-  ${tg&&tg.initData?`<div class="h2">Напоминания от бота</div><div class="list">
-    <button class="li" data-a="toggle" data-v="az"><span class="ico">${ic('book',18)}</span><div class="col" style="flex:1"><span class="t">Утренние и вечерние азкары</span><span class="s">После восхода и после Асра</span></div><span class="switch ${S.az?'on':''}"></span></button>
-    <button class="li" data-a="toggle" data-v="fri"><span class="ico">${ic('crescent',18)}</span><div class="col" style="flex:1"><span class="t">Джума</span><span class="s">Сура аль-Кахф, салават и садака — в пятницу утром</span></div><span class="switch ${S.fri?'on':''}"></span></button></div>`:''}
+
+
+
   <div class="h2">Для каких намазов</div>
   <div class="list">${PR.map(p=>`<button class="li" data-a="remToggle" data-v="${p.id}"><span class="t">${p.ru}</span><span class="s">${hm(times(today().y,today().m,today().d)[p.id])}</span><span class="switch im ${S.remind.on[p.id]?'on':''}"></span></button>`).join('')}</div>
   <div class="h2">Напомнить заранее</div>
   <div class="chips" style="justify-content:flex-start">${[0,5,10,15,30].map(n=>`<button class="chip ${S.remind.before===n?'on':''}" data-a="remBefore" data-v="${n}">${n===0?'Только азан':'за '+n+' мин'}</button>`).join('')}</div>
-  <p class="muted" style="font-size:12px;margin:16px 4px 0;line-height:1.45">${NATIVE?'Азан приходит уведомлением с выбранным голосом на 7 дней вперёд и обновляется, когда открываешь приложение. Громкость — как у уведомлений телефона.':'Telegram не даёт мини-приложениям звучать в фоне, поэтому, когда оно закрыто, азан приходит сообщением от бота: уведомление со звуком Telegram, азан — по нажатию.'}</p>
-  <p class="muted" style="font-size:11px;margin:10px 4px 0;line-height:1.45">Записи: Internet Archive, отмечены как общественное достояние.</p>`; },
+  <p class="muted" style="font-size:12px;margin:16px 4px 0;line-height:1.45">${NATIVE?'Азан приходит уведомлением с выбранным голосом на 7 дней вперёд и обновляется, когда открываешь приложение. Громкость — как у уведомлений телефона.':'В веб-версии азан работает только при открытом приложении. Настройки старого бота здесь не изменяются.'}</p>
+  <p class="muted" style="font-size:11px;margin-top:10px">Сведения о записях — в разделе «Источники».</p>`; },
 names(){
   return topBar('99 имён Аллаха','Аль-Асма уль-Хусна')+`
   <p class="muted" style="font-size:13px;margin:4px 2px 14px;line-height:1.45">«У Аллаха девяносто девять имён… кто запомнит их, войдёт в Рай» (аль-Бухари, Муслим).</p>
@@ -1311,7 +1493,7 @@ mosques(){
     <button class="back" data-a="mqGeo" aria-label="Где я сейчас" style="position:absolute;right:10px;bottom:10px;z-index:500;background:var(--bg2)">${ic('locate',20)}</button></div>
   <div class="between" style="margin:12px 2px 10px"><span class="muted" style="font-size:13px" id="mqhead">${mqHead()}</span><button class="chip" data-a="mqRadius" style="height:32px">${ic('map',15)}${MQ.r} км</button></div>
   <div id="mqlist">${mqListHTML()}</div>
-  ${NATIVE?'':`<p class="muted" style="font-size:11px;margin:14px 4px 0;line-height:1.45">Знаешь место для намаза, которого нет на карте? Добавь его — и оно появится у всех братьев и сестёр рядом.</p>`}`; }
+  ${!CONFIG.apiUrl?'':`<p class="muted" style="font-size:11px;margin:14px 4px 0;line-height:1.45">Знаешь место для намаза, которого нет на карте? Добавь его — и оно появится у всех братьев и сестёр рядом.</p>`}`; }
 };
 function zkStatic(z){ return `<article class="zk"><b style="font-size:14px">${esc(z.t)}</b><div class="ar">${z.ar}</div><div class="tl">${esc(z.tl)}</div><div class="ru">${esc(z.ru)}</div><div class="ft"><span class="src">${esc(z.src)}</span></div></article>`; }
 
@@ -1352,7 +1534,7 @@ const ADH={el:null,id:null};
 function adhanCur(){ return ADHANS.find(a=>a.id===S.adhan.voice)||ADHANS[0]; }
 const adhanName=()=>adhanCur().ru;
 function adhanStop(){ try{ if(ADH.el){ ADH.el.pause(); ADH.el.currentTime=0; } }catch(e){} ADH.id=null; const o=document.getElementById('adhanNow'); if(o) o.remove(); }
-function adhanPlay(id,auto){ unlockAudio(); adhanStop(); const a=id==='afasy_fajr'?ADHAN_FAJR:(ADHANS.find(x=>x.id===id)||adhanCur());
+function adhanPlay(id,auto){ adhanStop(); const a=id==='afasy_fajr'?ADHAN_FAJR:(ADHANS.find(x=>x.id===id)||adhanCur());
   if(!ADH.el){ ADH.el=new Audio(); ADH.el.preload='auto'; ADH.el.addEventListener('ended',()=>{ ADH.id=null; const o=document.getElementById('adhanNow'); if(o) o.remove(); if(stack[stack.length-1]==='adhan') render(); }); }
   ADH.el.src=a.file; ADH.id=a.id; const pr=ADH.el.play(); if(pr&&pr.catch) pr.catch(()=>{ ADH.id=null; if(!auto) toast('Нажми ещё раз, чтобы включить звук'); render(); });
   if(stack[stack.length-1]==='adhan') render(); }
@@ -1369,7 +1551,7 @@ function adhanCheck(){ if(!S.adhan.app) return; if(NATIVE&&S.nativeNotif!==false
 // Приложение скачивает только свой тайл (несколько КБ), кэширует его на 2 недели — поиск мгновенный, без ожидания Overpass.
 const MQ={r:5,data:null,loading:false,err:'',at:null,label:'',key:'',f:'all',wide:false,live:false};
 const MQD={idx:null,tiles:{},user:{}};
-const SITE=()=>NATIVE?'https://namaz-treker.netlify.app/':'';
+const SITE=()=>'';
 const API=()=>CONFIG.apiUrl.replace(/\/$/,'');
 function mqCenter(){ const q=S.qloc; if(q) return {lat:q.lat,lng:q.lng}; const L=loc(); return {lat:L.lat,lng:L.lng}; }
 const kmTo=(a,b)=>{ const p1=a.lat*R,p2=b.lat*R,dp=p2-p1,dl=(b.lng-a.lng)*R; const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2; return 12742*Math.asin(Math.sqrt(h)); };
@@ -1383,7 +1565,7 @@ function mqTile(t){ if(MQD.tiles[t]) return Promise.resolve(MQD.tiles[t]); const
   return fetch(SITE()+'mq/'+t+'.json').then(r=>r.ok?r.json():[]).then(rows=>{ const [ty,tx]=t.split('_').map(Number);
     const d=rows.map(r=>({lat:ty+r[0]/1e5,lng:tx+r[1]/1e5,name:r[2]||'',kind:r[3]==='r'?'room':'mosque',addr:r[4]||'',src:'osm'})); MQD.tiles[t]=d; lsSet('mqt_'+t,d); return d; }).catch(()=>[]); }
 // В Android места от людей не показываем: пожаловаться на них можно только через Telegram, а Google Play требует жалобы прямо в приложении
-function mqUser(t,fresh){ if(NATIVE) return Promise.resolve([]); if(MQD.user[t]&&!fresh) return Promise.resolve(MQD.user[t]); if(!CONFIG.apiUrl) return Promise.resolve([]);
+function mqUser(t,fresh){ if(!CONFIG.apiUrl||NATIVE) return Promise.resolve([]); if(MQD.user[t]&&!fresh) return Promise.resolve(MQD.user[t]); if(!CONFIG.apiUrl) return Promise.resolve([]);
   return fetch(API()+'/places?t='+t).then(r=>r.json()).then(d=>{ const a=(d.places||[]).map(p=>Object.assign(p,{src:'user',t})); MQD.user[t]=a; return a; }).catch(()=>MQD.user[t]||[]); }
 function tilesAround(c,km){ const dLa=km/111, dLo=km/(111*Math.max(.2,Math.cos(c.lat*R))); const out=[];
   for(let y=Math.floor(c.lat-dLa);y<=Math.floor(c.lat+dLa);y++) for(let x=Math.floor(c.lng-dLo);x<=Math.floor(c.lng+dLo);x++) out.push(y+'_'+x); return out; }
@@ -1421,7 +1603,7 @@ function mqListHTML(){
   if(MQ.err) return `<div class="card"><p class="muted" style="font-size:13px;margin:0 0 12px">${esc(MQ.err)}</p><button class="btn ghost" data-a="mqRetry">Ещё раз</button></div>`;
   const all=MQ.data||[], v=mqView(), nM=all.filter(m=>m.kind==='mosque').length;
   const seg=`<div class="seg" role="tablist" style="margin:0 0 12px">${[['all','Все',all.length],['mosque','Мечети',nM],['room','Для намаза',all.length-nM]].map(([k,l,n])=>`<button role="tab" aria-selected="${MQ.f===k}" class="${MQ.f===k?'on':''}" data-a="mqF" data-v="${k}">${l}${n?` <span style="opacity:.6">${n}</span>`:''}</button>`).join('')}</div>`;
-  const add=NATIVE?'':`<button class="btn ghost" data-a="mqAdd" style="margin-top:12px">${ic('plus',18,2.2)}Добавить место для намаза</button>`;
+  const add=!CONFIG.apiUrl?'':`<button class="btn ghost" data-a="mqAdd" style="margin-top:12px">${ic('plus',18,2.2)}Добавить место для намаза</button>`;
   if(!v.length) return seg+`<div class="card col" style="align-items:center;text-align:center;gap:6px;padding:22px"><span class="gold">${ic('pin',26)}</span><b>Рядом ничего не нашлось</b><p class="muted" style="font-size:13px;margin:0">${MQ.r<50?'Увеличь радиус или ':''}отметь место сам — молельную комнату, тихий угол в ТЦ или кафе. Его увидят все.</p></div>${MQ.r<50?`<button class="btn ghost" data-a="mqRadius" style="margin-top:12px">Искать шире</button>`:''}`+add;
   const first=v[0], rest=v.slice(1,40);
   return seg+(MQ.wide?`<p class="muted" style="font-size:12px;margin:-4px 4px 10px">Рядом мало мест — показываю ближайшие в радиусе 50 км.</p>`:'')+
@@ -1438,16 +1620,16 @@ let MQMap=null, MQMarks=[];
 function mqPaint(){ const l=document.getElementById('mqlist'); if(l) l.innerHTML=mqListHTML(); const h=document.getElementById('mqhead'); if(h) h.textContent=mqHead(); mqMapDraw(); }
 function mqHead(){ const d=MQ.data; if(!d) return 'Ищу…'; return d.length?d.length+' '+plural(d.length,'место','места','мест')+' в радиусе '+(MQ.wide?50:MQ.r)+' км':'Ничего рядом'; }
 function mqPinHTML(m,i){ return `<span class="${m.src==='user'?'u':m.kind==='mosque'?'m':'r'}">${i<9?i+1:''}</span>`; }
-function mqMapDraw(){ const box=document.getElementById('mqmap'); if(!box) return; loadLeaflet().then(()=>{ if(!document.getElementById('mqmap')) return; const c=MQ.at||mqCenter();
+function mqMapDraw(){ const box=document.getElementById('mqmap'); if(!box) return; loadLeaflet().then(()=>{ if(document.getElementById('mqmap')!==box) return; const c=MQ.at||mqCenter();
   if(MQMap&&MQMap._container!==box){ try{MQMap.remove()}catch(e){} MQMap=null; }
-  if(!MQMap){ MQMap=L.map(box,{zoomControl:false,attributionControl:false}).setView([c.lat,c.lng],13); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(MQMap);
+  if(!MQMap){ MQMap=L.map(box,{zoomControl:false,attributionControl:true}).setView([c.lat,c.lng],13); mapTiles().addTo(MQMap);
     MQMap.on('dragend',()=>{ const b=document.getElementById('mqhere'); if(b) b.classList.add('show'); }); }
   MQMarks.forEach(x=>MQMap.removeLayer(x)); MQMarks=[];
   MQMarks.push(L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:'<div class="mk-me"></div>',iconSize:[22,22]})}).addTo(MQMap));
   const v=mqView(), pts=[[c.lat,c.lng]];
   v.slice(0,60).forEach((m,i)=>{ const mk=L.marker([m.lat,m.lng],{icon:L.divIcon({className:'mqpin',html:mqPinHTML(m,i),iconSize:[28,28],iconAnchor:[14,28]})}).addTo(MQMap); mk.on('click',()=>mqSheet(i)); MQMarks.push(mk); if(i<6) pts.push([m.lat,m.lng]); });
   const rk=(MQ.wide?50:MQ.r)*1000, circ=L.circle([c.lat,c.lng],{radius:rk,color:cssv('--gold'),weight:1.5,opacity:.7,fillColor:cssv('--gold'),fillOpacity:.06,interactive:false}).addTo(MQMap); MQMarks.push(circ);
-  MQMap.invalidateSize(); const dLa=rk/111320, dLo=dLa/Math.max(.2,Math.cos(c.lat*R)); try{ MQMap.fitBounds([[c.lat-dLa,c.lng-dLo],[c.lat+dLa,c.lng+dLo]],{padding:[10,10],animate:true}); }catch(e){} }).catch(()=>{}); }
+  MQMap.invalidateSize(); const dLa=rk/111320, dLo=dLa/Math.max(.2,Math.cos(c.lat*R)); try{ MQMap.fitBounds([[c.lat-dLa,c.lng-dLo],[c.lat+dLa,c.lng+dLo]],{padding:[10,10],animate:false}); }catch(e){} }).catch(()=>{}); }
 function mqSheet(i){ const m=mqView()[+i]; if(!m) return; hap('light');
   sheet(`<div class="col" style="gap:4px;margin-bottom:12px"><span class="gold" style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase">${esc(mqKindLbl(m))}${m.src==='user'?' · добавили люди':''}</span>
     <h2 class="h1" style="font-size:24px">${esc(mqName(m))}</h2><span class="muted" style="font-size:14px">${fmtKm(m.km)} · ${walkMin(m.km)}${m.addr?' · '+esc(m.addr):''}</span>
@@ -1468,7 +1650,7 @@ function mqAddSheet(){ if(!tg||!tg.initData){ toast('Добавлять мест
   <div class="err" id="addErr"></div>
   <button class="btn gold" data-a="addSave" style="margin-top:6px">${ic('check',18,2.2)}Добавить</button>`);
   loadLeaflet().then(()=>{ const el=document.getElementById('addmap'); if(!el) return; if(AddMap){ try{AddMap.remove()}catch(e){} }
-    AddMap=L.map(el,{zoomControl:false,attributionControl:false}).setView([c.lat,c.lng],17); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(AddMap); setTimeout(()=>AddMap&&AddMap.invalidateSize(),320); }); }
+    AddMap=L.map(el,{zoomControl:false,attributionControl:true}).setView([c.lat,c.lng],17); mapTiles().addTo(AddMap); setTimeout(()=>AddMap&&AddMap.invalidateSize(),320); }); }
 // Ближайшее место — карточка на главной (берётся из кэша тайла, мгновенно)
 function mqVote(i,action){ const m=mqView()[+i]; if(!m||m.src!=='user') return; if(!tg||!tg.initData){ toast('Доступно в Telegram-версии'); return; }
   fetch(API()+'/places',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,id:m.id,t:m.t})}).then(r=>r.json()).then(d=>{ if(d.ok){ delete MQD.user[m.t]; closeSheet(); toast(action==='yes'?'Спасибо — отметили ✓':'Спасибо, учтём'); hap('ok'); MQ.key=''; mqLoad(true); } }).catch(()=>toast('Нет связи с сервером')); }
@@ -1478,54 +1660,75 @@ function mqNearCard(){ const el=document.getElementById('nearMq'); if(!el) retur
       :`<span class="ico">${ic('pin',20)}</span><div class="col" style="flex:1;gap:2px"><b style="font-size:15px">Места для намаза</b><span class="muted" style="font-size:12px">Рядом пока пусто${NATIVE?"":" — отметь своё"}</span></div><span class="chev">${ic('chev',16)}</span>`; e.classList.add('ready'); }).catch(()=>{}); }
 
 /* ---------- поддержка создателя ---------- */
-const DOCS=u=>(NATIVE?'https://namaz-treker.netlify.app/':'')+u;
-function betaSheet(){ const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
-  sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:14px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span>
-    <span class="betap">бета-тест</span><h2 class="h1" style="margin-top:2px">Добро пожаловать в тест!</h2><span class="muted" style="font-size:14px">Ты среди первых, кто видит приложение. Пара важных моментов:</span></div>
-  <ul class="newv" style="list-style:none;padding:0;margin:0 0 10px">
-   ${li('sparkle','<b>Это тестовая версия.</b> Возможны ошибки, а функции ещё будут меняться.')}
-   ${li('lock','<b>Оплата отключена.</b> Ничего оплачивать не нужно — ни сборы, ни поддержку.')}
-   ${li('clock','<b>Время намаза</b> пока сверяй с расписанием своей мечети. Видишь разницу — напиши.')}
-   ${li('chat','<b>Нашёл ошибку или есть идея?</b> Пиши в чат тестеров или через меню → «Сообщить об ошибке». Читаю каждое сообщение.')}
-   ${li('list','<b>Данные теста</b> (отметки, серии) могут обнулиться перед запуском.')}
-   ${li('share','<b>Пока не делись ссылкой</b> широко — до официального запуска.')}
-  </ul>
-  <button class="li agree" data-a="betaChk" style="border:0;padding:12px 4px;align-items:flex-start;gap:12px"><span class="chk" id="betaChk"></span><span style="font-size:14px;line-height:1.45;text-align:left">Мне есть 18 лет. Я принимаю <a href="#" data-a="doc" data-v="beta-terms.html">Соглашение тестера</a> и даю <a href="#" data-a="doc" data-v="consent.html">Согласие на обработку данных</a></span></button>
-  <button class="btn gold" id="betaGo" data-a="betaAccept" disabled style="margin-top:8px">Начать тест</button>
-  <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0"><a href="#" data-a="doc" data-v="privacy.html">Политика конфиденциальности</a></p>`);
-  document.getElementById('sheet').classList.add('locked'); }
-let betaChecked=false;
-function betaPaySheet(){ sheet(`<div class="col" style="align-items:center;text-align:center;gap:8px;padding:8px 0 4px"><span class="gold">${ic('lock',34,1.6)}</span><h2 class="h1">Оплата появится после запуска</h2><span class="muted" style="font-size:14px;line-height:1.5">Сейчас идёт бета-тест, поэтому оплата отключена. Проверь, как выглядит раздел, и напиши, что улучшить.</span></div><button class="btn gold" data-a="feedback" data-v="idea" style="margin-top:14px">${ic('chat',18)}Предложить идею</button><button class="btn ghost" data-a="closeSheet" style="margin-top:8px">Понятно</button>`); }
-function feedbackSheet(kind){ kind=kind||'bug';
-  sheet(`<h2 class="h1" style="margin-bottom:4px">Сообщить об ошибке</h2><p class="muted" style="font-size:13px;margin:0 0 12px">Что случилось или что улучшить? Чем подробнее, тем быстрее исправлю.</p>
-  <div class="seg" style="margin:0 0 10px">${[['bug','Ошибка'],['idea','Идея'],['other','Другое']].map(([k,l])=>`<button class="${kind===k?'on':''}" data-a="fbKind" data-v="${k}">${l}</button>`).join('')}</div>
-  <textarea id="fbText" class="inp" rows="5" maxlength="2000" placeholder="Например: «Азан пришёл на 3 минуты позже, Казань»" style="height:auto;min-height:130px;padding:14px;resize:none;line-height:1.45;font:inherit;font-size:15px"></textarea>
-  ${errRecent(30).length?`<p class="muted" style="font-size:12px;margin:8px 2px 0">К сообщению приложу технический журнал ошибок приложения (${errRecent(30).length}) — без личных данных.</p>`:''}
-  <div class="err" id="fbErr"></div>
-  <button class="btn gold" data-a="fbSend" style="margin-top:6px">${ic('check',18,2.2)}Отправить</button>
-  <button class="btn ghost" data-a="testersChat" style="margin-top:8px">${ic('users',18)}Обсудить в чате тестеров</button>`); fbKind=kind; }
-let fbKind='bug';
+function showDocument(file){
+ if(!['terms.html','privacy.html','consent.html','credits.html','delete.html'].includes(file))return;
+ const view=document.createElement('dialog');
+ view.style.cssText='padding:0;width:min(95vw,740px);height:85dvh;border:none;border-radius:20px;background:#faf9f5';
+ view.innerHTML='<button autofocus style="width:100%;height:50px;color:#155548;font-weight:700">Закрыть документ</button><iframe title="Документ Mihrab" style="border:0;width:100%;height:calc(100% - 52px)"></iframe>';
+ view.querySelector('iframe').src=file;
+ view.querySelector('button').onclick=()=>view.close();
+ view.onclose=()=>view.remove();
+ document.body.appendChild(view);view.showModal();
+}
+function welcomeSheet(){
+ const docs=[['terms.html','Пользовательское соглашение'],['privacy.html','Политика конфиденциальности'],['consent.html','Выбор пользователя']];
+ sheet(`<div class="col" style="align-items:center;text-align:center;gap:10px">
+ <span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span>
+ <h2 class="h1">Добро пожаловать в Mihrab</h2>
+ <p class="muted">Бесплатно, без рекламы и подписок. Сверяйте время намаза с расписанием мечети.</p></div>
+ <p>Прогресс остаётся на устройстве. Публикация личных отметок и автоматическая отправка в облако отключены.</p>
+ ${docs.map(([u,t])=>`<button class="li" data-a="doc" data-v="${u}"><span class="t">${t}</span>${ic('chev',16)}</button>`).join('')}
+ ${['Мне исполнилось 18 лет','Принимаю условия использования Mihrab','Ознакомился с политикой конфиденциальности'].map((t,i)=>`<label class="li" style="gap:12px;padding:12px 0;font-size:15px"><input style="width:22px;height:22px;accent-color:var(--gold);flex:none" type="checkbox" class="mihrab-check" id="check${i}">${t}</label>`).join('')}
+ <button class="btn gold" id="continueApp" data-a="acceptTerms" disabled>Продолжить</button>`);
+ document.getElementById('sheet').classList.add('locked');
+ for(const el of document.querySelectorAll('.mihrab-check'))el.onchange=()=>{document.getElementById('continueApp').disabled=!checksDone();};
+}
+function checksDone(){return document.querySelectorAll('.mihrab-check:checked').length===3;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function feedbackSheet(){
+ sheet(`<h2>Поддержка Mihrab</h2><p>Напишите Адаму на <a class="gold" href="mailto:adammagomedev78@gmail.com">adammagomedev78@gmail.com</a>. Укажите версию ${APPV} и опишите проблему. Не присылайте личные отметки, координаты и пароли.</p>`);
+}
+
+
+
+
+
+
+
+
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('clock','<b>Окна намаза</b> — шкала дня: когда время какого намаза, когда молиться нежелательно, духа и последняя треть ночи.')}
-   ${li('sun','<b>Кибла по солнцу</b> — во сколько сегодня солнце или тень укажут на Каабу, без компаса.')}
-   ${li('bookmark','<b>Хатм</b> — план на 7–90 дней: каждый день своя порция страниц. В плеере Корана — повтор аята для заучивания.')}
-   ${li('book','<b>Аят дня</b> на главной.')}
-   ${li('hand','<b>Как совершать намаз</b> — шаги с арабским, транскрипцией и особенностями твоего мазхаба. Омовение и ракааты.')}
-   ${li('card','<b>Закят</b> — калькулятор по золоту или серебру.')}
-   ${li('crescent','<b>Дата по хиджре ±1 день</b> — если твоя мечеть начинает месяц по-другому.')}
-   ${li('flame','<b>Быстрее на слабых телефонах:</b> отметка без перерисовки, Коран открывается в 10 раз быстрее, лёгкий режим.')}
+   ${li('sound','<b>Звуки.</b> Нажатия, свайпы и чётки теперь можно отключить одним переключателем в профиле.')}
+   ${li('lock','<b>Личная копия.</b> Сохраняйте журнал в зашифрованном файле.')}
+   ${li('pin','<b>Карта.</b> Данные OpenStreetMap и маршруты во внешних приложениях.')}
+
+
+
+
+
+
+
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
-// Звуки: один выключатель для интерфейса, звук чёток — в тасбихе. Наборы «Мягкий/Чёткий/Дерево» убраны: все события теперь играют выбранные звуки (PICK).
-function soundSheet(){ sheet(`<h2 class="h1" style="margin-bottom:4px">Звуки</h2><p class="muted" style="font-size:13px;margin:0 0 14px">Тихие отклики на нажатия, отметки и переключатели. Звук чёток настраивается в тасбихе.</p>
-  <button class="li" data-a="toggle" data-v="sound" style="padding:0 4px;border:0"><span class="t">Звуки включены</span><span class="switch ${S.sound?'on':''}"></span></button>
-  <button class="btn ghost" data-a="sndTry" style="margin-top:12px">${ic('sound',18)}Послушать</button>`); }
-function supportSheet(){
-  sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:12px"><span class="gold">${ic('sparkle',34,1.4)}</span><h2 class="h1">Поддержать создателя</h2><span class="muted" style="font-size:14px;line-height:1.45">«${CONFIG.appName}» бесплатный и без рекламы — для всех. Если приложение помогает тебе держать намаз, можешь поддержать разработку. Это по желанию.</span></div>
-  <div class="grid3" style="margin-bottom:10px">${CONFIG.stars.map(n=>`<button class="btn ghost" data-a="donateStars" data-v="${n}" style="flex-direction:column;height:auto;padding:14px 6px;gap:4px"><span class="gold">${ic('star',20,2)}</span><b style="font-size:18px">${n}</b><span class="muted" style="font-size:11px">звёзд</span></button>`).join('')}</div>
-  ${CONFIG.donateUrl?`<button class="btn gold" data-a="donateLink">${ic('card',18)}Картой или по СБП</button>`:''}
-  <p class="muted" style="font-size:12px;text-align:center;margin:12px 0 0">Сборы для Газы — отдельно, напрямую в фонды, во вкладке «Сборы».</p>`); }
+function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
+
+
+
+
 function nameSheet(i){ const n=ASMA[i]; sheet(`<div class="col" style="align-items:center;text-align:center;gap:8px;padding:8px 0 4px">
   <span class="muted" style="font-size:12px;letter-spacing:.12em">${i+1} ИЗ 99</span><span style="font-family:var(--ar);font-size:52px;line-height:1.5;direction:rtl">${n[0]}</span>
   <span class="serif gold" style="font-size:30px;font-weight:600">${esc(n[1])}</span><span style="font-size:16px;line-height:1.45">${esc(n[2])}</span></div>
@@ -1546,13 +1749,13 @@ function closeSheet(force){ const sh=document.getElementById('sheet'); if(!sh.cl
   shT=setTimeout(()=>{ sh.classList.remove('open','closing'); const sb=sh.querySelector('.sb'); sb.style.transform=''; sb.style.transition=''; sh.querySelector('.sc').style.opacity=''; },230); if(AddMap){ try{AddMap.remove()}catch(e){} AddMap=null; } if(LMap){ try{LMap.remove()}catch(e){} LMap=null; mMe=null; mLine=null; } }
 const feat=(i,t,s)=>`<div class="feat"><span class="ico">${ic(i,18)}</span><div class="col" style="text-align:left"><b style="font-size:14px">${t}</b><span class="muted" style="font-size:12px">${s}</span></div></div>`;
 function paywall(){ supportSheet(); }
-function keySheet(){
-  sheet(`<h2 class="h1" style="margin-bottom:6px">Активировать ключ</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Ключ приходит в боте после оплаты по СБП.</p>
-  <form data-f="key"><label for="kin" class="sr">Ключ</label><input id="kin" class="inp key" placeholder="NAMAZ-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="15"><div class="err" id="kerr"></div><button class="btn gold" type="submit" style="margin-top:6px">Активировать</button></form>`);
-  setTimeout(()=>{ const i=document.getElementById('kin'); if(i) i.focus(); },250);
-}
+
+
+
+
+
 function celebrate(){ const w=document.createElement('div'); w.className='celebrate'; let h='<b>Спасибо!</b>'; for(let i=0;i<40;i++){ h+=`<i style="left:${Math.random()*100}%;--dx:${(Math.random()*80-40).toFixed(0)}px;animation-delay:${(Math.random()*.6).toFixed(2)}s;width:${(4+Math.random()*6).toFixed(0)}px;height:${(4+Math.random()*6).toFixed(0)}px;opacity:${(.5+Math.random()*.5).toFixed(2)}"></i>`; } w.innerHTML=h; document.body.appendChild(w); snd('ok'); hap('ok'); setTimeout(()=>w.remove(),3000); }
-function grantPro(days){ S.pro=true; const base=S.proUntil&&S.proUntil>Date.now()?S.proUntil:Date.now(); S.proUntil=base+days*864e5; S.celebrate=true; save(); closeSheet(); go('gaza'); toast('PRO открыт · спасибо за помощь'); }
+
 function cityList(q){ q=(q||'').trim().toLowerCase(); return Object.entries(CITIES).filter(([k,c])=>!q||c.ru.toLowerCase().includes(q)).map(([k,c])=>`<button class="li" data-a="setCity" data-v="${k}"><span class="t">${c.ru}</span><span class="s">UTC+${c.tz}</span>${S.city===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')||`<div class="li"><span class="muted" style="font-size:14px">Нет в списке — найди адрес на карте</span></div>`; }
 function citySheet(){
   sheet(`<h2 class="h1" style="margin-bottom:14px">Город</h2>
@@ -1609,6 +1812,7 @@ function customSheet(){ sheet(`<h2 class="h1" style="margin-bottom:14px">Сво�
 /* ---------- действия ---------- */
 let applyTimes=true;
 const A={
+ account:()=>accountSheet(),
  tab:v=>go(v), back:()=>pop(), push:v=>push(v), closeSheet,
  sunTog:v=>{ const k=pday().key; S.sun=S.sun||{}; const d=S.sun[k]=S.sun[k]||{}; if(d[v]) delete d[v]; else d[v]=1; save(); softRender(); if(d[v]){ const st=sunStat(); if(st.md===st.m){ snd('done'); hap('ok'); fxBurst(innerWidth/2,innerHeight/3,14,true); } else { snd('mark2'); hap('light'); } } else snd('toggleOff'); },
  wSheet:()=>wSheet(),
@@ -1619,51 +1823,28 @@ const A={
  drawer:()=>openDrawer(), drawerX:()=>closeDrawer(),
  dsec:v=>{ const i=+v; dOpen=(dOpen===i||(dOpen==null&&document.querySelector('#drawer .dacc.open')?.dataset.i==v))?-1:i; document.querySelectorAll('#drawer .dacc').forEach(d=>{ const on=+d.dataset.i===dOpen; d.classList.toggle('open',on); d.querySelector('.dah').setAttribute('aria-expanded',on); }); hap('select'); snd('tap'); },
  dgo:v=>{ closeDrawer(); setTimeout(()=>{ const [k,x]=String(v).split(':');
-   if(k==='tab') go(x); else if(k==='sub'){ tab='home'; stack=[]; push(x); } else if(v==='support') supportSheet(); else if(v==='sounds') soundSheet(); else if(v==='share') A.share(); else if(v==='shareTimes') shareTimes(); else if(v==='shareDay') shareDay(); else if(v==='privacy') openExt('https://namaz-treker.netlify.app/privacy.html'); else if(v==='feedback') feedbackSheet(); else if(v==='testersChat') A.testersChat(); },120); },
- share:v=>{ S.flags=S.flags||{}; S.flags.share=1; save(); shareApp(v==='gaza'?'Я помогаю Газе через проверенные фонды — присоединяйся. А ещё тут время намаза, азан и кибла, бесплатно:':null); },
- gzLog:()=>{ sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:12px"><span class="gold">${ic('heart',34,1.6)}</span><h2 class="h1">Ты помог Газе</h2><span class="muted" style="font-size:14px">Запиши сумму, если хочешь видеть свой вклад. Это видишь только ты.</span></div>
-   <input id="gzSum" class="inp" type="number" inputmode="numeric" min="0" placeholder="Сумма, ₽ (можно пропустить)"><div class="chips" style="margin:10px 0 4px">${[300,500,1000,3000].map(n=>`<button class="chip" data-a="gzPick" data-v="${n}">${fmtNum(n)} ₽</button>`).join('')}</div>
-   <button class="btn gold" data-a="gzSave" style="margin-top:10px">${ic('check',18,2.2)}Записать</button>`); },
- gzPick:v=>{ const i=document.getElementById('gzSum'); if(i) i.value=v; hap('select'); },
- gzSave:()=>{ const v=Math.max(0,Math.min(1e7,+(document.getElementById('gzSum').value||0)||0)); S.gz=S.gz||{n:0,sum:0}; S.gz.n++; S.gz.sum+=Math.round(v); S.gz.last=Date.now(); save(); closeSheet(); render(); setTimeout(celebrate,200); },
- sounds:()=>soundSheet(),
- sndTry:()=>{ if(!S.sound){ toast('Сначала включи звуки'); return; } unlockAudio(); ['tap','toggle','mark2','done'].forEach((k,i)=>setTimeout(()=>snd(k),150+i*420)); },
- testersChat:()=>{ if(tg&&tgv('6.1')){ try{ tg.openTelegramLink(CONFIG.testersChat); return; }catch(e){} } openExt(CONFIG.testersChat); },
+   if(k==='tab') go(x); else if(k==='sub'){ tab='home'; stack=[]; push(x); } else if(v==='support') supportSheet(); else if(v==='share') A.share(); else if(v==='shareTimes') shareTimes(); else if(v==='shareDay') A.shareDay(); else if(v==='privacy') showDocument('privacy.html'); else if(v==='feedback') feedbackSheet();  },120); },
+ share:v=>{ S.flags=S.flags||{}; S.flags.share=1; save(); shareApp(null); },
+
  notifHide:()=>{ S.notifHide=1; save(); render(); },
- betaChk:(v,el)=>{ betaChecked=!betaChecked; const c=document.getElementById('betaChk'), b=document.getElementById('betaGo'); if(c) c.classList.toggle('on',betaChecked); if(b) b.disabled=!betaChecked; hap('select'); snd(betaChecked?'toggle':'toggleOff'); },
- betaAccept:()=>{ if(!betaChecked) return; S.betaOK={v:CONFIG.docsV,ts:Date.now()}; S.seenV=APPV; save();
-   if(tg&&tg.initData&&CONFIG.apiUrl) fetch(API()+'/consent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,docs:CONFIG.docsV,adult:true})}).catch(()=>{});
+ vault:()=>backupSheet(),
+ acceptTerms:()=>{ if(!checksDone()) return; S.agreements={v:CONFIG.docsV,ts:Date.now(),adult:true,terms:true,privacyRead:true}; S.seenV=APPV; save();
+
    closeSheet(true); snd('done'); hap('ok'); setTimeout(()=>{ fxBurst(innerWidth/2,innerHeight/2,16,true); if(!S.onboarded) setTimeout(()=>madhabSheet(true),500); },260); },
- doc:v=>openExt(DOCS(v)),
+ doc:v=>showDocument(v),
  feedback:v=>feedbackSheet(v),
- fbKind:v=>{ fbKind=v; document.querySelectorAll('[data-a="fbKind"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); hap('select'); snd('select'); },
- fbSend:()=>{ const t=(document.getElementById('fbText').value||'').trim(), err=document.getElementById('fbErr'); if(t.length<3){ err.textContent='Напиши хотя бы пару слов'; hap('warn'); return; }
-   if(!tg||!tg.initData){ if(NATIVE){ openExt('https://t.me/Namaztreker_bot?text='+encodeURIComponent('['+(fbKind||'отзыв')+' · Android '+APPV+'] '+t+(fbKind==='bug'&&errBrief(2,400)?'\n\nОшибки:\n'+errBrief(2,400):''))); closeSheet(); return; } err.textContent='Отправить можно из Telegram-версии'; return; } err.textContent='Отправляю…';
-   const meta={v:APPV,screen:stack.length?stack[stack.length-1]:tab,dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0]+(tg.platform?' · '+tg.platform:''),theme:curTheme,city:placeShort()}; const er=errBrief(5); if(er) meta.errors=er;
-   fetch(API()+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,text:t,kind:fbKind,meta})}).then(r=>r.json()).then(d=>{
-     if(!d.ok){ err.textContent=d.error==='limit'?'Сегодня уже много сообщений — продолжи завтра':'Не получилось отправить, попробуй ещё раз'; return; }
-     closeSheet(); snd('ok'); hap('ok'); toast('Спасибо! Сообщение получено'); }).catch(()=>{ err.textContent='Нет связи. Попробуй ещё раз'; }); },
- tbFull:()=>tbFull(), shareDay:()=>shareDay(), shareTimes:()=>shareTimes(),
+
+
+
+
+
+
+
+ tbFull:()=>tbFull(), shareDay:()=>sheet(`<h2>Поделиться днём?</h2><p>На карточке видны личные отметки и серия. Отправляйте её только тем, кому доверяете.</p><button class="btn gold" data-a="sendDayOnce">Подготовить карточку</button><button class="btn ghost" data-a="cancelDay">Отмена</button>`), sendDayOnce:()=>{closeSheet();shareDay();},cancelDay:()=>closeSheet(), shareTimes:()=>shareTimes(),
  fastToday:(v,el)=>{ const k=today().key; S.fast.log=S.fast.log||{}; if(S.fast.log[k]) delete S.fast.log[k]; else S.fast.log[k]=1; save(); render(); if(S.fast.log[k]){ snd('mark2'); hap('medium'); const sw=document.querySelector('[data-a="fastToday"] .switch'); if(sw) fxAt(sw,10); } else { snd('toggleOff'); hap('light'); } },
  fastQada:(v,el)=>{ S.fast.qada=Math.max(0,(S.fast.qada||0)+(+el.dataset.d)); save(); render(); hap('light'); snd(+el.dataset.d<0?'mark2':'tap'); },
- gzDonate:v=>gzDonateSheet(v),
- gzFund:v=>{ gzSel.fund=v; document.querySelectorAll('[data-a="gzFund"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); hap('select'); snd('select'); },
- gzAmt:v=>{ gzSel.amount=+v; const i=document.getElementById('gzSum'); if(i) i.value=''; document.querySelectorAll('[data-a="gzAmt"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); hap('select'); snd('select'); },
- gzAnon:()=>{ gzSel.anon=!gzSel.anon; const sw=document.getElementById('gzAnonSw'); if(sw) sw.classList.toggle('on',gzSel.anon); hap('light'); snd('toggle'); },
- gzGo:async()=>{ if(CONFIG.beta){ closeSheet(); setTimeout(betaPaySheet,260); return; } const i=document.getElementById('gzSum'), own=Math.round(+(i&&i.value)||0), amount=own>=10?own:gzSel.amount, f=CONFIG.funds.find(x=>x.id===gzSel.fund)||CONFIG.funds[0];
-   const btn=document.querySelector('[data-a="gzGo"]'); if(btn){ btn.disabled=true; btn.innerHTML='Открываю оплату…'; }
-   try{ const r=await fetch(API()+'/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fund:f.id,amount,anon:gzSel.anon,initData:tg&&tg.initData||''})}); const d=await r.json();
-     if(d.ok&&d.url){ S.gzPending={fund:f.id,amount,ts:Date.now(),pid:d.id}; save(); closeSheet(); hap('medium'); openExt(d.url); return; } }catch(e){}
-   S.gzPending={fund:f.id,amount,ts:Date.now(),ext:true}; save(); closeSheet(); hap('medium'); openExt(f.url); },
- gzYes:()=>{ const v=Math.round(+(document.getElementById('gzSum').value||0)); if(!(v>=10)){ toast('Укажи сумму — от 10 ₽'); hap('warn'); return; } gzPersonal(Math.min(v,1000000)); },
- gzNo:()=>{ S.gzPending=null; save(); closeSheet(); },
  homeScreen:()=>{ try{ tg.addToHomeScreen(); }catch(e){ toast('Не получилось — обнови Telegram'); } },
  pro:v=>push(v), paywall:()=>supportSheet(), support:()=>{ if(NATIVE) return; supportSheet(); hap('select'); },
- openFund:v=>{ const f=CONFIG.funds[+v]; if(!f) return; hap('medium'); openExt(f.url); },
- donateLink:()=>{ if(CONFIG.beta){ betaPaySheet(); return; } openExt(CONFIG.donateUrl); },
- donateStars:v=>{ if(CONFIG.beta){ betaPaySheet(); return; } const n=+v; if(!tg||!tgv('6.1')){ openExt('https://t.me/Namaztreker_bot?start=donate_'+n); return; } toast('Открываю оплату…');
-   fetch(CONFIG.apiUrl+'/invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,stars:n})}).then(r=>r.json()).then(d=>{ if(!d.link) throw 0;
-     tg.openInvoice(d.link,st=>{ if(st==='paid'){ closeSheet(); celebrate(); toast('Джазакаллаху хайран! Спасибо за поддержку'); hap('ok'); } }); }).catch(()=>toast('Не получилось открыть оплату, попробуй позже')); },
  adhanPlay:v=>{ if(ADH.id===v){ adhanStop(); render(); } else adhanPlay(v); hap('light'); },
  adhanStop:()=>{ adhanStop(); render(); },
  adhanVoice:v=>{ S.adhan.voice=v; save(); render(); hap('select'); snd('toggle'); },
@@ -1802,20 +1983,13 @@ const A={
  uiToggle:v=>{ S.ui[v]=!S.ui[v]; save(); render(); snd('toggle'); hap('light'); },
  setLite:(v,el)=>{ S.ui.lite=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=['auto','on','off'].indexOf(v); sg.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); }); } hap('select'); snd('toggle'); setTimeout(()=>{ applyStyle(); softRender(); },220); },
  uiStyle:()=>{ S.ui.style=(S.ui.style||'glass')==='glass'?'classic':'glass'; save(); themeReveal(()=>{ applyStyle(); },null,()=>render()); snd('toggle'); hap('light'); },
- beadSheet:()=>sheet(`<h2 class="h1" style="margin-bottom:6px">Звук чёток</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Нажми, чтобы послушать</p><div class="list">${Object.entries(BEAD_SOUNDS).map(([k,l])=>`<button class="li" data-a="setBead" data-v="${k}"><span class="t">${l}</span>${S.beadSnd===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}</div>`),
- setBead:v=>{ S.beadSnd=v; save(); A.beadSheet(); snd('bead'); hap('light'); render(); },
- testSound:()=>{ unlockAudio(); const was=S.sound; S.sound=true; setTimeout(()=>{ snd('bead'); setTimeout(()=>snd('bead'),220); setTimeout(()=>snd('done'),480); S.sound=was;
-   const st=AC?AC.state:'нет Web Audio', n=Object.values(BUF).filter(Boolean).length;
-   toast(st==='running'&&n?'Звук работает. Не слышно — проверь беззвучный режим и громкость':'Звук запускается через запасной режим ('+st+', '+n+'/'+Object.keys(SOUNDS).length+')'); },120); hap('light'); },
- toggle:v=>{ S[v]=!S[v]; save(); document.querySelectorAll(`#sheet [data-a="toggle"][data-v="${v}"] .switch`).forEach(x=>x.classList.toggle('on',!!S[v])); if(v==='autoNight'){ const want=nightTheme(); if(want!==curTheme){ const sw=document.querySelector('[data-a="toggle"][data-v="autoNight"] .switch'); if(sw) sw.classList.toggle('on',S.autoNight); themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },null,()=>render()); snd('toggle'); hap('light'); return; } } render(); if(v==='soundSilent'){ setSession(); } if(v==='sound'&&S.sound) snd('bead'); else snd('toggle'); if(v==='vibro'&&S.vibro) hap('medium'); if(v==='demo'){ applyTheme(themeFor()); render(); toast(S.demo?'Демо PRO включено':'Демо PRO выключено'); } },
- nudge:v=>{ const f=friends()[+v]; hap('medium'); snd('tap'); if(!CONFIG.apiUrl){ toast('Демо: '+f.name+' получил бы мягкое напоминание'); return; } fetch(CONFIG.apiUrl.replace(/\/$/,'')+'/nudge',{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':tg?tg.initData:''},body:JSON.stringify({to:f.id})}).then(()=>toast('Напоминание отправлено')).catch(()=>toast('Не получилось отправить')); },
+ toggle:v=>{ S[v]=!S[v]; save(); document.querySelectorAll(`#sheet [data-a="toggle"][data-v="${v}"] .switch`).forEach(x=>x.classList.toggle('on',!!S[v])); if(v==='autoNight'){ const want=nightTheme(); if(want!==curTheme){ const sw=document.querySelector('[data-a="toggle"][data-v="autoNight"] .switch'); if(sw) sw.classList.toggle('on',S.autoNight); themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },null,()=>render()); snd('toggle'); hap('light'); return; } } render(); if(v==='sound'&&!S.sound) stopUI(); else snd(S[v]?'toggle':'toggleOff'); if(v==='vibro'&&S.vibro) hap('medium');  },
+
  invite:()=>{ const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.id:'';
    const link=CONFIG.botAppUrl?CONFIG.botAppUrl+(uid?'?startapp=ref_'+uid:''):location.href.split('#')[0];
-   const text='Ас-саляму алейкум! Давай держать намаз вместе — приложение «'+CONFIG.appName+'». '+CONFIG.fundShare+'% дохода идёт на помощь Газе.';
+   const text='Ас-саляму алейкум! Давай держать намаз вместе с Mihrab. Бесплатно и без рекламы.';
    const share='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text);
    if(tgv('6.1')) tg.openTelegramLink(share); else if(navigator.share) navigator.share({title:CONFIG.appName,text,url:link}).catch(()=>{}); else window.open(share,'_blank'); hap('medium'); },
- payStars:()=>{ if(tgv('6.1')&&CONFIG.invoiceUrl){ tg.openInvoice(CONFIG.invoiceUrl,st=>{ if(st==='paid') grantPro(30); else if(st==='failed') toast('Оплата не прошла'); }); return; } toast('Демо: оплата звёздами прошла'); setTimeout(()=>grantPro(30),600); },
- paySbp:()=>{ if(CONFIG.sbpBotUrl){ if(tgv('6.1')&&CONFIG.sbpBotUrl.startsWith('https://t.me/')) tg.openTelegramLink(CONFIG.sbpBotUrl); else if(tg) tg.openLink(CONFIG.sbpBotUrl); else window.open(CONFIG.sbpBotUrl,'_blank'); } else { toast('Демо: бот выдал бы ключ после оплаты'); setTimeout(keySheet,700); } }
 };
 const FORMS={
  offset:()=>{
@@ -1826,16 +2000,16 @@ const FORMS={
    if(Math.abs(minutes)>180){ toast('Разница больше 3 часов. Проверь город и время'); return; }
    applyOffset(id,minutes);
  },
- key:()=>{ const i=document.getElementById('kin'), e=document.getElementById('kerr'), v=(i.value||'').trim().toUpperCase();
-   if(!v){ e.textContent='Введи ключ'; hap('warn'); return; } if(!/^NAMAZ-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(v)){ e.textContent='Формат ключа: NAMAZ-XXXX-XXXX'; hap('warn'); return; }
-   // В рабочей версии ключ проверяет сервер бота (CONFIG.apiUrl). Сейчас демо: принимается любой ключ верного формата.
-   grantPro(30); },
+
+
+
+
  custom:()=>{ const v=(document.getElementById('cz').value||'').trim(); if(!v){ document.getElementById('czerr').textContent='Введи название зикра'; hap('warn'); return; }
    S.tasbih.custom.push({ru:v,n:0}); S.tasbih.customSel=S.tasbih.custom.length-1; S.tasbih.n=0; save(); closeSheet(); render(); },
  addr:()=>addrSearch(false)
 };
 const FX_TOGGLE=new Set(['toggle','uiToggle','remToggle','notify','natNotif','natExact','adhanApp','fajrAfasy','travel','toggleApply']);
-const FX_PICK=new Set(['fastQada','setCity','setMadhab','setMethod','setTheme','setHero','setBead','adhanVoice','target','useCustom','useStd','setSpack','addKind','gzPick','gzAmt','gzFund','mqF','zkTab','zk','tbReset']);
+const FX_PICK=new Set(['fastQada','setCity','setMadhab','setMethod','setTheme','setHero','adhanVoice','target','useCustom','useStd','addKind','gzPick','gzAmt','gzFund','mqF','zkTab','zk','tbReset']);
 function afterFx(a,v,r,d){ const x=r.left+r.width/2, y=r.top+r.height/2;
   if(FX_TOGGLE.has(a)){ const n=document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${v}"]`:''} .switch`); if(n&&n.classList.contains('on')) fxBurst(x,y,8); else fxRing(x,y); }
   else if(FX_PICK.has(a)) fxRing(x,y);
@@ -1852,7 +2026,7 @@ const TB={drag:false,id:null,x0:0,t:null,hov:-1};
     const cur=TABS.findIndex(t=>t[0]===tab);
     if(cancel||i<0){ fabTo(inn(),cur); return; }
     if(TABS[i][0]===tab){ fabTo(inn(),cur); if(!wasDrag) go(tab); return; }
-    closeDrawer(); go(TABS[i][0]); };
+    closeDrawer(); go(TABS[i][0],wasDrag); };
   tb.addEventListener('pointerdown',e=>{ const b=e.target.closest('button[data-a="tab"]'); if(!b||(e.pointerType==='mouse'&&e.button!==0)||TB.id!=null) return; e.preventDefault();
     TB.id=e.pointerId; TB.x0=e.clientX; TB.drag=false; TB.hov=-1; try{ tb.setPointerCapture(e.pointerId); }catch(_){}
     const i=idxAt(e.clientX); hover(i); const f=inn().querySelector('.tfab'); if(f&&TABS[i][0]!==tab){ f.style.transform=`translate3d(${tabX(inn(),i)}px,0,0)`; }
@@ -2173,9 +2347,9 @@ const TOUR=[
  ['.tr','Отмечай намазы','Нажми на кружок, когда помолился. Пять из пяти — и растёт серия дней.'],
  ['[data-a="city"]','Твой город','Нажми, чтобы сменить место или включить точный GPS. Время считается для твоих координат.'],
  ['#wAddBtn','Собери главную','Через «+» добавь календарь, сунна-намазы, расписание на завтра и другое.'],
- ['#tabs','Внизу — главное','Азкары, тасбих, сборы и профиль — в одно касание.']];
+ ['#tabs','Внизу — главное','Азкары, тасбих, Коран и профиль — в одно касание.']];
 let tourI=-1;
-function maybeTour(){ if(S.tourDone||tourI>=0||tab!=='home'||stack.length) return; if(S.seenV!==APPV) return; if(CONFIG.beta&&!(S.betaOK&&S.betaOK.v===CONFIG.docsV)) return; if(!S.onboarded) return;
+function maybeTour(){ if(S.tourDone||tourI>=0||tab!=='home'||stack.length) return; if(S.seenV!==APPV) return; if(!(S.agreements&&S.agreements.v===CONFIG.docsV)) return; if(!S.onboarded) return;
   if(document.getElementById('sheet').classList.contains('open')||document.getElementById('drawer').classList.contains('open')) return; tourStart(); }
 function tourStart(){ closeDrawer(); if(tab!=='home'||stack.length){ go_t('home'); } window.scrollTo(0,0); tourI=0; const o=document.createElement('div'); o.id='tour'; o.innerHTML='<div class="spot"></div><div class="tip" role="dialog" aria-live="polite"></div>'; document.body.appendChild(o);
   o.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); if(e.target.closest('.skip')){ tourEnd(); return; } tourNext(); }); setTimeout(tourShow,60); }
@@ -2213,7 +2387,7 @@ function themeFor(){ const m=S.mode||'auto', d=THEMES[S.dayTheme]?S.dayTheme:'wh
 const nightTheme=themeFor;
 function syncNight(pt,instant){ const want=nightTheme(); if(want!==curTheme){ if(instant||!lastVK){ applyTheme(want); try{ applyTgColors(); }catch(e){} return; } themeReveal(()=>{ applyTheme(want); try{ applyTgColors(); }catch(e){} },pt||{x:innerWidth/2,y:0},()=>{ if(tab==='home'&&!stack.length) paintSky(); }); } }
 // отметки, сделанные кнопкой «✅ Совершил» под азаном от бота
-let mkPullT=-1e9; function marksPull(idata){ const id=idata||(tg&&tg.initData); if(!id||mono()-mkPullT<20e3) return; mkPullT=mono();
+let mkPullT=-1e9; function marksPull(idata){ if(!CONFIG.apiUrl)return; const id=idata||(tg&&tg.initData); if(!id||mono()-mkPullT<20e3) return; mkPullT=mono();
   fetch(API()+'/marks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:id})}).then(r=>r.ok?r.json():null).then(d=>{ if(!d||!d.marks) return; const got=[];
     for(const k in d.marks){ if(!/^\d{4}-\d\d-\d\d$/.test(k)) continue; for(const id in d.marks[k]){ if(!PR.some(p=>p.id===id)) continue; const L=S.log[k]=S.log[k]||{}; if(!L[id]){ L[id]=true; got.push(PR.find(p=>p.id===id).ru); } } }
     if(got.length){ save(); softRender(); toast('Из Telegram отмечено: '+got.join(', ')); } }).catch(()=>{}); }
@@ -2221,7 +2395,6 @@ let mkPullT=-1e9; function marksPull(idata){ const id=idata||(tg&&tg.initData); 
 function resumeApp(){
   if(document.hidden) return;
   marksPull();
-  if(S.gzPending) setTimeout(gzResume,500);
   try{ syncNight(null,true); render(); }catch(e){ errLog(e,'resume'); }
 }
 function tick(){ try{ adhanCheck(); if(!document.hidden) syncNight(); }catch(e){ errLog(e,'tick'); } if(document.hidden||tab!=='home'||stack.length) return; const np=nextPrayer(), n=document.getElementById('np-name'); if(!n) return;
@@ -2240,16 +2413,17 @@ function weakDevice(){ try{ const m=navigator.deviceMemory, c=navigator.hardware
 function liteOn(){ const v=S.ui.lite||'auto'; return v==='on'||(v==='auto'&&weakDevice()); }
 function applyStyle(){ document.body.classList.toggle('lite',liteOn()); const g=(S.ui.style||'glass')==='glass'; document.body.classList.toggle('hs-glass',g); document.body.classList.toggle('hs-arT',g); }
 function init(){ applyStyle();
-  applyTheme(themeFor()); setSession();
-  if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes(); if(tgv('8.0')) tg.onEvent('activated',()=>setTimeout(gzResume,400)); }catch(e){ errLog(e,'tgInit'); } cloudPull(); }
+  applyTheme(themeFor());
+  if(tg){ try{ tg.ready(); tg.expand(); if(tgv('6.1')){ applyTgColors(); tg.BackButton.onClick(()=>{ const modal=document.querySelector('dialog[open]'); if(modal){modal.close();return;}  if(document.getElementById('sheet').classList.contains('locked')) return; if(document.getElementById('drawer').classList.contains('open')) closeDrawer(); else if(document.getElementById('sheet').classList.contains('open')) closeSheet(); else pop(); }); }  if(tgv('7.7')) tg.disableVerticalSwipes();  }catch(e){ errLog(e,'tgInit'); } }
   if(S.pro&&S.proUntil&&S.proUntil<Date.now()){ S.pro=false; save(); }
   syncNight(null,true); render(); if(NATIVE) applyTheme(curTheme);
   if(!NATIVE&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); setTimeout(checkAch,1500); (window.requestIdleCallback||(f=>setTimeout(f,2500)))(()=>{ try{ const dp=document.querySelector('#drawer .dp'); if(dp&&!document.getElementById('drawer').classList.contains('open')&&!dp._h){ const h=drawerHTML(); dp.innerHTML=h; dp._h=h; } }catch(e){ errLog(e,'drawerWarm'); } },{timeout:4000}); setInterval(tick,15000); setTimeout(()=>syncServer(true),1500); setTimeout(()=>marksPull(),1200); if(NATIVE){ setTimeout(()=>nativeSchedule(true).catch(()=>{}),1200); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) nativeSchedule(true).catch(()=>{}); }); }
   document.addEventListener('visibilitychange',resumeApp);
   try{ const go=new URLSearchParams(location.search).get('go')||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
-    if(go==='azkar-morning'||go==='azkar-evening'){ zkTab=go==='azkar-morning'?'morning':'evening'; go_t('azkar'); } else if(go==='gaza') go_t('gaza'); }catch(e){ errLog(e,'startParam'); }
-  if(CONFIG.beta&&!(S.betaOK&&S.betaOK.v===CONFIG.docsV)) setTimeout(betaSheet,400);
+    if(go==='azkar-morning'||go==='azkar-evening'){ zkTab=go==='azkar-morning'?'morning':'evening'; go_t('azkar'); }  }catch(e){ errLog(e,'startParam'); }
+  if(!(S.agreements&&S.agreements.v===CONFIG.docsV)) setTimeout(welcomeSheet,400);
   else if(!S.onboarded){ S.seenV=APPV; setTimeout(()=>madhabSheet(true),400); }
   else if(S.seenV!==APPV) setTimeout(whatsNew,900);
 }
 init();
+initAccounts();

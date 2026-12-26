@@ -1,7 +1,8 @@
 {
   "name": "namaz-android",
+  "version": "2.8.0",
   "private": true,
-  "description": "Android-обёртка «Намаза» на Capacitor. Собирается в GitHub Actions (.github/workflows/android.yml).",
+  "description": "Android-обёртка Mihrab на Capacitor. Собирается в GitHub Actions (.github/workflows/android.yml).",
   "dependencies": {
     "@capacitor/android": "~8.3.8",
     "@capacitor/app": "~8.1.2",

@@ -5,7 +5,7 @@
 // из кэша должна найти свой скрипт. Поэтому имя app.js не меняется никогда, а ?v=… отсекает старый кэш.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
-const ORDER = ['errlog', 'calc', 'config', 'state', 'sound', 'core', 'screens', 'more', 'actions', 'quran', 'extras', 'start'];
+const ORDER = ['errlog', 'calc', 'config', 'state', 'backup', 'account', 'sound', 'core', 'screens', 'more', 'actions', 'quran', 'extras', 'start'];
 const head = '/* СОБРАНО из папки js/ командой `node tools/build.js` — не правь этот файл вручную, правь js/. */\n';
 const body = ORDER.map(n => fs.readFileSync(path.join(ROOT, 'js', n + '.js'), 'utf8')
   .replace(/^if\(typeof module!=='undefined'\).*\n?/m, '')   // экспорт для тестов в браузере не нужен

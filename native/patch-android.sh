@@ -25,6 +25,15 @@ s=s.replace("</manifest>",add+"</manifest>")
 # точную геопозицию явно убираем, даже если её добавит плагин
 if 'xmlns:tools' not in s: s=s.replace('<manifest ','<manifest xmlns:tools="http://schemas.android.com/tools" ',1)
 s=s.replace("</manifest>",'    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />\n</manifest>')
+link = """<intent-filter>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="io.github.siriussa.mihrab" android:host="auth" android:path="/callback" />
+</intent-filter>"""
+if 'android:host="auth"' not in s:
+    assert '</activity>' in s
+    s=s.replace('</activity>',link+'</activity>',1)
 open(p,"w").write(s)
 PY
 

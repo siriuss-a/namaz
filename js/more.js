@@ -1,4 +1,4 @@
-/* ---------- PRO-экраны и подэкраны ---------- */
+/* Дополнительные экраны */
 const SUB={
 safar(){ const m=SAFAR[mdh()];
   return topBar('Режим путника','по '+MADH[mdh()].g+' мазхабу')+`
@@ -46,13 +46,13 @@ ramadan(){ const ri=ramadanInfo(), T=today(), t=times(T.y,T.m,T.d), done=S.khatm
   ${isPro()?`<div class="card"><div class="between" style="margin-bottom:12px"><b>${done} из 30 джузов</b><span class="muted" style="font-size:12px">по джузу в день</span></div><div class="bar" style="margin-bottom:14px"><i style="width:${Math.round(done/30*100)}%"></i></div>
    <div class="juz">${Array.from({length:30},(_,i)=>`<button class="${S.khatm.includes(i+1)?'on':''}" data-a="juz" data-v="${i+1}" aria-pressed="${S.khatm.includes(i+1)}" aria-label="Джуз ${i+1}">${i+1}</button>`).join('')}</div></div>`
    :`<button class="list tap" data-a="paywall" style="width:100%;text-align:left"><div class="li"><span class="ico">${ic('book',18)}</span><div class="col" style="flex:1"><span class="t">План хатма</span><span class="s">30 джузов за месяц с отметками</span></div>${proBadge()}</div></button>`}`; },
-jamaat(){ const fr=friends(), demo=!CONFIG.apiUrl;
-  return topBar('Джамаат','держим намаз вместе')+`
-  ${demo?`<div class="banner"><span class="gold">${ic('sparkle',20)}</span><span class="muted" style="font-size:12px">Пример. Настоящие друзья появятся, когда подключим бота.</span></div>`:''}
-  <div class="list">${fr.map((f,i)=>`<div class="li" style="min-height:64px"><span class="av" style="margin:0">${initials(f.name)}</span><div class="col" style="flex:1"><span class="t">${esc(f.name)}</span><span class="s">${f.streak>0?f.streak+' '+plural(f.streak,'день','дня','дней')+' без пропусков':'серия прервалась'}</span></div>
-    <div class="col" style="align-items:flex-end;gap:4px"><span style="font-size:12px;font-weight:800;color:${f.today===5?'var(--gold)':'var(--muted)'}">${f.today}/5</span>${f.today<5?`<button class="chip" style="height:30px;padding:0 10px;font-size:12px" data-a="nudge" data-v="${i}">${ic('hand',14)}Напомнить</button>`:''}</div></div>`).join('')||`<div class="li"><span class="muted">Пока никого нет</span></div>`}</div>
-  <button class="btn gold" data-a="invite" style="margin-top:14px">${ic('share',18,2)}Пригласить в Telegram</button>
-  <p class="muted" style="font-size:12px;margin:14px 4px 0">Друзья видят только серию и сколько намазов отмечено сегодня — без подробностей.</p>`; },
+
+
+
+
+
+
+
 stats(){ const P=pday(), cells=[], first=Object.keys(S.log).filter(k=>doneCount(k)>0||exDay(k)).sort()[0]||P.key; let sum=0, full=0, act=0;
   // дни до начала пользования приложением не считаем пропусками
   for(let i=27;i>=0;i--){ const k=keyAdd(P.key,-i), c=doneCount(k), e=exDay(k)||k<first; if(!e){ sum+=c; act++; if(c===5) full++; } cells.push([k,c,e,k<first]); }
@@ -91,11 +91,11 @@ themes(){
     <div class="li modeli"><span class="ico">${ic('flame',18)}</span><div class="col" style="flex:1;min-width:0"><span class="t">Лёгкий режим</span><span class="s">${liteOn()?'Без размытия, быстрее':'Полное стекло'}</span></div><span class="mseg" data-i="${['auto','on','off'].indexOf(S.ui.lite||'auto')}" role="radiogroup" aria-label="Лёгкий режим" style="width:120px">${[['auto','Авто'],['on','Вкл'],['off','Выкл']].map(([k,l])=>`<button data-a="setLite" data-v="${k}" role="radio" aria-checked="${(S.ui.lite||'auto')===k}" class="${(S.ui.lite||'auto')===k?'on':''}">${l}</button>`).join('')}<i></i></span></div>
     <button class="li" data-a="uiStyle"><span class="ico">${ic('sparkle',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Стиль «Стекло»</span><span class="s">Матовые карточки в цвет темы</span></div><span class="switch ${(S.ui.style||'glass')==='glass'?'on':''}"></span></button>
     <button class="li" data-a="wSheet"><span class="ico">${ic('plus',18)}</span><div class="col" style="flex:1"><span class="t" style="font-size:14px">Виджеты на главной</span><span class="s">${S.ui.w.length?S.ui.w.length+' добавлено':'ничего не добавлено'}</span></div><span class="chev">${ic('chev',16)}</span></button>
-    ${[['quick','Кнопки «После намаза» и «Кибла»'],['jamaat','Блок «Джамаат»'],['labels','Подписи в нижнем меню']].map(([k,l])=>`<button class="li" data-a="uiToggle" data-v="${k}"><span class="t" style="font-size:14px">${l}</span><span class="switch ${S.ui[k]?'on':''}"></span></button>`).join('')}
+    ${[['quick','Кнопки «После намаза» и «Кибла»'],['labels','Подписи в нижнем меню']].map(([k,l])=>`<button class="li" data-a="uiToggle" data-v="${k}"><span class="t" style="font-size:14px">${l}</span><span class="switch ${S.ui[k]?'on':''}"></span></button>`).join('')}
   </div>`; },
 remind(){ return SUB.adhan(); },
 adhan(){ const playing=ADH.id;
-  return topBar('Азан и уведомления',NATIVE?'голос и уведомления':'голос, напоминания, бот')+`
+  return topBar('Азан и уведомления',NATIVE?'голос и уведомления':'голос и напоминания')+`
   <div class="h2" style="margin-top:6px">Голос азана</div>
   <div class="list">${ADHANS.map(a=>`<div class="li" style="gap:10px">
     <button class="playb ${playing===a.id?'on':''}" data-a="adhanPlay" data-v="${a.id}" aria-label="${playing===a.id?'Остановить':'Послушать'} ${esc(a.ru)}">${ic(playing===a.id?'stop':'play',16,2.2)}</button>
@@ -106,17 +106,17 @@ adhan(){ const playing=ADH.id;
     <button class="li" data-a="adhanApp"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Азан в приложении</span><span class="s">Звучит, когда приложение открыто</span></div><span class="switch ${S.adhan.app?'on':''}"></span></button>
     ${NATIVE?`<button class="li" data-a="natNotif"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан в уведомлениях</span><span class="s">Звучит, даже когда приложение закрыто</span></div><span class="switch ${S.nativeNotif!==false?'on':''}"></span></button>
     <button class="li" data-a="natExact"><span class="ico">${ic('clock',18)}</span><div class="col" style="flex:1"><span class="t">Точное время</span><span class="s">Разреши «Будильники», чтобы азан не опаздывал</span></div><span class="chev">${ic('chev',16)}</span></button>`
-    :`<button class="li" data-a="notify"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан от бота в Telegram</span><span class="s">Сообщение с азаном в начале намаза</span></div><span class="switch ${S.notify?'on':''}"></span></button>`}
+    :''}
   </div>
-  ${tg&&tg.initData?`<div class="h2">Напоминания от бота</div><div class="list">
-    <button class="li" data-a="toggle" data-v="az"><span class="ico">${ic('book',18)}</span><div class="col" style="flex:1"><span class="t">Утренние и вечерние азкары</span><span class="s">После восхода и после Асра</span></div><span class="switch ${S.az?'on':''}"></span></button>
-    <button class="li" data-a="toggle" data-v="fri"><span class="ico">${ic('crescent',18)}</span><div class="col" style="flex:1"><span class="t">Джума</span><span class="s">Сура аль-Кахф, салават и садака — в пятницу утром</span></div><span class="switch ${S.fri?'on':''}"></span></button></div>`:''}
+
+
+
   <div class="h2">Для каких намазов</div>
   <div class="list">${PR.map(p=>`<button class="li" data-a="remToggle" data-v="${p.id}"><span class="t">${p.ru}</span><span class="s">${hm(times(today().y,today().m,today().d)[p.id])}</span><span class="switch im ${S.remind.on[p.id]?'on':''}"></span></button>`).join('')}</div>
   <div class="h2">Напомнить заранее</div>
   <div class="chips" style="justify-content:flex-start">${[0,5,10,15,30].map(n=>`<button class="chip ${S.remind.before===n?'on':''}" data-a="remBefore" data-v="${n}">${n===0?'Только азан':'за '+n+' мин'}</button>`).join('')}</div>
-  <p class="muted" style="font-size:12px;margin:16px 4px 0;line-height:1.45">${NATIVE?'Азан приходит уведомлением с выбранным голосом на 7 дней вперёд и обновляется, когда открываешь приложение. Громкость — как у уведомлений телефона.':'Telegram не даёт мини-приложениям звучать в фоне, поэтому, когда оно закрыто, азан приходит сообщением от бота: уведомление со звуком Telegram, азан — по нажатию.'}</p>
-  <p class="muted" style="font-size:11px;margin:10px 4px 0;line-height:1.45">Записи: Internet Archive, отмечены как общественное достояние.</p>`; },
+  <p class="muted" style="font-size:12px;margin:16px 4px 0;line-height:1.45">${NATIVE?'Азан приходит уведомлением с выбранным голосом на 7 дней вперёд и обновляется, когда открываешь приложение. Громкость — как у уведомлений телефона.':'В веб-версии азан работает только при открытом приложении. Настройки старого бота здесь не изменяются.'}</p>
+  <p class="muted" style="font-size:11px;margin-top:10px">Сведения о записях — в разделе «Источники».</p>`; },
 names(){
   return topBar('99 имён Аллаха','Аль-Асма уль-Хусна')+`
   <p class="muted" style="font-size:13px;margin:4px 2px 14px;line-height:1.45">«У Аллаха девяносто девять имён… кто запомнит их, войдёт в Рай» (аль-Бухари, Муслим).</p>
@@ -158,7 +158,7 @@ mosques(){
     <button class="back" data-a="mqGeo" aria-label="Где я сейчас" style="position:absolute;right:10px;bottom:10px;z-index:500;background:var(--bg2)">${ic('locate',20)}</button></div>
   <div class="between" style="margin:12px 2px 10px"><span class="muted" style="font-size:13px" id="mqhead">${mqHead()}</span><button class="chip" data-a="mqRadius" style="height:32px">${ic('map',15)}${MQ.r} км</button></div>
   <div id="mqlist">${mqListHTML()}</div>
-  ${NATIVE?'':`<p class="muted" style="font-size:11px;margin:14px 4px 0;line-height:1.45">Знаешь место для намаза, которого нет на карте? Добавь его — и оно появится у всех братьев и сестёр рядом.</p>`}`; }
+  ${!CONFIG.apiUrl?'':`<p class="muted" style="font-size:11px;margin:14px 4px 0;line-height:1.45">Знаешь место для намаза, которого нет на карте? Добавь его — и оно появится у всех братьев и сестёр рядом.</p>`}`; }
 };
 function zkStatic(z){ return `<article class="zk"><b style="font-size:14px">${esc(z.t)}</b><div class="ar">${z.ar}</div><div class="tl">${esc(z.tl)}</div><div class="ru">${esc(z.ru)}</div><div class="ft"><span class="src">${esc(z.src)}</span></div></article>`; }
 
@@ -199,7 +199,7 @@ const ADH={el:null,id:null};
 function adhanCur(){ return ADHANS.find(a=>a.id===S.adhan.voice)||ADHANS[0]; }
 const adhanName=()=>adhanCur().ru;
 function adhanStop(){ try{ if(ADH.el){ ADH.el.pause(); ADH.el.currentTime=0; } }catch(e){} ADH.id=null; const o=document.getElementById('adhanNow'); if(o) o.remove(); }
-function adhanPlay(id,auto){ unlockAudio(); adhanStop(); const a=id==='afasy_fajr'?ADHAN_FAJR:(ADHANS.find(x=>x.id===id)||adhanCur());
+function adhanPlay(id,auto){ adhanStop(); const a=id==='afasy_fajr'?ADHAN_FAJR:(ADHANS.find(x=>x.id===id)||adhanCur());
   if(!ADH.el){ ADH.el=new Audio(); ADH.el.preload='auto'; ADH.el.addEventListener('ended',()=>{ ADH.id=null; const o=document.getElementById('adhanNow'); if(o) o.remove(); if(stack[stack.length-1]==='adhan') render(); }); }
   ADH.el.src=a.file; ADH.id=a.id; const pr=ADH.el.play(); if(pr&&pr.catch) pr.catch(()=>{ ADH.id=null; if(!auto) toast('Нажми ещё раз, чтобы включить звук'); render(); });
   if(stack[stack.length-1]==='adhan') render(); }
@@ -216,7 +216,7 @@ function adhanCheck(){ if(!S.adhan.app) return; if(NATIVE&&S.nativeNotif!==false
 // Приложение скачивает только свой тайл (несколько КБ), кэширует его на 2 недели — поиск мгновенный, без ожидания Overpass.
 const MQ={r:5,data:null,loading:false,err:'',at:null,label:'',key:'',f:'all',wide:false,live:false};
 const MQD={idx:null,tiles:{},user:{}};
-const SITE=()=>NATIVE?'https://namaz-treker.netlify.app/':'';
+const SITE=()=>'';
 const API=()=>CONFIG.apiUrl.replace(/\/$/,'');
 function mqCenter(){ const q=S.qloc; if(q) return {lat:q.lat,lng:q.lng}; const L=loc(); return {lat:L.lat,lng:L.lng}; }
 const kmTo=(a,b)=>{ const p1=a.lat*R,p2=b.lat*R,dp=p2-p1,dl=(b.lng-a.lng)*R; const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2; return 12742*Math.asin(Math.sqrt(h)); };
@@ -230,7 +230,7 @@ function mqTile(t){ if(MQD.tiles[t]) return Promise.resolve(MQD.tiles[t]); const
   return fetch(SITE()+'mq/'+t+'.json').then(r=>r.ok?r.json():[]).then(rows=>{ const [ty,tx]=t.split('_').map(Number);
     const d=rows.map(r=>({lat:ty+r[0]/1e5,lng:tx+r[1]/1e5,name:r[2]||'',kind:r[3]==='r'?'room':'mosque',addr:r[4]||'',src:'osm'})); MQD.tiles[t]=d; lsSet('mqt_'+t,d); return d; }).catch(()=>[]); }
 // В Android места от людей не показываем: пожаловаться на них можно только через Telegram, а Google Play требует жалобы прямо в приложении
-function mqUser(t,fresh){ if(NATIVE) return Promise.resolve([]); if(MQD.user[t]&&!fresh) return Promise.resolve(MQD.user[t]); if(!CONFIG.apiUrl) return Promise.resolve([]);
+function mqUser(t,fresh){ if(!CONFIG.apiUrl||NATIVE) return Promise.resolve([]); if(MQD.user[t]&&!fresh) return Promise.resolve(MQD.user[t]); if(!CONFIG.apiUrl) return Promise.resolve([]);
   return fetch(API()+'/places?t='+t).then(r=>r.json()).then(d=>{ const a=(d.places||[]).map(p=>Object.assign(p,{src:'user',t})); MQD.user[t]=a; return a; }).catch(()=>MQD.user[t]||[]); }
 function tilesAround(c,km){ const dLa=km/111, dLo=km/(111*Math.max(.2,Math.cos(c.lat*R))); const out=[];
   for(let y=Math.floor(c.lat-dLa);y<=Math.floor(c.lat+dLa);y++) for(let x=Math.floor(c.lng-dLo);x<=Math.floor(c.lng+dLo);x++) out.push(y+'_'+x); return out; }
@@ -268,7 +268,7 @@ function mqListHTML(){
   if(MQ.err) return `<div class="card"><p class="muted" style="font-size:13px;margin:0 0 12px">${esc(MQ.err)}</p><button class="btn ghost" data-a="mqRetry">Ещё раз</button></div>`;
   const all=MQ.data||[], v=mqView(), nM=all.filter(m=>m.kind==='mosque').length;
   const seg=`<div class="seg" role="tablist" style="margin:0 0 12px">${[['all','Все',all.length],['mosque','Мечети',nM],['room','Для намаза',all.length-nM]].map(([k,l,n])=>`<button role="tab" aria-selected="${MQ.f===k}" class="${MQ.f===k?'on':''}" data-a="mqF" data-v="${k}">${l}${n?` <span style="opacity:.6">${n}</span>`:''}</button>`).join('')}</div>`;
-  const add=NATIVE?'':`<button class="btn ghost" data-a="mqAdd" style="margin-top:12px">${ic('plus',18,2.2)}Добавить место для намаза</button>`;
+  const add=!CONFIG.apiUrl?'':`<button class="btn ghost" data-a="mqAdd" style="margin-top:12px">${ic('plus',18,2.2)}Добавить место для намаза</button>`;
   if(!v.length) return seg+`<div class="card col" style="align-items:center;text-align:center;gap:6px;padding:22px"><span class="gold">${ic('pin',26)}</span><b>Рядом ничего не нашлось</b><p class="muted" style="font-size:13px;margin:0">${MQ.r<50?'Увеличь радиус или ':''}отметь место сам — молельную комнату, тихий угол в ТЦ или кафе. Его увидят все.</p></div>${MQ.r<50?`<button class="btn ghost" data-a="mqRadius" style="margin-top:12px">Искать шире</button>`:''}`+add;
   const first=v[0], rest=v.slice(1,40);
   return seg+(MQ.wide?`<p class="muted" style="font-size:12px;margin:-4px 4px 10px">Рядом мало мест — показываю ближайшие в радиусе 50 км.</p>`:'')+
@@ -285,16 +285,16 @@ let MQMap=null, MQMarks=[];
 function mqPaint(){ const l=document.getElementById('mqlist'); if(l) l.innerHTML=mqListHTML(); const h=document.getElementById('mqhead'); if(h) h.textContent=mqHead(); mqMapDraw(); }
 function mqHead(){ const d=MQ.data; if(!d) return 'Ищу…'; return d.length?d.length+' '+plural(d.length,'место','места','мест')+' в радиусе '+(MQ.wide?50:MQ.r)+' км':'Ничего рядом'; }
 function mqPinHTML(m,i){ return `<span class="${m.src==='user'?'u':m.kind==='mosque'?'m':'r'}">${i<9?i+1:''}</span>`; }
-function mqMapDraw(){ const box=document.getElementById('mqmap'); if(!box) return; loadLeaflet().then(()=>{ if(!document.getElementById('mqmap')) return; const c=MQ.at||mqCenter();
+function mqMapDraw(){ const box=document.getElementById('mqmap'); if(!box) return; loadLeaflet().then(()=>{ if(document.getElementById('mqmap')!==box) return; const c=MQ.at||mqCenter();
   if(MQMap&&MQMap._container!==box){ try{MQMap.remove()}catch(e){} MQMap=null; }
-  if(!MQMap){ MQMap=L.map(box,{zoomControl:false,attributionControl:false}).setView([c.lat,c.lng],13); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(MQMap);
+  if(!MQMap){ MQMap=L.map(box,{zoomControl:false,attributionControl:true}).setView([c.lat,c.lng],13); mapTiles().addTo(MQMap);
     MQMap.on('dragend',()=>{ const b=document.getElementById('mqhere'); if(b) b.classList.add('show'); }); }
   MQMarks.forEach(x=>MQMap.removeLayer(x)); MQMarks=[];
   MQMarks.push(L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:'<div class="mk-me"></div>',iconSize:[22,22]})}).addTo(MQMap));
   const v=mqView(), pts=[[c.lat,c.lng]];
   v.slice(0,60).forEach((m,i)=>{ const mk=L.marker([m.lat,m.lng],{icon:L.divIcon({className:'mqpin',html:mqPinHTML(m,i),iconSize:[28,28],iconAnchor:[14,28]})}).addTo(MQMap); mk.on('click',()=>mqSheet(i)); MQMarks.push(mk); if(i<6) pts.push([m.lat,m.lng]); });
   const rk=(MQ.wide?50:MQ.r)*1000, circ=L.circle([c.lat,c.lng],{radius:rk,color:cssv('--gold'),weight:1.5,opacity:.7,fillColor:cssv('--gold'),fillOpacity:.06,interactive:false}).addTo(MQMap); MQMarks.push(circ);
-  MQMap.invalidateSize(); const dLa=rk/111320, dLo=dLa/Math.max(.2,Math.cos(c.lat*R)); try{ MQMap.fitBounds([[c.lat-dLa,c.lng-dLo],[c.lat+dLa,c.lng+dLo]],{padding:[10,10],animate:true}); }catch(e){} }).catch(()=>{}); }
+  MQMap.invalidateSize(); const dLa=rk/111320, dLo=dLa/Math.max(.2,Math.cos(c.lat*R)); try{ MQMap.fitBounds([[c.lat-dLa,c.lng-dLo],[c.lat+dLa,c.lng+dLo]],{padding:[10,10],animate:false}); }catch(e){} }).catch(()=>{}); }
 function mqSheet(i){ const m=mqView()[+i]; if(!m) return; hap('light');
   sheet(`<div class="col" style="gap:4px;margin-bottom:12px"><span class="gold" style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase">${esc(mqKindLbl(m))}${m.src==='user'?' · добавили люди':''}</span>
     <h2 class="h1" style="font-size:24px">${esc(mqName(m))}</h2><span class="muted" style="font-size:14px">${fmtKm(m.km)} · ${walkMin(m.km)}${m.addr?' · '+esc(m.addr):''}</span>
@@ -315,7 +315,7 @@ function mqAddSheet(){ if(!tg||!tg.initData){ toast('Добавлять мест
   <div class="err" id="addErr"></div>
   <button class="btn gold" data-a="addSave" style="margin-top:6px">${ic('check',18,2.2)}Добавить</button>`);
   loadLeaflet().then(()=>{ const el=document.getElementById('addmap'); if(!el) return; if(AddMap){ try{AddMap.remove()}catch(e){} }
-    AddMap=L.map(el,{zoomControl:false,attributionControl:false}).setView([c.lat,c.lng],17); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(AddMap); setTimeout(()=>AddMap&&AddMap.invalidateSize(),320); }); }
+    AddMap=L.map(el,{zoomControl:false,attributionControl:true}).setView([c.lat,c.lng],17); mapTiles().addTo(AddMap); setTimeout(()=>AddMap&&AddMap.invalidateSize(),320); }); }
 // Ближайшее место — карточка на главной (берётся из кэша тайла, мгновенно)
 function mqVote(i,action){ const m=mqView()[+i]; if(!m||m.src!=='user') return; if(!tg||!tg.initData){ toast('Доступно в Telegram-версии'); return; }
   fetch(API()+'/places',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,id:m.id,t:m.t})}).then(r=>r.json()).then(d=>{ if(d.ok){ delete MQD.user[m.t]; closeSheet(); toast(action==='yes'?'Спасибо — отметили ✓':'Спасибо, учтём'); hap('ok'); MQ.key=''; mqLoad(true); } }).catch(()=>toast('Нет связи с сервером')); }
@@ -325,54 +325,75 @@ function mqNearCard(){ const el=document.getElementById('nearMq'); if(!el) retur
       :`<span class="ico">${ic('pin',20)}</span><div class="col" style="flex:1;gap:2px"><b style="font-size:15px">Места для намаза</b><span class="muted" style="font-size:12px">Рядом пока пусто${NATIVE?"":" — отметь своё"}</span></div><span class="chev">${ic('chev',16)}</span>`; e.classList.add('ready'); }).catch(()=>{}); }
 
 /* ---------- поддержка создателя ---------- */
-const DOCS=u=>(NATIVE?'https://namaz-treker.netlify.app/':'')+u;
-function betaSheet(){ const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
-  sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:14px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span>
-    <span class="betap">бета-тест</span><h2 class="h1" style="margin-top:2px">Добро пожаловать в тест!</h2><span class="muted" style="font-size:14px">Ты среди первых, кто видит приложение. Пара важных моментов:</span></div>
-  <ul class="newv" style="list-style:none;padding:0;margin:0 0 10px">
-   ${li('sparkle','<b>Это тестовая версия.</b> Возможны ошибки, а функции ещё будут меняться.')}
-   ${li('lock','<b>Оплата отключена.</b> Ничего оплачивать не нужно — ни сборы, ни поддержку.')}
-   ${li('clock','<b>Время намаза</b> пока сверяй с расписанием своей мечети. Видишь разницу — напиши.')}
-   ${li('chat','<b>Нашёл ошибку или есть идея?</b> Пиши в чат тестеров или через меню → «Сообщить об ошибке». Читаю каждое сообщение.')}
-   ${li('list','<b>Данные теста</b> (отметки, серии) могут обнулиться перед запуском.')}
-   ${li('share','<b>Пока не делись ссылкой</b> широко — до официального запуска.')}
-  </ul>
-  <button class="li agree" data-a="betaChk" style="border:0;padding:12px 4px;align-items:flex-start;gap:12px"><span class="chk" id="betaChk"></span><span style="font-size:14px;line-height:1.45;text-align:left">Мне есть 18 лет. Я принимаю <a href="#" data-a="doc" data-v="beta-terms.html">Соглашение тестера</a> и даю <a href="#" data-a="doc" data-v="consent.html">Согласие на обработку данных</a></span></button>
-  <button class="btn gold" id="betaGo" data-a="betaAccept" disabled style="margin-top:8px">Начать тест</button>
-  <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0"><a href="#" data-a="doc" data-v="privacy.html">Политика конфиденциальности</a></p>`);
-  document.getElementById('sheet').classList.add('locked'); }
-let betaChecked=false;
-function betaPaySheet(){ sheet(`<div class="col" style="align-items:center;text-align:center;gap:8px;padding:8px 0 4px"><span class="gold">${ic('lock',34,1.6)}</span><h2 class="h1">Оплата появится после запуска</h2><span class="muted" style="font-size:14px;line-height:1.5">Сейчас идёт бета-тест, поэтому оплата отключена. Проверь, как выглядит раздел, и напиши, что улучшить.</span></div><button class="btn gold" data-a="feedback" data-v="idea" style="margin-top:14px">${ic('chat',18)}Предложить идею</button><button class="btn ghost" data-a="closeSheet" style="margin-top:8px">Понятно</button>`); }
-function feedbackSheet(kind){ kind=kind||'bug';
-  sheet(`<h2 class="h1" style="margin-bottom:4px">Сообщить об ошибке</h2><p class="muted" style="font-size:13px;margin:0 0 12px">Что случилось или что улучшить? Чем подробнее, тем быстрее исправлю.</p>
-  <div class="seg" style="margin:0 0 10px">${[['bug','Ошибка'],['idea','Идея'],['other','Другое']].map(([k,l])=>`<button class="${kind===k?'on':''}" data-a="fbKind" data-v="${k}">${l}</button>`).join('')}</div>
-  <textarea id="fbText" class="inp" rows="5" maxlength="2000" placeholder="Например: «Азан пришёл на 3 минуты позже, Казань»" style="height:auto;min-height:130px;padding:14px;resize:none;line-height:1.45;font:inherit;font-size:15px"></textarea>
-  ${errRecent(30).length?`<p class="muted" style="font-size:12px;margin:8px 2px 0">К сообщению приложу технический журнал ошибок приложения (${errRecent(30).length}) — без личных данных.</p>`:''}
-  <div class="err" id="fbErr"></div>
-  <button class="btn gold" data-a="fbSend" style="margin-top:6px">${ic('check',18,2.2)}Отправить</button>
-  <button class="btn ghost" data-a="testersChat" style="margin-top:8px">${ic('users',18)}Обсудить в чате тестеров</button>`); fbKind=kind; }
-let fbKind='bug';
+function showDocument(file){
+ if(!['terms.html','privacy.html','consent.html','credits.html','delete.html'].includes(file))return;
+ const view=document.createElement('dialog');
+ view.style.cssText='padding:0;width:min(95vw,740px);height:85dvh;border:none;border-radius:20px;background:#faf9f5';
+ view.innerHTML='<button autofocus style="width:100%;height:50px;color:#155548;font-weight:700">Закрыть документ</button><iframe title="Документ Mihrab" style="border:0;width:100%;height:calc(100% - 52px)"></iframe>';
+ view.querySelector('iframe').src=file;
+ view.querySelector('button').onclick=()=>view.close();
+ view.onclose=()=>view.remove();
+ document.body.appendChild(view);view.showModal();
+}
+function welcomeSheet(){
+ const docs=[['terms.html','Пользовательское соглашение'],['privacy.html','Политика конфиденциальности'],['consent.html','Выбор пользователя']];
+ sheet(`<div class="col" style="align-items:center;text-align:center;gap:10px">
+ <span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span>
+ <h2 class="h1">Добро пожаловать в Mihrab</h2>
+ <p class="muted">Бесплатно, без рекламы и подписок. Сверяйте время намаза с расписанием мечети.</p></div>
+ <p>Прогресс остаётся на устройстве. Публикация личных отметок и автоматическая отправка в облако отключены.</p>
+ ${docs.map(([u,t])=>`<button class="li" data-a="doc" data-v="${u}"><span class="t">${t}</span>${ic('chev',16)}</button>`).join('')}
+ ${['Мне исполнилось 18 лет','Принимаю условия использования Mihrab','Ознакомился с политикой конфиденциальности'].map((t,i)=>`<label class="li" style="gap:12px;padding:12px 0;font-size:15px"><input style="width:22px;height:22px;accent-color:var(--gold);flex:none" type="checkbox" class="mihrab-check" id="check${i}">${t}</label>`).join('')}
+ <button class="btn gold" id="continueApp" data-a="acceptTerms" disabled>Продолжить</button>`);
+ document.getElementById('sheet').classList.add('locked');
+ for(const el of document.querySelectorAll('.mihrab-check'))el.onchange=()=>{document.getElementById('continueApp').disabled=!checksDone();};
+}
+function checksDone(){return document.querySelectorAll('.mihrab-check:checked').length===3;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function feedbackSheet(){
+ sheet(`<h2>Поддержка Mihrab</h2><p>Напишите Адаму на <a class="gold" href="mailto:adammagomedev78@gmail.com">adammagomedev78@gmail.com</a>. Укажите версию ${APPV} и опишите проблему. Не присылайте личные отметки, координаты и пароли.</p>`);
+}
+
+
+
+
+
+
+
+
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('clock','<b>Окна намаза</b> — шкала дня: когда время какого намаза, когда молиться нежелательно, духа и последняя треть ночи.')}
-   ${li('sun','<b>Кибла по солнцу</b> — во сколько сегодня солнце или тень укажут на Каабу, без компаса.')}
-   ${li('bookmark','<b>Хатм</b> — план на 7–90 дней: каждый день своя порция страниц. В плеере Корана — повтор аята для заучивания.')}
-   ${li('book','<b>Аят дня</b> на главной.')}
-   ${li('hand','<b>Как совершать намаз</b> — шаги с арабским, транскрипцией и особенностями твоего мазхаба. Омовение и ракааты.')}
-   ${li('card','<b>Закят</b> — калькулятор по золоту или серебру.')}
-   ${li('crescent','<b>Дата по хиджре ±1 день</b> — если твоя мечеть начинает месяц по-другому.')}
-   ${li('flame','<b>Быстрее на слабых телефонах:</b> отметка без перерисовки, Коран открывается в 10 раз быстрее, лёгкий режим.')}
+   ${li('sound','<b>Звуки.</b> Нажатия, свайпы и чётки теперь можно отключить одним переключателем в профиле.')}
+   ${li('lock','<b>Личная копия.</b> Сохраняйте журнал в зашифрованном файле.')}
+   ${li('pin','<b>Карта.</b> Данные OpenStreetMap и маршруты во внешних приложениях.')}
+
+
+
+
+
+
+
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
-// Звуки: один выключатель для интерфейса, звук чёток — в тасбихе. Наборы «Мягкий/Чёткий/Дерево» убраны: все события теперь играют выбранные звуки (PICK).
-function soundSheet(){ sheet(`<h2 class="h1" style="margin-bottom:4px">Звуки</h2><p class="muted" style="font-size:13px;margin:0 0 14px">Тихие отклики на нажатия, отметки и переключатели. Звук чёток настраивается в тасбихе.</p>
-  <button class="li" data-a="toggle" data-v="sound" style="padding:0 4px;border:0"><span class="t">Звуки включены</span><span class="switch ${S.sound?'on':''}"></span></button>
-  <button class="btn ghost" data-a="sndTry" style="margin-top:12px">${ic('sound',18)}Послушать</button>`); }
-function supportSheet(){
-  sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:12px"><span class="gold">${ic('sparkle',34,1.4)}</span><h2 class="h1">Поддержать создателя</h2><span class="muted" style="font-size:14px;line-height:1.45">«${CONFIG.appName}» бесплатный и без рекламы — для всех. Если приложение помогает тебе держать намаз, можешь поддержать разработку. Это по желанию.</span></div>
-  <div class="grid3" style="margin-bottom:10px">${CONFIG.stars.map(n=>`<button class="btn ghost" data-a="donateStars" data-v="${n}" style="flex-direction:column;height:auto;padding:14px 6px;gap:4px"><span class="gold">${ic('star',20,2)}</span><b style="font-size:18px">${n}</b><span class="muted" style="font-size:11px">звёзд</span></button>`).join('')}</div>
-  ${CONFIG.donateUrl?`<button class="btn gold" data-a="donateLink">${ic('card',18)}Картой или по СБП</button>`:''}
-  <p class="muted" style="font-size:12px;text-align:center;margin:12px 0 0">Сборы для Газы — отдельно, напрямую в фонды, во вкладке «Сборы».</p>`); }
+function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
+
+
+
+
 function nameSheet(i){ const n=ASMA[i]; sheet(`<div class="col" style="align-items:center;text-align:center;gap:8px;padding:8px 0 4px">
   <span class="muted" style="font-size:12px;letter-spacing:.12em">${i+1} ИЗ 99</span><span style="font-family:var(--ar);font-size:52px;line-height:1.5;direction:rtl">${n[0]}</span>
   <span class="serif gold" style="font-size:30px;font-weight:600">${esc(n[1])}</span><span style="font-size:16px;line-height:1.45">${esc(n[2])}</span></div>

@@ -23,7 +23,7 @@ let RAMC=null;
 function ramadanInfo(){ const k=today().key+':'+(S.hijriAdj||0); if(RAMC&&RAMC.k===k) return RAMC.v; RAMC={k,v:ramadanInfo0()}; return RAMC.v; }
 function ramadanInfo0(){ const n=now(), h=hijriParts(n); if(!h) return {on:false,until:null}; if(h.m===9) return {on:true,day:h.d};
   for(let i=1;i<400;i++){ const x=hijriParts(new Date(n.getTime()+i*864e5)); if(x&&x.m===9&&x.d===1) return {on:false,until:i}; } return {on:false,until:null}; }
-const ramOn=()=>ramadanInfo().on||S.ramPreview;
+const ramOn=()=>ramadanInfo().on;
 
 /* ---------- живое небо ---------- */
 function sunNow(){ const L=loc(), ms=Date.now(), jd=ms/864e5+2440587.5, sp=sunPos(jd); const utcH=(ms/36e5)%24; const H=15*(utcH+L.lng/15+sp.eqt-12);
@@ -60,7 +60,7 @@ function allDone(){ const st=streak(), w=document.createElement('div'); w.classN
   w.innerHTML=`<div class="adc"><span class="adi">${ic('crescent',46,1.5)}</span><b>МашаАллах!</b><span>Все 5 намазов сегодня</span>${st>1?`<em>${ic('flame',16,2)}${st} ${plural(st,'день','дня','дней')} подряд</em>`:''}</div>`+Array.from({length:36},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--dx:${(Math.random()*90-45).toFixed(0)}px;animation-delay:${(Math.random()*.8).toFixed(2)}s;width:${(4+Math.random()*7).toFixed(0)}px;height:${(4+Math.random()*7).toFixed(0)}px"></i>`).join('');
   w.addEventListener('click',()=>w.remove()); document.body.appendChild(w); snd('all'); hap('ok'); setTimeout(()=>{ const c=w.querySelector('.adi'); if(c) fxAt(c,16,true); },260); setTimeout(()=>w.classList.add('out'),2700); setTimeout(()=>w.remove(),3200); }
 function curPrayer(t,T){ let c=null; for(const p of PR){ if(t[p.id]*60<=T.min) c=p; } if(c&&c.id==='fajr'&&t.sunrise*60<=T.min) c=null; return c; }
-function shareApp(text){ const url='https://t.me/Namaztreker_bot/app', t=text||'Время намаза, азан, кибла, места для намаза и сборы в Газу — бесплатно и без рекламы'; hap('light');
+function shareApp(text){ const url='https://t.me/Namaztreker_bot/app', t=text||'Mihrab · Время намаза, азан, кибла и места для намаза — бесплатно и без рекламы'; hap('light');
   const link='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(t);
   if(tg&&tgv('6.1')){ try{ tg.openTelegramLink(link); return; }catch(e){} }
   if(navigator.share){ navigator.share({text:t,url}).catch(()=>{}); return; } openExt(link); }
@@ -78,7 +78,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.7-beta';
+const APPV='2.8.0';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -90,15 +90,16 @@ function drawerAcc(h){ const parts=h.split('<div class="dsec">'); let out=parts[
     out+=`<div class="dacc ${i===open?'open':''}" data-i="${i}"><button class="dah" data-a="dsec" data-v="${i}" aria-expanded="${i===open}"><span class="ico">${ic(DSEC_IC[n]||'list',18)}</span><span class="col" style="flex:1;min-width:0;gap:1px"><b>${n}</b><small>${esc(sub)}</small></span><span class="dch">${ic('chev',16,2)}</span></button><div class="dgrp"><div>${b}</div></div></div>`; });
   return out+tail; }
 function drawerHTML(){ const cur=stack.length?'sub:'+stack[stack.length-1]:'tab:'+tab, it=(i,t,v,badge)=>`<button class="dli ${v===cur?'cur':''}" data-a="dgo" data-v="${v}"><span class="ico">${ic(i,18)}</span><span>${t}</span>${badge?`<em>${badge}</em>`:''}</button>`, np=nextPrayer(), ev=hEvents().list[0];
-  return drawerAcc(`<button class="dx" data-a="drawerX" aria-label="Закрыть меню">${ic('plus',22,2)}</button><div class="dh"><span class="dlogo">${LOGO}</span><div class="col" style="gap:3px;min-width:0"><b>Михраб</b><span class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())} · ${esc(hijri())}</span></div></div>
+  return drawerAcc(`<button class="dx" data-a="drawerX" aria-label="Закрыть меню">${ic('plus',22,2)}</button><div class="dh"><span class="dlogo">${LOGO}</span><div class="col" style="gap:3px;min-width:0"><b>Mihrab</b><span class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(placeShort())} · ${esc(hijri())}</span></div></div>
   <button class="dnext" data-a="dgo" data-v="tab:home" style="width:calc(100% - 4px);text-align:left"><span class="muted" style="font-size:12px">Следующий намаз</span><b>${np.p.ru} · ${hm(np.at)}</b><span class="gold" style="font-size:12px;font-weight:800">${leftStr(np.left)}</span></button>
   <div class="dsec">Намаз</div>${it('home','Сегодня','tab:home')}${it('clock','Расписание на месяц','sub:month')}${it('chart','Статистика','sub:stats')}${it('list','Каза-намазы','sub:qada')}${it('bell','Азан и уведомления','sub:adhan')}
   <div class="dsec">Коран</div>${it('book','Коран','sub:quran',S.q&&S.q.last?'продолжить':'')}${it('sparkle','Правила таджвида','sub:tajweed')}${it('bookmark','Хатм','sub:khatm',S.kh&&S.kh.start?Math.round((S.kh.done||0)/604*100)+'%':'')}${it('list','Арабский алфавит','sub:abc')}
   <div class="dsec">Поклонение</div>${it('clock','Окна намаза','sub:timeline')}${it('hand','Как совершать намаз','sub:guide')}${it('book','Азкары','tab:azkar')}${it('beads','Тасбих','tab:tasbih')}${it('sparkle','99 имён Аллаха','sub:names')}${it('star','Исламский календарь','sub:calendar',ev&&ev.days<=14?daysLeft(ev.days):'')}${it('moon','Пост','sub:fast',fastInfo().length?'сегодня':'')}${it('crescent','Рамадан','sub:ramadan',ramadanInfo().on?'идёт':'')}${it('star','Достижения','sub:ach')}${it('sun','Сунна-намазы','sub:sunnah')}
   <div class="dsec">Рядом и в пути</div>${it('card','Закят','sub:zakat')}${it('mosque','Мечети и места для намаза','sub:mosques')}${it('compass','Кибла','sub:qibla')}${it('route','Намаз путника','sub:safar',S.travel?'вкл':'')}
-  ${NATIVE?'':`<div class="dsec">Садака</div>${it('heart','Сборы в Газу','tab:gaza')}${it('sparkle','Поддержать создателя','support')}`}
-  <div class="dsec">Приложение</div>${CONFIG.beta?it('chat','Сообщить об ошибке','feedback','бета')+it('users','Чат тестеров','testersChat'):''}${it('user','Настройки','tab:profile')}${it('sparkle','Как пользоваться','tourStart')}${it('sound','Звуки','sounds')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
-  <p class="dver">«Михраб» ${APPV} · бесплатно и без рекламы<br>Отметки хранятся на телефоне${NATIVE?'':' и в твоём Telegram'}<br><a href="#" data-a="doc" data-v="beta-terms.html" style="color:inherit">Соглашение тестера</a> · <a href="#" data-a="doc" data-v="consent.html" style="color:inherit">Согласие</a></p>`); }
+
+  <div class="dsec">Приложение</div>${it('chat','Поддержка','feedback')}${it('user','Настройки','tab:profile')}${it('sparkle','Как пользоваться','tourStart')}${it('share','Поделиться приложением','share')}${it('clock','Отправить время намаза','shareTimes')}${it('sparkle','Карточка дня для сторис','shareDay')}${it('lock','Конфиденциальность','privacy')}
+  <p class="dver">Mihrab ${APPV} · бесплатно<br>Отметки сохраняются на устройстве<br>
+  ${[['terms','Условия'],['privacy','Конфиденциальность'],['delete','Удаление данных'],['credits','Источники']].map(([u,t])=>`<a href="#" data-a="doc" data-v="${u}.html" style="color:inherit">${t}</a>`).join(' · ')}</p>`); }
 function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySelector('.dp'); if(d.classList.contains('open')) return; const reopen=mono()-(d._closedAt||-1e9)<450&&dp.children.length;
   if(!reopen){
     const h=drawerHTML();
@@ -109,47 +110,7 @@ function openDrawer(){ const d=document.getElementById('drawer'), dp=d.querySele
 function closeDrawer(){ const d=document.getElementById('drawer'); if(!d.classList.contains('open')) return; d._closedAt=mono(); d.classList.remove('open'); snd('swipeOut'); d.setAttribute('aria-hidden','true'); try{ if(tgv('6.1')&&!stack.length) tg.BackButton.hide(); }catch(e){} }
 const menuB=()=>`<button class="menub" data-a="drawer" aria-label="Меню">${ic('menu',22,2)}</button>`;
 
-/* ---------- сбор в Газу: общая статистика (как в Tooba) ---------- */
 const mono=()=>(window.performance&&performance.now)?performance.now():Date.now(); /* монотонные часы: перевод времени на телефоне не блокирует нажатия */
-let GZ=null, GZT=-1e9;
-function gzLoad(force){ if(!CONFIG.apiUrl) return; if(!force&&mono()-GZT<30000) return; GZT=mono();
-  fetch(API()+'/gaza').then(r=>r.json()).then(d=>{ if(!d.ok) return; GZ=d; if(tab==='gaza'&&!stack.length){ const l=document.getElementById('gzlive'), f=document.getElementById('gzfeed'); if(l) l.innerHTML=gzLiveHTML(); if(f) f.innerHTML=gzFeedHTML(); } }).catch(()=>{}); }
-function gzLiveHTML(){ if(!GZ) return `<div class="gzsum"><b>…</b><span>загружаю сбор</span></div><div class="gzbar"><i style="width:3%"></i></div><div class="gzmeta"><span>&nbsp;</span></div>`;
-  if(!GZ.live&&!GZ.total) return `<p class="gzsoon">Помоги за минуту: выбери проверенный фонд и сумму. Каждый перевод — это еда, вода и лекарства для семьи в Газе.</p>`;
-  const m=GZ.month, pct=Math.min(100,m.sum/GZ.goal*100);
-  return `<div class="gzsum"><b>${fmtNum(m.sum)} ₽</b><span>собрано из ${fmtNum(GZ.goal)} ₽ — цель месяца</span></div><div class="gzbar"><i style="width:${Math.max(2,pct).toFixed(1)}%"></i></div>
-  <div class="gzmeta"><span>${ic('users',14)}${m.donors} ${plural(m.donors,'человек помог','человека помогли','человек помогли')}</span><span>всего ${fmtNum(GZ.total)} ₽</span></div>`; }
-const ago=ts=>{ const m=Math.round((Date.now()-ts)/6e4); return m<1?'только что':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'; };
-const fundShort=id=>{ const f=CONFIG.funds.find(x=>x.id===id); return f?f.short:'фонд'; };
-function gzFeedHTML(){ const r=(GZ&&GZ.recent)||[]; if(!r.length&&GZ&&!GZ.live) return `<div class="card hadith"><span class="q">«</span><p>Садака не уменьшает имущество.</p><span class="src">Пророк Мухаммад (мир ему) · Муслим, 2588</span></div>`; if(!r.length) return `<div class="card col" style="align-items:center;text-align:center;gap:6px;padding:20px"><span class="gold">${ic('heart',24)}</span><b>Стань первым в этом месяце</b><span class="muted" style="font-size:13px">После перевода фонду отметь сумму — она появится здесь и в общем сборе.</span></div>`;
-  return `<div class="list feed">${r.slice(0,6).map(x=>`<div class="li"><span class="av">${x.name?initials(x.name):ic('heart',15)}</span><div class="col" style="flex:1;gap:2px;min-width:0"><span class="t">${x.name?esc(x.name):'Аноним'}</span><span class="s">${esc(fundShort(x.fund))} · ${ago(x.ts)}</span></div><b class="gold">${fmtNum(x.amount)} ₽</b></div>`).join('')}</div>`; }
-let gzSel={fund:null,amount:1000,anon:false};
-function gzDonateSheet(fund){ gzSel.fund=fund||gzSel.fund||CONFIG.funds[0].id;
-  sheet(`<div class="col" style="align-items:center;text-align:center;gap:4px;margin-bottom:12px"><span class="gold">${ic('heart',32,1.7)}</span><h2 class="h1">Помочь Газе</h2><span class="muted" style="font-size:13px">Выбери фонд и сумму — это займёт минуту</span></div>
-  <div class="seg" style="grid-template-columns:repeat(${CONFIG.funds.length},1fr);margin:0 0 6px">${CONFIG.funds.map(f=>`<button class="${gzSel.fund===f.id?'on':''}" data-a="gzFund" data-v="${f.id}">${esc(f.short)}</button>`).join('')}</div>
-  <div class="amt">${[300,500,1000,2000,5000,10000].map(n=>`<button class="${gzSel.amount===n?'on':''}" data-a="gzAmt" data-v="${n}">${fmtNum(n)} ₽</button>`).join('')}</div>
-  <input id="gzSum" class="inp" type="number" inputmode="numeric" min="10" placeholder="Другая сумма, ₽">
-  <button class="li" data-a="gzAnon" style="padding:0 4px;border:0;margin-top:4px"><span class="t" style="font-size:14px">Не показывать моё имя</span><span class="switch ${gzSel.anon?'on':''}" id="gzAnonSw"></span></button>
-  <button class="btn gold" data-a="gzGo" style="margin-top:6px">${ic('heart',18,2.2)}Перейти к оплате</button>
-  <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">Деньги идут напрямую фонду</p>`); }
-// Возвращение после оплаты: проверяем статус платежа у ЮKassa. Засчитывается только succeeded.
-let gzPoll=null;
-function gzResume(){ const p=S.gzPending; if(!p||Date.now()-p.ts<3000) return; if(Date.now()-p.ts>24*3600e3){ S.gzPending=null; save(); return; }
-  if(p.pid){ clearTimeout(gzPoll); let n=0; const chk=()=>fetch(API()+'/pay?id='+encodeURIComponent(p.pid)+'&fund='+p.fund).then(r=>r.json()).then(d=>{
-      if(!S.gzPending||S.gzPending.pid!==p.pid) return;
-      if(d.status==='succeeded'){ S.gzPending=null; gzPersonal(d.amount||p.amount,true); }
-      else if(d.status==='canceled'){ S.gzPending=null; save(); toast('Оплата не прошла — деньги не списаны'); hap('warn'); }
-      else if(++n<12){ if(n===1) toast('Проверяю оплату…'); gzPoll=setTimeout(chk,3000); } }).catch(()=>{}); chk(); return; }
-  if(p.ext&&!document.getElementById('sheet').classList.contains('open')) gzConfirmSheet(); }
-function gzConfirmSheet(){ const p=S.gzPending; if(!p) return; const f=CONFIG.funds.find(x=>x.id===p.fund)||{};
-  sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:12px"><span class="gold">${ic('heart',34,1.6)}</span><h2 class="h1">Получилось помочь?</h2><span class="muted" style="font-size:14px">Отметь сумму — она сохранится в твоём вкладе. Пусть Аллах примет.</span></div>
-  <input id="gzSum" class="inp" type="number" inputmode="numeric" min="10" value="${p.amount||''}" placeholder="Сумма, ₽">
-  <div class="grid2" style="margin-top:12px"><button class="btn ghost" data-a="gzNo">Не перевёл</button><button class="btn gold" data-a="gzYes">${ic('check',18,2.4)}Перевёл</button></div>`); }
-function gzPersonal(amount,confirmed){ S.gz=S.gz||{n:0,sum:0}; S.gz.n++; S.gz.sum+=amount; S.gz.last=Date.now(); S.gzPending=null; save();
-  closeSheet(); setTimeout(()=>{ render(); allDoneGaza(amount,confirmed); },250); if(confirmed) gzLoad(true); }
-function allDoneGaza(amount,confirmed){ const w=document.createElement('div'); w.className='alldone';
-  w.innerHTML=`<div class="adc"><span class="adi">${ic('heart',42,1.8)}</span><b>Джазака Ллаху хайран!</b><span>${fmtNum(amount)} ₽ для семей Газы</span><em>${ic('users',15,2)}Пусть Аллах примет</em></div>`+Array.from({length:36},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--dx:${(Math.random()*90-45).toFixed(0)}px;animation-delay:${(Math.random()*.8).toFixed(2)}s;width:${(4+Math.random()*7).toFixed(0)}px;height:${(4+Math.random()*7).toFixed(0)}px"></i>`).join('');
-  w.querySelector('b').style.fontSize='30px'; w.addEventListener('click',()=>w.remove()); document.body.appendChild(w); snd('all'); hap('ok'); setTimeout(()=>{ const c=w.querySelector('.adi'); if(c) fxAt(c,16,true); },260); setTimeout(()=>w.classList.add('out'),2900); setTimeout(()=>w.remove(),3400); }
 
 /* ---------- достижения ---------- */
 const ACH=[
@@ -163,7 +124,6 @@ const ACH=[
  ['z10k','Десять тысяч','10 000 зикров на тасбихе','beads',()=>S.tasbih.total>=10000],
  ['fast','Постящийся','Отметил первый пост','moon',()=>Object.keys((S.fast||{}).log||{}).length>0],
  ['fast10','Десять постов','10 дней поста','moon',()=>Object.keys((S.fast||{}).log||{}).length>=10],
- ['sadaqa','Садака','Помог Газе','heart',()=>!!(S.gz&&S.gz.n)],
  ['khatm','Хатм','Прочитал весь Коран','crescent',()=>(S.khatm||[]).length===30],
  ['place','Указатель пути','Добавил место для намаза','mosque',()=>!!(S.flags&&S.flags.place)],
  ['share','Зовущий к благу','Поделился приложением','share',()=>!!(S.flags&&S.flags.share)]];
@@ -183,7 +143,7 @@ function prayerEnd(t,id){ return {fajr:t.sunrise,dhuhr:t.asr,asr:t.maghrib,maghr
 
 /* ---------- поделиться расписанием ---------- */
 function shareTimes(){ const T=today(), t=times(T.y,T.m,T.d); const lines=[`Время намаза · ${placeShort()} · ${T.d} ${MN[T.m-1]}`,...PR.map(p=>`${p.ru} — ${hm(t[p.id])}`)];
-  lines.splice(2,0,`Восход — ${hm(t.sunrise)}`); shareApp(lines.join('\n')+'\n\nВсё время намаза, азан и кибла — в приложении «Михраб»:'); S.flags=S.flags||{}; S.flags.share=1; save(); }
+  lines.splice(2,0,`Восход — ${hm(t.sunrise)}`); shareApp(lines.join('\n')+'\n\nВсё время намаза, азан и кибла — в приложении «Mihrab»:'); S.flags=S.flags||{}; S.flags.share=1; save(); }
 
 /* ---------- карточка «Мой день» для сторис (светлая) ---------- */
 function dayCard(){ const T=pday(), t=T.t, lg=dayLog(T.key), done=doneCount(T.key), st=streak(), W=1080, H=1920, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
@@ -203,9 +163,9 @@ function dayCard(){ const T=pday(), t=T.t, lg=dayLog(T.key), done=doneCount(T.ke
   x.fillStyle='#6E5A4A'; x.font='500 38px Manrope, system-ui, sans-serif'; x.fillText('Время намаза, азан и кибла',W/2,1440); x.fillText('в Telegram: @Namaztreker_bot',W/2,1494);
   return c.toDataURL('image/png'); }
 async function shareDay(){ toast('Готовлю карточку…'); await (document.fonts&&document.fonts.ready); const url=dayCard(); S.flags=S.flags||{}; S.flags.share=1; save();
-  if(tg&&tg.initData&&tgv('7.8')&&tg.shareToStory){ try{ const r=await fetch(API()+'/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,img:url})}); const d=await r.json();
-      if(d.ok){ tg.shareToStory(d.url,{text:'Держу намаз вместе с «Михраб» 🤍',widget_link:{url:'https://t.me/Namaztreker_bot/app',name:'Открыть «Михраб»'}}); return; } }catch(e){} }
-  try{ const blob=await (await fetch(url)).blob(), file=new File([blob],'namaz-day.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:'Мой день с намазом'}); return; } }catch(e){}
+  if(CONFIG.apiUrl&&tg&&tg.initData&&tgv('7.8')&&tg.shareToStory){ try{ const r=await fetch(API()+'/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,img:url})}); const d=await r.json();
+      if(d.ok){ tg.shareToStory(d.url,{text:'Держу намаз вместе с «Mihrab» 🤍',widget_link:{url:'https://t.me/Namaztreker_bot/app',name:'Открыть «Mihrab»'}}); return; } }catch(e){} }
+  try{ const blob=await (await fetch(url)).blob(), file=new File([blob],'Mihrab-day.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:'Мой день с намазом'}); return; } }catch(e){}
   sheet(`<h2 class="h1" style="margin-bottom:10px">Карточка дня</h2><img src="${url}" alt="Карточка дня" style="width:100%;border-radius:18px;display:block"><p class="muted" style="font-size:13px;text-align:center;margin:10px 0 0">Нажми и удерживай картинку, чтобы сохранить</p>`); }
 
 /* ---------- тасбих на весь экран ---------- */
@@ -243,8 +203,26 @@ function exOff(){ if(!S.exOn) return; const end=pday().key; for(let k=S.exFrom,i
 function markTarget(P,lg){ const cp=curPrayer(P.t,P); if(cp) return lg[cp.id]?null:cp; const past=PR.filter(p=>P.t[p.id]*60<=P.min&&!lg[p.id]); return past.length?past[past.length-1]:null; }
 const dayLog=k=>S.log[k]||{};
 const doneCount=k=>PR.filter(p=>dayLog(k)[p.id]).length;
-function streak(){ const P=pday(); let n=(doneCount(P.key)===5&&!exDay(P.key))?1:0, k=keyAdd(P.key,-1); for(let i=0;i<3650;i++,k=keyAdd(k,-1)){ if(exDay(k)) continue; if(doneCount(k)===5) n++; else break; } return n; }
-function bestStreak(){ const ks=Object.keys(S.log).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort(); if(!ks.length) return 0; let best=0,cur=0; const end=pday().key; for(let k=ks[0],i=0;k<=end&&i<4000;k=keyAdd(k,1),i++){ if(exDay(k)) continue; if(doneCount(k)===5){ cur++; best=Math.max(best,cur); } else if(k!==end) cur=0; } return best; }
+function streakCounts(){
+ const end=pday().key;
+ const keys=Object.keys(S.log).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&(!S.seriesAfter||k>S.seriesAfter)&&k<=end).sort();
+ let previous='',current=0,best=0;
+ for(const k of keys){
+  if(S.exOn&&S.exFrom&&k>=S.exFrom) break;
+  if(previous&&keyAdd(previous,1)!==k) current=0;
+  if(!exDay(k)){
+   if(doneCount(k)===5) current++;
+   else if(k!==end) current=0;
+  }
+  best=Math.max(best,current); previous=k;
+ }
+ const edge=S.exOn&&S.exFrom&&S.exFrom<=end?S.exFrom:end;
+ if(previous&&previous!==edge&&keyAdd(previous,1)!==edge) current=0;
+ return {current,best};
+}
+function streak(){return streakCounts().current;}
+function bestStreak(){return streakCounts().best;}
+
 
 /* ---------- иконки ---------- */
 const IC={

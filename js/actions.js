@@ -6,13 +6,13 @@ function closeSheet(force){ const sh=document.getElementById('sheet'); if(!sh.cl
   shT=setTimeout(()=>{ sh.classList.remove('open','closing'); const sb=sh.querySelector('.sb'); sb.style.transform=''; sb.style.transition=''; sh.querySelector('.sc').style.opacity=''; },230); if(AddMap){ try{AddMap.remove()}catch(e){} AddMap=null; } if(LMap){ try{LMap.remove()}catch(e){} LMap=null; mMe=null; mLine=null; } }
 const feat=(i,t,s)=>`<div class="feat"><span class="ico">${ic(i,18)}</span><div class="col" style="text-align:left"><b style="font-size:14px">${t}</b><span class="muted" style="font-size:12px">${s}</span></div></div>`;
 function paywall(){ supportSheet(); }
-function keySheet(){
-  sheet(`<h2 class="h1" style="margin-bottom:6px">Активировать ключ</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Ключ приходит в боте после оплаты по СБП.</p>
-  <form data-f="key"><label for="kin" class="sr">Ключ</label><input id="kin" class="inp key" placeholder="NAMAZ-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="15"><div class="err" id="kerr"></div><button class="btn gold" type="submit" style="margin-top:6px">Активировать</button></form>`);
-  setTimeout(()=>{ const i=document.getElementById('kin'); if(i) i.focus(); },250);
-}
+
+
+
+
+
 function celebrate(){ const w=document.createElement('div'); w.className='celebrate'; let h='<b>Спасибо!</b>'; for(let i=0;i<40;i++){ h+=`<i style="left:${Math.random()*100}%;--dx:${(Math.random()*80-40).toFixed(0)}px;animation-delay:${(Math.random()*.6).toFixed(2)}s;width:${(4+Math.random()*6).toFixed(0)}px;height:${(4+Math.random()*6).toFixed(0)}px;opacity:${(.5+Math.random()*.5).toFixed(2)}"></i>`; } w.innerHTML=h; document.body.appendChild(w); snd('ok'); hap('ok'); setTimeout(()=>w.remove(),3000); }
-function grantPro(days){ S.pro=true; const base=S.proUntil&&S.proUntil>Date.now()?S.proUntil:Date.now(); S.proUntil=base+days*864e5; S.celebrate=true; save(); closeSheet(); go('gaza'); toast('PRO открыт · спасибо за помощь'); }
+
 function cityList(q){ q=(q||'').trim().toLowerCase(); return Object.entries(CITIES).filter(([k,c])=>!q||c.ru.toLowerCase().includes(q)).map(([k,c])=>`<button class="li" data-a="setCity" data-v="${k}"><span class="t">${c.ru}</span><span class="s">UTC+${c.tz}</span>${S.city===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')||`<div class="li"><span class="muted" style="font-size:14px">Нет в списке — найди адрес на карте</span></div>`; }
 function citySheet(){
   sheet(`<h2 class="h1" style="margin-bottom:14px">Город</h2>
@@ -69,6 +69,7 @@ function customSheet(){ sheet(`<h2 class="h1" style="margin-bottom:14px">Сво�
 /* ---------- действия ---------- */
 let applyTimes=true;
 const A={
+ account:()=>accountSheet(),
  tab:v=>go(v), back:()=>pop(), push:v=>push(v), closeSheet,
  sunTog:v=>{ const k=pday().key; S.sun=S.sun||{}; const d=S.sun[k]=S.sun[k]||{}; if(d[v]) delete d[v]; else d[v]=1; save(); softRender(); if(d[v]){ const st=sunStat(); if(st.md===st.m){ snd('done'); hap('ok'); fxBurst(innerWidth/2,innerHeight/3,14,true); } else { snd('mark2'); hap('light'); } } else snd('toggleOff'); },
  wSheet:()=>wSheet(),
@@ -79,51 +80,28 @@ const A={
  drawer:()=>openDrawer(), drawerX:()=>closeDrawer(),
  dsec:v=>{ const i=+v; dOpen=(dOpen===i||(dOpen==null&&document.querySelector('#drawer .dacc.open')?.dataset.i==v))?-1:i; document.querySelectorAll('#drawer .dacc').forEach(d=>{ const on=+d.dataset.i===dOpen; d.classList.toggle('open',on); d.querySelector('.dah').setAttribute('aria-expanded',on); }); hap('select'); snd('tap'); },
  dgo:v=>{ closeDrawer(); setTimeout(()=>{ const [k,x]=String(v).split(':');
-   if(k==='tab') go(x); else if(k==='sub'){ tab='home'; stack=[]; push(x); } else if(v==='support') supportSheet(); else if(v==='sounds') soundSheet(); else if(v==='share') A.share(); else if(v==='shareTimes') shareTimes(); else if(v==='shareDay') shareDay(); else if(v==='privacy') openExt('https://namaz-treker.netlify.app/privacy.html'); else if(v==='feedback') feedbackSheet(); else if(v==='testersChat') A.testersChat(); },120); },
- share:v=>{ S.flags=S.flags||{}; S.flags.share=1; save(); shareApp(v==='gaza'?'Я помогаю Газе через проверенные фонды — присоединяйся. А ещё тут время намаза, азан и кибла, бесплатно:':null); },
- gzLog:()=>{ sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:12px"><span class="gold">${ic('heart',34,1.6)}</span><h2 class="h1">Ты помог Газе</h2><span class="muted" style="font-size:14px">Запиши сумму, если хочешь видеть свой вклад. Это видишь только ты.</span></div>
-   <input id="gzSum" class="inp" type="number" inputmode="numeric" min="0" placeholder="Сумма, ₽ (можно пропустить)"><div class="chips" style="margin:10px 0 4px">${[300,500,1000,3000].map(n=>`<button class="chip" data-a="gzPick" data-v="${n}">${fmtNum(n)} ₽</button>`).join('')}</div>
-   <button class="btn gold" data-a="gzSave" style="margin-top:10px">${ic('check',18,2.2)}Записать</button>`); },
- gzPick:v=>{ const i=document.getElementById('gzSum'); if(i) i.value=v; hap('select'); },
- gzSave:()=>{ const v=Math.max(0,Math.min(1e7,+(document.getElementById('gzSum').value||0)||0)); S.gz=S.gz||{n:0,sum:0}; S.gz.n++; S.gz.sum+=Math.round(v); S.gz.last=Date.now(); save(); closeSheet(); render(); setTimeout(celebrate,200); },
- sounds:()=>soundSheet(),
- sndTry:()=>{ if(!S.sound){ toast('Сначала включи звуки'); return; } unlockAudio(); ['tap','toggle','mark2','done'].forEach((k,i)=>setTimeout(()=>snd(k),150+i*420)); },
- testersChat:()=>{ if(tg&&tgv('6.1')){ try{ tg.openTelegramLink(CONFIG.testersChat); return; }catch(e){} } openExt(CONFIG.testersChat); },
+   if(k==='tab') go(x); else if(k==='sub'){ tab='home'; stack=[]; push(x); } else if(v==='support') supportSheet(); else if(v==='share') A.share(); else if(v==='shareTimes') shareTimes(); else if(v==='shareDay') A.shareDay(); else if(v==='privacy') showDocument('privacy.html'); else if(v==='feedback') feedbackSheet();  },120); },
+ share:v=>{ S.flags=S.flags||{}; S.flags.share=1; save(); shareApp(null); },
+
  notifHide:()=>{ S.notifHide=1; save(); render(); },
- betaChk:(v,el)=>{ betaChecked=!betaChecked; const c=document.getElementById('betaChk'), b=document.getElementById('betaGo'); if(c) c.classList.toggle('on',betaChecked); if(b) b.disabled=!betaChecked; hap('select'); snd(betaChecked?'toggle':'toggleOff'); },
- betaAccept:()=>{ if(!betaChecked) return; S.betaOK={v:CONFIG.docsV,ts:Date.now()}; S.seenV=APPV; save();
-   if(tg&&tg.initData&&CONFIG.apiUrl) fetch(API()+'/consent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,docs:CONFIG.docsV,adult:true})}).catch(()=>{});
+ vault:()=>backupSheet(),
+ acceptTerms:()=>{ if(!checksDone()) return; S.agreements={v:CONFIG.docsV,ts:Date.now(),adult:true,terms:true,privacyRead:true}; S.seenV=APPV; save();
+
    closeSheet(true); snd('done'); hap('ok'); setTimeout(()=>{ fxBurst(innerWidth/2,innerHeight/2,16,true); if(!S.onboarded) setTimeout(()=>madhabSheet(true),500); },260); },
- doc:v=>openExt(DOCS(v)),
+ doc:v=>showDocument(v),
  feedback:v=>feedbackSheet(v),
- fbKind:v=>{ fbKind=v; document.querySelectorAll('[data-a="fbKind"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); hap('select'); snd('select'); },
- fbSend:()=>{ const t=(document.getElementById('fbText').value||'').trim(), err=document.getElementById('fbErr'); if(t.length<3){ err.textContent='Напиши хотя бы пару слов'; hap('warn'); return; }
-   if(!tg||!tg.initData){ if(NATIVE){ openExt('https://t.me/Namaztreker_bot?text='+encodeURIComponent('['+(fbKind||'отзыв')+' · Android '+APPV+'] '+t+(fbKind==='bug'&&errBrief(2,400)?'\n\nОшибки:\n'+errBrief(2,400):''))); closeSheet(); return; } err.textContent='Отправить можно из Telegram-версии'; return; } err.textContent='Отправляю…';
-   const meta={v:APPV,screen:stack.length?stack[stack.length-1]:tab,dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0]+(tg.platform?' · '+tg.platform:''),theme:curTheme,city:placeShort()}; const er=errBrief(5); if(er) meta.errors=er;
-   fetch(API()+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,text:t,kind:fbKind,meta})}).then(r=>r.json()).then(d=>{
-     if(!d.ok){ err.textContent=d.error==='limit'?'Сегодня уже много сообщений — продолжи завтра':'Не получилось отправить, попробуй ещё раз'; return; }
-     closeSheet(); snd('ok'); hap('ok'); toast('Спасибо! Сообщение получено'); }).catch(()=>{ err.textContent='Нет связи. Попробуй ещё раз'; }); },
- tbFull:()=>tbFull(), shareDay:()=>shareDay(), shareTimes:()=>shareTimes(),
+
+
+
+
+
+
+
+ tbFull:()=>tbFull(), shareDay:()=>sheet(`<h2>Поделиться днём?</h2><p>На карточке видны личные отметки и серия. Отправляйте её только тем, кому доверяете.</p><button class="btn gold" data-a="sendDayOnce">Подготовить карточку</button><button class="btn ghost" data-a="cancelDay">Отмена</button>`), sendDayOnce:()=>{closeSheet();shareDay();},cancelDay:()=>closeSheet(), shareTimes:()=>shareTimes(),
  fastToday:(v,el)=>{ const k=today().key; S.fast.log=S.fast.log||{}; if(S.fast.log[k]) delete S.fast.log[k]; else S.fast.log[k]=1; save(); render(); if(S.fast.log[k]){ snd('mark2'); hap('medium'); const sw=document.querySelector('[data-a="fastToday"] .switch'); if(sw) fxAt(sw,10); } else { snd('toggleOff'); hap('light'); } },
  fastQada:(v,el)=>{ S.fast.qada=Math.max(0,(S.fast.qada||0)+(+el.dataset.d)); save(); render(); hap('light'); snd(+el.dataset.d<0?'mark2':'tap'); },
- gzDonate:v=>gzDonateSheet(v),
- gzFund:v=>{ gzSel.fund=v; document.querySelectorAll('[data-a="gzFund"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); hap('select'); snd('select'); },
- gzAmt:v=>{ gzSel.amount=+v; const i=document.getElementById('gzSum'); if(i) i.value=''; document.querySelectorAll('[data-a="gzAmt"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); hap('select'); snd('select'); },
- gzAnon:()=>{ gzSel.anon=!gzSel.anon; const sw=document.getElementById('gzAnonSw'); if(sw) sw.classList.toggle('on',gzSel.anon); hap('light'); snd('toggle'); },
- gzGo:async()=>{ if(CONFIG.beta){ closeSheet(); setTimeout(betaPaySheet,260); return; } const i=document.getElementById('gzSum'), own=Math.round(+(i&&i.value)||0), amount=own>=10?own:gzSel.amount, f=CONFIG.funds.find(x=>x.id===gzSel.fund)||CONFIG.funds[0];
-   const btn=document.querySelector('[data-a="gzGo"]'); if(btn){ btn.disabled=true; btn.innerHTML='Открываю оплату…'; }
-   try{ const r=await fetch(API()+'/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fund:f.id,amount,anon:gzSel.anon,initData:tg&&tg.initData||''})}); const d=await r.json();
-     if(d.ok&&d.url){ S.gzPending={fund:f.id,amount,ts:Date.now(),pid:d.id}; save(); closeSheet(); hap('medium'); openExt(d.url); return; } }catch(e){}
-   S.gzPending={fund:f.id,amount,ts:Date.now(),ext:true}; save(); closeSheet(); hap('medium'); openExt(f.url); },
- gzYes:()=>{ const v=Math.round(+(document.getElementById('gzSum').value||0)); if(!(v>=10)){ toast('Укажи сумму — от 10 ₽'); hap('warn'); return; } gzPersonal(Math.min(v,1000000)); },
- gzNo:()=>{ S.gzPending=null; save(); closeSheet(); },
  homeScreen:()=>{ try{ tg.addToHomeScreen(); }catch(e){ toast('Не получилось — обнови Telegram'); } },
  pro:v=>push(v), paywall:()=>supportSheet(), support:()=>{ if(NATIVE) return; supportSheet(); hap('select'); },
- openFund:v=>{ const f=CONFIG.funds[+v]; if(!f) return; hap('medium'); openExt(f.url); },
- donateLink:()=>{ if(CONFIG.beta){ betaPaySheet(); return; } openExt(CONFIG.donateUrl); },
- donateStars:v=>{ if(CONFIG.beta){ betaPaySheet(); return; } const n=+v; if(!tg||!tgv('6.1')){ openExt('https://t.me/Namaztreker_bot?start=donate_'+n); return; } toast('Открываю оплату…');
-   fetch(CONFIG.apiUrl+'/invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,stars:n})}).then(r=>r.json()).then(d=>{ if(!d.link) throw 0;
-     tg.openInvoice(d.link,st=>{ if(st==='paid'){ closeSheet(); celebrate(); toast('Джазакаллаху хайран! Спасибо за поддержку'); hap('ok'); } }); }).catch(()=>toast('Не получилось открыть оплату, попробуй позже')); },
  adhanPlay:v=>{ if(ADH.id===v){ adhanStop(); render(); } else adhanPlay(v); hap('light'); },
  adhanStop:()=>{ adhanStop(); render(); },
  adhanVoice:v=>{ S.adhan.voice=v; save(); render(); hap('select'); snd('toggle'); },
@@ -262,20 +240,13 @@ const A={
  uiToggle:v=>{ S.ui[v]=!S.ui[v]; save(); render(); snd('toggle'); hap('light'); },
  setLite:(v,el)=>{ S.ui.lite=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=['auto','on','off'].indexOf(v); sg.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); }); } hap('select'); snd('toggle'); setTimeout(()=>{ applyStyle(); softRender(); },220); },
  uiStyle:()=>{ S.ui.style=(S.ui.style||'glass')==='glass'?'classic':'glass'; save(); themeReveal(()=>{ applyStyle(); },null,()=>render()); snd('toggle'); hap('light'); },
- beadSheet:()=>sheet(`<h2 class="h1" style="margin-bottom:6px">Звук чёток</h2><p class="muted" style="font-size:14px;margin:0 0 14px">Нажми, чтобы послушать</p><div class="list">${Object.entries(BEAD_SOUNDS).map(([k,l])=>`<button class="li" data-a="setBead" data-v="${k}"><span class="t">${l}</span>${S.beadSnd===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}</div>`),
- setBead:v=>{ S.beadSnd=v; save(); A.beadSheet(); snd('bead'); hap('light'); render(); },
- testSound:()=>{ unlockAudio(); const was=S.sound; S.sound=true; setTimeout(()=>{ snd('bead'); setTimeout(()=>snd('bead'),220); setTimeout(()=>snd('done'),480); S.sound=was;
-   const st=AC?AC.state:'нет Web Audio', n=Object.values(BUF).filter(Boolean).length;
-   toast(st==='running'&&n?'Звук работает. Не слышно — проверь беззвучный режим и громкость':'Звук запускается через запасной режим ('+st+', '+n+'/'+Object.keys(SOUNDS).length+')'); },120); hap('light'); },
- toggle:v=>{ S[v]=!S[v]; save(); document.querySelectorAll(`#sheet [data-a="toggle"][data-v="${v}"] .switch`).forEach(x=>x.classList.toggle('on',!!S[v])); if(v==='autoNight'){ const want=nightTheme(); if(want!==curTheme){ const sw=document.querySelector('[data-a="toggle"][data-v="autoNight"] .switch'); if(sw) sw.classList.toggle('on',S.autoNight); themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },null,()=>render()); snd('toggle'); hap('light'); return; } } render(); if(v==='soundSilent'){ setSession(); } if(v==='sound'&&S.sound) snd('bead'); else snd('toggle'); if(v==='vibro'&&S.vibro) hap('medium'); if(v==='demo'){ applyTheme(themeFor()); render(); toast(S.demo?'Демо PRO включено':'Демо PRO выключено'); } },
- nudge:v=>{ const f=friends()[+v]; hap('medium'); snd('tap'); if(!CONFIG.apiUrl){ toast('Демо: '+f.name+' получил бы мягкое напоминание'); return; } fetch(CONFIG.apiUrl.replace(/\/$/,'')+'/nudge',{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':tg?tg.initData:''},body:JSON.stringify({to:f.id})}).then(()=>toast('Напоминание отправлено')).catch(()=>toast('Не получилось отправить')); },
+ toggle:v=>{ S[v]=!S[v]; save(); document.querySelectorAll(`#sheet [data-a="toggle"][data-v="${v}"] .switch`).forEach(x=>x.classList.toggle('on',!!S[v])); if(v==='autoNight'){ const want=nightTheme(); if(want!==curTheme){ const sw=document.querySelector('[data-a="toggle"][data-v="autoNight"] .switch'); if(sw) sw.classList.toggle('on',S.autoNight); themeReveal(()=>{ applyTheme(want); try{applyTgColors()}catch(e){} },null,()=>render()); snd('toggle'); hap('light'); return; } } render(); if(v==='sound'&&!S.sound) stopUI(); else snd(S[v]?'toggle':'toggleOff'); if(v==='vibro'&&S.vibro) hap('medium');  },
+
  invite:()=>{ const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.id:'';
    const link=CONFIG.botAppUrl?CONFIG.botAppUrl+(uid?'?startapp=ref_'+uid:''):location.href.split('#')[0];
-   const text='Ас-саляму алейкум! Давай держать намаз вместе — приложение «'+CONFIG.appName+'». '+CONFIG.fundShare+'% дохода идёт на помощь Газе.';
+   const text='Ас-саляму алейкум! Давай держать намаз вместе с Mihrab. Бесплатно и без рекламы.';
    const share='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text);
    if(tgv('6.1')) tg.openTelegramLink(share); else if(navigator.share) navigator.share({title:CONFIG.appName,text,url:link}).catch(()=>{}); else window.open(share,'_blank'); hap('medium'); },
- payStars:()=>{ if(tgv('6.1')&&CONFIG.invoiceUrl){ tg.openInvoice(CONFIG.invoiceUrl,st=>{ if(st==='paid') grantPro(30); else if(st==='failed') toast('Оплата не прошла'); }); return; } toast('Демо: оплата звёздами прошла'); setTimeout(()=>grantPro(30),600); },
- paySbp:()=>{ if(CONFIG.sbpBotUrl){ if(tgv('6.1')&&CONFIG.sbpBotUrl.startsWith('https://t.me/')) tg.openTelegramLink(CONFIG.sbpBotUrl); else if(tg) tg.openLink(CONFIG.sbpBotUrl); else window.open(CONFIG.sbpBotUrl,'_blank'); } else { toast('Демо: бот выдал бы ключ после оплаты'); setTimeout(keySheet,700); } }
 };
 const FORMS={
  offset:()=>{
@@ -286,16 +257,16 @@ const FORMS={
    if(Math.abs(minutes)>180){ toast('Разница больше 3 часов. Проверь город и время'); return; }
    applyOffset(id,minutes);
  },
- key:()=>{ const i=document.getElementById('kin'), e=document.getElementById('kerr'), v=(i.value||'').trim().toUpperCase();
-   if(!v){ e.textContent='Введи ключ'; hap('warn'); return; } if(!/^NAMAZ-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(v)){ e.textContent='Формат ключа: NAMAZ-XXXX-XXXX'; hap('warn'); return; }
-   // В рабочей версии ключ проверяет сервер бота (CONFIG.apiUrl). Сейчас демо: принимается любой ключ верного формата.
-   grantPro(30); },
+
+
+
+
  custom:()=>{ const v=(document.getElementById('cz').value||'').trim(); if(!v){ document.getElementById('czerr').textContent='Введи название зикра'; hap('warn'); return; }
    S.tasbih.custom.push({ru:v,n:0}); S.tasbih.customSel=S.tasbih.custom.length-1; S.tasbih.n=0; save(); closeSheet(); render(); },
  addr:()=>addrSearch(false)
 };
 const FX_TOGGLE=new Set(['toggle','uiToggle','remToggle','notify','natNotif','natExact','adhanApp','fajrAfasy','travel','toggleApply']);
-const FX_PICK=new Set(['fastQada','setCity','setMadhab','setMethod','setTheme','setHero','setBead','adhanVoice','target','useCustom','useStd','setSpack','addKind','gzPick','gzAmt','gzFund','mqF','zkTab','zk','tbReset']);
+const FX_PICK=new Set(['fastQada','setCity','setMadhab','setMethod','setTheme','setHero','adhanVoice','target','useCustom','useStd','addKind','gzPick','gzAmt','gzFund','mqF','zkTab','zk','tbReset']);
 function afterFx(a,v,r,d){ const x=r.left+r.width/2, y=r.top+r.height/2;
   if(FX_TOGGLE.has(a)){ const n=document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${v}"]`:''} .switch`); if(n&&n.classList.contains('on')) fxBurst(x,y,8); else fxRing(x,y); }
   else if(FX_PICK.has(a)) fxRing(x,y);
@@ -312,7 +283,7 @@ const TB={drag:false,id:null,x0:0,t:null,hov:-1};
     const cur=TABS.findIndex(t=>t[0]===tab);
     if(cancel||i<0){ fabTo(inn(),cur); return; }
     if(TABS[i][0]===tab){ fabTo(inn(),cur); if(!wasDrag) go(tab); return; }
-    closeDrawer(); go(TABS[i][0]); };
+    closeDrawer(); go(TABS[i][0],wasDrag); };
   tb.addEventListener('pointerdown',e=>{ const b=e.target.closest('button[data-a="tab"]'); if(!b||(e.pointerType==='mouse'&&e.button!==0)||TB.id!=null) return; e.preventDefault();
     TB.id=e.pointerId; TB.x0=e.clientX; TB.drag=false; TB.hov=-1; try{ tb.setPointerCapture(e.pointerId); }catch(_){}
     const i=idxAt(e.clientX); hover(i); const f=inn().querySelector('.tfab'); if(f&&TABS[i][0]!==tab){ f.style.transform=`translate3d(${tabX(inn(),i)}px,0,0)`; }

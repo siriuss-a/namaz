@@ -1,0 +1,45 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=name=>fs.readFileSync(__dirname+'/../js/'+name+'.js','utf8');
+const env={crypto:globalThis.crypto,Blob,TextDecoder,TextEncoder,CompressionStream,DecompressionStream,atob,btoa};
+vm.createContext(env);
+vm.runInContext(source('backup'),env);
+test('Личная копия восстанавливает прогресс без координат и согласий',async()=>{
+ const state={log:{'2026-01-01':{asr:1}},tasbih:{custom:[{ru:'Тест <3',n:12}]},zk:{a:2},geo:{lat:52},betaOK:{v:1},seriesAfter:'2025-01-01'};
+ const key='test-only-credential';
+ const file=await env.sealProgress(state,key);
+ const {data}=await env.openProgress(file,key);
+ assert.equal(data.tasbih.custom[0].ru,'Тест <3');
+ assert.equal(data.log['2026-01-01'].asr,1);
+ assert.equal(data.seriesAfter,state.seriesAfter);
+ assert.equal(data.geo,undefined);assert.equal(data.betaOK,undefined);
+ await assert.rejects(env.openProgress(file,key+'x'));
+ await assert.rejects(env.openProgress(file.slice(0,-12),key));
+});
+test('Серия за 100 лет, пропуск, рекорд, добровольный сброс',async()=>{
+ const code=source('core').split('function streakCounts()')[1].split('function streak()')[0];
+ const add=(k,n)=>new Date(Date.parse(k)+n*86400000).toISOString().slice(0,10);
+ const S={log:{},tasbih:{custom:[]}};
+ const end='2026-12-01';
+ for(let i=0;i<36525;i++)S.log[add(end,-i)]={fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true};
+ const count=vm.runInNewContext('(function streakCounts()'+code+')',{S,keyAdd:add,pday:()=>({key:end}),doneCount:k=>Object.keys(S.log[k]).length,exDay:()=>false});
+ assert.equal(count().current,36525);
+ const file=await env.sealProgress(S,'test-only-credential');
+ console.log('100 лет, байт в копии',file.length);
+ assert.ok(file.length<250000);
+ delete S.log[add(end,-2)];
+ assert.equal(count().current,2);assert.equal(count().best,36522);
+ S.seriesAfter=end;assert.equal(count().current,0);assert.equal(count().best,0);
+ assert.equal(Object.keys(S.log).length,36524);
+});
+test('Прежняя копия Telegram читается только целиком и без записи',async()=>{
+ const raw=JSON.stringify({log:{},tasbih:{n:2}});
+ const data={nz2_n:JSON.stringify({n:2,len:raw.length}),nz2_0:raw.slice(0,7),nz2_1:raw.slice(7)};
+ const store={getItems:(keys,fn)=>fn(null,Object.fromEntries(keys.map(k=>[k,data[k]])))};
+ env.setTimeout=setTimeout;env.clearTimeout=clearTimeout;
+ assert.equal((await env.readPreviousProgress(store)).tasbih.n,2);
+ delete data.nz2_1;
+ await assert.rejects(env.readPreviousProgress(store));
+});
