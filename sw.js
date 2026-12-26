@@ -2,8 +2,10 @@
 // V — версия кода: меняется с каждым выпуском, старый кэш кода удаляется.
 // MEDIA — азан, Коран, тайлы мечетей: хранятся между выпусками, чтобы не качать заново ~25 МБ.
 //   Меняй MEDIA только если заменил содержимое файла под тем же именем.
-const V='namaz-5687b9b7b9', MEDIA='namaz-media-1', SHELL=['./','index.html','app.js','terms.html','privacy.html','credits.html','consent.html','delete.html','vendor/auth.js','vendor/leaflet.css','vendor/leaflet.js'], NET_WAIT=2000;
-self.addEventListener('install',e=>{ e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())); });
+const V='namaz-902958e452', MEDIA='namaz-media-1', SHELL=['./','index.html','app.js','terms.html','privacy.html','credits.html','consent.html','delete.html','vendor/auth.js','vendor/leaflet.css','vendor/leaflet.js'], NET_WAIT=2000;
+const assets=location.hostname==='namaz-treker.netlify.app'?'https://siriuss-a.github.io/namaz/':'';
+const shellFiles=SHELL.map(path=>path.startsWith('vendor/')||path.endsWith('.html')&&path!=='index.html'?assets+path:path);
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(V).then(c=>c.addAll(shellFiles)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(async ks=>{
   // первый запуск с отдельным кэшем: переносим уже скачанные файлы из старого кэша, чтобы не качать заново
   const mediaCache=await caches.open(MEDIA);
@@ -13,7 +15,7 @@ self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(async ks=>{
       for(const r of await c.keys()){ if(/\/(mq|adhan|quran|abc)\//.test(new URL(r.url).pathname)){ const res=await c.match(r); if(res) await m.put(r,res); } } } }
   await Promise.all(ks.filter(k=>k!==V&&k!==MEDIA).map(k=>caches.delete(k)));
 }).catch(()=>{}).then(()=>self.clients.claim())); });
-self.addEventListener('fetch',e=>{ const r=e.request, u=new URL(r.url); if(u.searchParams.has('code')||u.searchParams.has('error')||r.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/api/')) return;
+self.addEventListener('fetch',e=>{ const r=e.request, u=new URL(r.url); if(u.searchParams.has('code')||u.searchParams.has('error')||r.method!=='GET'||(u.origin!==location.origin&&!(assets&&u.href.startsWith(assets)))||u.pathname.includes('/api/')) return;
   // оболочка — сначала сеть (свежая версия); если сеть молчит дольше NET_WAIT или её нет — кэш
   if(u.pathname.includes('/vendor/')||u.pathname.endsWith('/')||u.pathname.endsWith('.html')||u.pathname.endsWith('app.js')){
     const net=fetch(r).then(res=>{ if(res.ok){ const c=res.clone(); caches.open(V).then(x=>x.put(r,c)); } return res; });

@@ -393,8 +393,8 @@ function mapTiles(){
  });
 }
 let LLP=null;
-function loadLeaflet(){ if(window.L) return Promise.resolve(); if(LLP) return LLP; return LLP=new Promise((res,rej)=>{ const c=document.createElement('link'); c.rel='stylesheet'; c.href='vendor/leaflet.css'; document.head.appendChild(c);
-  const s=document.createElement('script'); s.src='vendor/leaflet.js'; s.onload=()=>res(); s.onerror=()=>{ LLP=null; rej(); }; document.head.appendChild(s); }); }
+function loadLeaflet(){ if(window.L) return Promise.resolve(); if(LLP) return LLP; return LLP=new Promise((res,rej)=>{ const c=document.createElement('link'); c.rel='stylesheet'; c.crossOrigin='anonymous'; c.href=SITE()+'vendor/leaflet.css'; document.head.appendChild(c);
+  const s=document.createElement('script'); s.crossOrigin='anonymous'; s.src=SITE()+'vendor/leaflet.js'; s.onload=()=>res(); s.onerror=()=>{ LLP=null; rej(); }; document.head.appendChild(s); }); }
 function gcPoints(a,b,n){ const toV=(la,lo)=>[Math.cos(la*R)*Math.cos(lo*R),Math.cos(la*R)*Math.sin(lo*R),Math.sin(la*R)]; const A=toV(a.lat,a.lng),B=toV(b.lat,b.lng); const w=Math.acos(Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2]))); const out=[];
   for(let i=0;i<=n;i++){ const f=i/n, s1=Math.sin((1-f)*w)/Math.sin(w), s2=Math.sin(f*w)/Math.sin(w); const v=A.map((x,j)=>s1*x+s2*B[j]); out.push([Math.atan2(v[2],Math.hypot(v[0],v[1]))/R,Math.atan2(v[1],v[0])/R]); } return out; }
 function mapSheet(focusSearch){

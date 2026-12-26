@@ -216,7 +216,7 @@ function adhanCheck(){ if(!S.adhan.app) return; if(NATIVE&&S.nativeNotif!==false
 // Приложение скачивает только свой тайл (несколько КБ), кэширует его на 2 недели — поиск мгновенный, без ожидания Overpass.
 const MQ={r:5,data:null,loading:false,err:'',at:null,label:'',key:'',f:'all',wide:false,live:false};
 const MQD={idx:null,tiles:{},user:{}};
-const SITE=()=>'';
+const SITE=()=>window.mihrabAssets||'';
 const API=()=>CONFIG.apiUrl.replace(/\/$/,'');
 function mqCenter(){ const q=S.qloc; if(q) return {lat:q.lat,lng:q.lng}; const L=loc(); return {lat:L.lat,lng:L.lng}; }
 const kmTo=(a,b)=>{ const p1=a.lat*R,p2=b.lat*R,dp=p2-p1,dl=(b.lng-a.lng)*R; const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2; return 12742*Math.asin(Math.sqrt(h)); };
@@ -330,7 +330,7 @@ function showDocument(file){
  const view=document.createElement('dialog');
  view.style.cssText='padding:0;width:min(95vw,740px);height:85dvh;border:none;border-radius:20px;background:#faf9f5';
  view.innerHTML='<button autofocus style="width:100%;height:50px;color:#155548;font-weight:700">Закрыть документ</button><iframe title="Документ Mihrab" style="border:0;width:100%;height:calc(100% - 52px)"></iframe>';
- view.querySelector('iframe').src=file;
+ view.querySelector('iframe').src=SITE()+file;
  view.querySelector('button').onclick=()=>view.close();
  view.onclose=()=>view.remove();
  document.body.appendChild(view);view.showModal();

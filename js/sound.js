@@ -1,4 +1,3 @@
-const GHS=location.hostname.endsWith('github.io')||location.hostname==='127.0.0.1'||location.protocol==='file:'||!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?'':'https://siriuss-a.github.io/namaz/';
 // Original dry UI sounds. Duration (ms), resonance (Hz), peak, air mix.
 const uiTones={
  tap:[44,690,.11,.08], select:[39,790,.085,.06], bead:[54,540,.095,.105],
