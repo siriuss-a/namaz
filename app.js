@@ -684,7 +684,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.8.9';
+const APPV='2.8.10';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -1757,6 +1757,7 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
+   ${li('book','<b>Коран.</b> Цвета таджвида и тафсир загружаются при чтении. Без связи можно читать сохранённые суры без подсветки.')}
    ${li('sound','<b>Азан.</b> Теперь для всех намазов звучит одна запись Aaqib Azeez. Послушать её можно в профиле.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
@@ -1960,13 +1961,14 @@ const A={
  qRetry:()=>render(),
  qMoreUp:()=>{ qMoreUp(); hap('light'); },
  qMode:(v,el)=>{ const q=qS(); if(q.mode===v) return; const k=qTopAyah(); q.mode=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=v==='mushaf'?1:0; sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); } hap('select'); setTimeout(()=>{ qJump=k; render(); },200); },
+ qRetryColors:()=>{qLive=null; document.getElementById("qStatus").textContent=qStatus(); qRequest(qN);},
  qTj:()=>{ const q=qS(), k=qTopAyah(); q.tj=!q.tj; save(); qJump=k; render(); hap('select'); },
  qTr:()=>{ const q=qS(), k=qTopAyah(); q.tr=!q.tr; save(); qJump=k; render(); hap('select'); },
  qFs:()=>{ const q=qS(), z=[24,28,32,36,40]; q.fs=z[(z.indexOf(q.fs)+1)%z.length]||28; toast('Размер текста: '+(z.indexOf(q.fs)+1)+' из '+z.length); save(); document.querySelectorAll('#view .qay .qar,#view .qmus').forEach(e=>e.style.setProperty('--qfs',q.fs+'px')); hap('light'); },
  qPlay:(v,el)=>{ const i=+v; if(QP.on&&QP.n===qN&&QP.i===i&&QP.a&&!QP.a.paused&&!(el&&el.dataset.c)){ QP.a.pause(); return; } closeSheet(); qpPlay(qN,i,true); qS().last={n:qN,a:i}; save(); },
  qTafsir:v=>qTafsir(qN,+v),
  qMark:(v,el)=>{ const k=qN+':'+v, b=S.qBm=S.qBm||[], j=b.indexOf(k); if(j>=0) b.splice(j,1); else b.push(k); save(); if(el) el.classList.toggle('on',j<0); hap(j<0?'ok':'light'); toast(j<0?'Закладка добавлена':'Закладка убрана'); },
- qRule:v=>{ const r=TJR[v], e=QEX&&QEX[v]; if(!r) return; sheet(`<div class="row" style="gap:10px;align-items:center;margin-bottom:8px"><i class="qdot qc-${r[2]}"></i><div class="col"><h2 class="h1" style="margin:0;font-size:22px">${r[0]}</h2>${r[1]?`<span class="muted" style="font-size:12px">${r[1]}</span>`:''}</div></div><p style="font-size:15px;line-height:1.55;margin:0 0 12px">${r[3]}</p>${e?`<div class="qex"><span class="qar qtj" dir="rtl">${e[0]}</span><span class="muted" style="font-size:12px">${e[1].replace(':',', аят ')}</span></div>`:''}<button class="btn ghost" data-a="push" data-v="tajweed" style="margin-top:14px;height:44px">Все правила</button>`); },
+ qRule:v=>{ const r=TJR[v], e=QEX&&QEX[v]; if(!r) return; sheet(`<div class="row" style="gap:10px;align-items:center;margin-bottom:8px"><i class="qdot qc-${r[2]}"></i><div class="col"><h2 class="h1" style="margin:0;font-size:22px">${r[0]}</h2>${r[1]?`<span class="muted" style="font-size:12px">${r[1]}</span>`:''}</div></div><p style="font-size:15px;line-height:1.55;margin:0 0 12px">${r[3]}</p>${e?`<div class="qex" data-a="qOpen" data-v="${e[1]}"><span>Открыть пример</span><span class="muted" style="font-size:12px">${e[1].replace(':',', аят ')}</span></div>`:''}<button class="btn ghost" data-a="push" data-v="tajweed" style="margin-top:14px;height:44px">Все правила</button>`); },
  qRec:()=>{ const q=qS(); sheet(`<h2 class="h1" style="margin-bottom:12px">Чтец</h2><div class="list">${QREC.map(([k,l])=>`<button class="li" data-a="qRecSet" data-v="${k}"><span class="t">${l}</span>${q.rec===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}</div><p class="muted" style="font-size:12px;margin:12px 4px 0">Аудио — everyayah.com. Обучающее чтение аль-Хусари медленнее, его удобно повторять.</p>`); },
  qRecSet:v=>{ qS().rec=v; save(); closeSheet(); if(QP.on&&QP.a){ qpPlay(QP.n,QP.i,QP.cont); } else render(); hap('select'); },
  qAyah:v=>{ qS().last={n:qN,a:+v}; save(); qAyahSheet(qN,+v); },
@@ -2165,14 +2167,62 @@ const AR_D=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const pad3=n=>String(n).padStart(3,'0');
 // дополняем настройки на месте: новый объект на каждый вызов «отрывал» ранее взятые ссылки
 const fillDef=(o,d)=>{ for(const k in d) if(o[k]===undefined) o[k]=d[k]; return o; };
-function qS(){ S.q=fillDef(S.q||{},{rec:'Alafasy_128kbps',tj:true,tr:true,fs:28,mode:'ayat',last:null}); S.qBm=S.qBm||[]; return S.q; }
+function qS(){ S.q=fillDef(S.q||{},{rec:'Alafasy_128kbps',tj:false,tr:true,fs:28,mode:'ayat',last:null}); S.qBm=S.qBm||[]; return S.q; }
 function qFont(){ if(qFontOn) return; qFontOn=true; const st=document.createElement('style'); st.textContent=`@font-face{font-family:'Hafs';src:url('${GHS}quran/hafs.woff2') format('woff2');font-display:swap}`; document.head.appendChild(st); }
 function qGet(path){ return fetch(GHS+'quran/'+path).then(r=>{ if(!r.ok) throw 0; return r.json(); }); }
-function qIndex(){ if(QI) return Promise.resolve(QI); return Promise.all([qGet('index.json'),qGet('tj.json').catch(()=>({}))]).then(([a,b])=>{ QI=a; QEX=b; return QI; }); }
+// Только по запросу читателя. Данные API не попадают в офлайн-хранилище.
+async function qRemote(path){
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),15000);
+  try{
+    const res=await fetch('https://api.quran.com/api/v4/'+path,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
+    if(!res.ok) throw Error('Quran API');
+    return await res.json();
+  }finally{clearTimeout(timer);}
+}
+const qClasses={ham_wasl:'w',laam_shamsiyah:'l',slnt:'s',madda_normal:'m',madda_permissible:'p',madda_obligatory:'o',madda_necessary:'n',ghunnah:'g',ikhafa:'f',ikhafa_shafawi:'F',idgham_ghunnah:'d',idgham_shafawi:'S',idgham_wo_ghunnah:'D',idgham_mutajanisayn:'j',idgham_mutaqaribayn:'q',iqlab:'i',qalaqah:'k'};
+function qColored(v,n,i){
+  const raw=v.text_uthmani_tajweed, end='<span class=end>'+AR_D(i)+'</span>';
+  if(v.verse_key!==n+':'+i||!raw.endsWith(end)) throw Error('Verse key');
+  let depth=0, html='';
+  for(const part of raw.slice(0,-end.length).trim().split(/(<[^>]*>)/)){
+    const tag=part.match(/^<tajweed class=([a-z_]+)>$/);
+    if(tag&&Object.prototype.hasOwnProperty.call(qClasses,tag[1])){depth++; html+='<i class=t'+qClasses[tag[1]]+'>';}
+    else if(part==='</tajweed>'&&depth){depth--; html+='</i>';}
+    else if(/[^\u0600-\u06ff\u200c\u200d\s]/.test(part)) throw Error('Verse markup');
+    else html+=esc(part);
+  }
+  if(depth||!/[ء-ي]/.test(html)) throw Error('Incomplete verse');
+  return html;
+}
+let qLive=null;
+function qText(n,i){
+  return qS().tj&&qLive?.n===n&&qLive.rows ? qLive.rows[i-1] : esc(QC[n].a[i-1][0]);
+}
+function qStatus(){
+  if(qLive?.rows) return '';
+  return qLive?.failed?'Показан текст без цветов. <button data-a="qRetryColors">Повторить загрузку таджвида</button>':'Загружаем цвета таджвида…';
+}
+function qRequest(n){
+  if(qLive?.n===n) return;
+  const job=qLive={n};
+  qRemote('quran/verses/uthmani_tajweed?chapter_number='+n).then(({verses})=>{
+    if(job!==qLive) return;
+    if(!Array.isArray(verses)||verses.length!==QC[n].a.length) throw Error('Verse count');
+    job.rows=verses.map((v,j)=>qColored(v,n,j+1));
+    setTimeout(()=>{if(qLive===job){qLive=null;if(qN===n&&document.getElementById("qStatus")&&qS().tj)qRequest(n);}job.rows=null;},1800000);
+  }).catch(()=>{job.failed=true;}).finally(()=>{
+    const msg=document.getElementById('qStatus');
+    if(job!==qLive||!msg||qN!==n||!qS().tj) return;
+    msg.innerHTML=qStatus();
+    if(job.rows) document.querySelectorAll('#qBody [data-verse]').forEach(el=>{el.innerHTML=qText(n,+el.dataset.verse);});
+  });
+}
+function qIndex(){ if(QI) return Promise.resolve(QI); return Promise.all([qGet('index.json'),qGet('tj.json?v=3').catch(()=>({}))]).then(([a,b])=>{ QI=a; QEX=b; return QI; }); }
 function qSura(n){ if(QC[n]) return Promise.resolve(QC[n]); const file=n+'.json';
-  // В старом офлайн-кэше может оставаться прежний перевод.
-  const source=+n===18?qGet(file+'?v=2').catch(()=>qGet(file)):qGet(file);
+  // Старые кэши читаем без встроенной цветовой разметки.
+  const source=qGet(file+'?v=3').catch(()=>qGet(file));
   return source.then(d=>{
+    for(const row of d.a) row[1]=null;
     if(+n===18) d.a[6][2]=d.a[6][2].replace('ивыявить','и выявить');
     return QC[n]=d;
   }); }
@@ -2191,7 +2241,7 @@ SUB.quran=function(){ qFont(); qS(); if(!QI){ qLoadAndRender(qIndex(),'quran'); 
 SUB.sura=function(){ qFont(); const q=qS(), n=qN; if(!QI||!QC[n]){ qLoadAndRender(Promise.all([qIndex(),qSura(n)]),'sura'); return topBar(QI?esc(QI[n-1][0]):'Сура','')+qSkel(); }
   const s=QI[n-1], d=QC[n].a, tj=q.tj, mode=q.mode;
   const bis=s[6]?`<div class="qbis qar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:'';
-  const arT=(a)=>tj?a[1]:esc(a[0]);
+  if(tj) qRequest(n);
   // окно аятов: рисуем ~30 вокруг нужного, остальное подгружаем при прокрутке (на слабых телефонах сура аль-Бакара рисовалась 3,6 с)
   const cnt=d.length, st=Math.max(1,(qJump||1)-3), en=Math.min(cnt,st+29); QW={n,a:st,b:en};
   let body;
@@ -2202,7 +2252,7 @@ SUB.sura=function(){ qFont(); const q=qS(), n=qN; if(!QI||!QC[n]){ qLoadAndRende
   <div class="qtools"><span class="mseg qmode" data-i="${mode==='mushaf'?1:0}"><button data-a="qMode" data-v="ayat" class="${mode!=='mushaf'?'on':''}">Аяты</button><button data-a="qMode" data-v="mushaf" class="${mode==='mushaf'?'on':''}">Мусхаф</button><i></i></span>
    <button class="qtg ${tj?'on':''}" data-a="qTj" aria-pressed="${tj}">Таджвид</button>${mode!=='mushaf'?`<button class="qtg ${q.tr?'on':''}" data-a="qTr" aria-pressed="${q.tr}">Перевод</button>`:''}
    <span style="flex:1"></span><button class="qtg qfs" data-a="qFs" aria-label="Размер текста">Aa</button></div>
-  ${tj?`<div class="qleg">${TJ_ORDER.filter(k=>!['s','j','q','F','S'].includes(k)).map(k=>`<button class="qlg" data-a="qRule" data-v="${k}"><i class="qc-${TJR[k][2]}"></i>${TJR[k][0]}</button>`).join('')}</div>`:''}
+  ${tj?`<div class="muted" role="status" id="qStatus">${qStatus()}</div><div class="qleg">${TJ_ORDER.filter(k=>!['s','j','q','F','S'].includes(k)).map(k=>`<button class="qlg" data-a="qRule" data-v="${k}"><i class="qc-${TJR[k][2]}"></i>${TJR[k][0]}</button>`).join('')}</div>`:''}
   <button class="card qplayall tap" data-a="qPlay" data-v="1" data-c="1">${ic('play',18)}<span>Слушать суру · ${esc((QREC.find(r=>r[0]===q.rec)||QREC[0])[1])}</span><span style="flex:1"></span><span class="qrp" id="qRepB" data-a="qRepSet">${(q.rep||1)>1?'повтор ×'+q.rep:'без повтора'}</span><span class="muted" data-a="qRec" style="font-size:12px;text-decoration:underline">чтец</span></button>
   ${body}
   <div class="qnav">${n>1?`<button class="btn ghost" data-a="qOpen" data-v="${n-1}">${ic('chev',16,2)}${esc(QI[n-2][0])}</button>`:'<span></span>'}${n<114?`<button class="btn ghost" data-a="qOpen" data-v="${n+1}">${esc(QI[n][0])}<span style="transform:scaleX(-1);display:flex">${ic('chev',16,2)}</span></button>`:''}</div>
@@ -2211,7 +2261,7 @@ SUB.sura=function(){ qFont(); const q=qS(), n=qN; if(!QI||!QC[n]){ qLoadAndRende
 SUB.tajweed=function(){ qFont(); if(!QEX){ qLoadAndRender(qIndex(),'tajweed'); return topBar('Таджвид','правила чтения Корана')+qSkel(); }
   return topBar('Таджвид','правила чтения Корана')+`
   <div class="card" style="margin-bottom:12px;line-height:1.55;font-size:14px">Таджвид — правила, как правильно произносить Коран. В режиме «Таджвид» буквы раскрашены: цвет подсказывает, какое правило здесь работает. Счёт (харакат) — это время одной огласовки, примерно как согнуть палец.</div>
-  <div class="stack">${TJ_ORDER.map(k=>{ const r=TJR[k], e=QEX[k]; return `<div class="card qrule"><div class="row" style="gap:10px;align-items:center"><i class="qdot qc-${r[2]}"></i><div class="col" style="flex:1;min-width:0"><b>${r[0]}</b>${r[1]?`<span class="muted" style="font-size:12px">${r[1]}</span>`:''}</div></div><p style="margin:8px 0 0;font-size:14px;line-height:1.5">${r[3]}</p>${e?`<button class="qex" data-a="qOpen" data-v="${e[1]}"><span class="qar qtj" dir="rtl">${e[0]}</span><span class="muted" style="font-size:12px">${e[1].replace(':',', аят ')}</span></button>`:''}</div>`; }).join('')}</div>
+  <div class="stack">${TJ_ORDER.map(k=>{ const r=TJR[k], e=QEX[k]; return `<div class="card qrule"><div class="row" style="gap:10px;align-items:center"><i class="qdot qc-${r[2]}"></i><div class="col" style="flex:1;min-width:0"><b>${r[0]}</b>${r[1]?`<span class="muted" style="font-size:12px">${r[1]}</span>`:''}</div></div><p style="margin:8px 0 0;font-size:14px;line-height:1.5">${r[3]}</p>${e?`<button class="qex" data-a="qOpen" data-v="${e[1]}"><span>Открыть пример</span><span class="muted" style="font-size:12px">${e[1].replace(':',', аят ')}</span></button>`:''}</div>`; }).join('')}</div>
   <p class="muted" style="font-size:12px;margin:14px 4px 0;line-height:1.5">Это краткая памятка. Таджвид лучше всего учить с учителем: правила в разных чтениях передают одинаково, но длину удлинений учитель уточнит.</p>`; };
 
 /* ---------- алфавит ---------- */
@@ -2245,12 +2295,21 @@ function qpPlay(n,i,cont){ if(!QP.a){ QP.a=new Audio(); QP.a.preload='auto'; QP.
   Object.assign(QP,{n,i,cont,on:true,r:1,rep:qS().rep||1}); QP.a.src=qpUrl(n,i); QP.a.play().catch(()=>{}); qpMark(); qpBar();
   const nx=QI&&i<QI[n-1][3]?qpUrl(n,i+1):null; if(nx&&cont){ try{ const l=document.createElement('link'); l.rel='prefetch'; l.href=nx; l.as='audio'; document.head.appendChild(l); setTimeout(()=>l.remove(),15000); }catch(e){} } }
 function qTafsir(n,i){ sheet(`<h2 class="h1" style="margin-bottom:4px">Тафсир · ${QI?esc(QI[n-1][0]):''}, ${i}</h2><p class="muted" style="font-size:12px;margin:0 0 12px">ас-Саади, перевод Э. Кулиева</p><div id="qTf" class="qtf"><span class="qspin"></span></div>`);
-  fetch(`https://api.quran.com/api/v4/tafsirs/170/by_ayah/${n}:${i}`).then(r=>r.json()).then(d=>{ const el=document.getElementById('qTf'); if(!el) return; const t=((d.tafsir&&d.tafsir.text)||'').replace(/<(?!\/?p\b)[^>]*>/g,'').replace(/<p\b[^>]*>/gi,'<p>').trim(); /* только чистые <p>, без атрибутов */ el.innerHTML=t?(/<p/.test(t)?t:'<p>'+esc(t)+'</p>'):'<p class="muted">Для этого аята тафсира нет — смотри соседние аяты.</p>'; }).catch(()=>{ const el=document.getElementById('qTf'); if(el) el.innerHTML='<p class="muted">Не удалось загрузить. Проверь интернет.</p>'; }); }
-function qAyahSheet(n,i){ const a=QC[n]&&QC[n].a[i-1]; if(!a) return; sheet(`<p class="muted" style="font-size:12px;margin:0 0 6px">${esc(QI[n-1][0])}, аят ${i}</p><p class="qar qtj" dir="rtl" style="--qfs:28px;margin:0 0 10px">${a[1]}</p><p style="font-size:15px;line-height:1.55;margin:0 0 16px">${esc(a[2])}</p>
+  const el=document.getElementById('qTf'), key=n+':'+i;
+  qRemote('tafsirs/170/by_ayah/'+key).then(({tafsir:t})=>{
+    if(!el?.isConnected) return;
+    if(t?.resource_id!==170||!t.verses?.[key]||typeof t.text!=='string') throw Error('Tafsir key');
+    const template=document.createElement('template');
+    template.innerHTML=t.text.replace(/<\/(?:p|div)>|<br\s*\/?>/gi,'\n');
+    el.style.whiteSpace='pre-line';
+    el.textContent=template.content.textContent.trim()||'Для этого аята нет отдельного тафсира.';
+  }).catch(()=>{if(el?.isConnected) el.innerHTML='<p class="muted">Не удалось загрузить тафсир.</p><button class="btn ghost" data-a="qTafsir" data-v="'+i+'">Повторить</button>';});
+}
+function qAyahSheet(n,i){ const a=QC[n]&&QC[n].a[i-1]; if(!a) return; sheet(`<p class="muted" style="font-size:12px;margin:0 0 6px">${esc(QI[n-1][0])}, аят ${i}</p><p class="qar qtj" dir="rtl" style="--qfs:28px;margin:0 0 10px">${qText(n,i)}</p><p style="font-size:15px;line-height:1.55;margin:0 0 16px">${esc(a[2])}</p>
   <div class="grid2"><button class="btn gold" data-a="qPlay" data-v="${i}" style="height:46px">${ic('play',17)}Слушать</button><button class="btn ghost" data-a="qTafsir" data-v="${i}" style="height:46px">${ic('book',17)}Тафсир</button></div>`); }
-function qChunk(n,from,to){ const q=qS(), d=QC[n].a, tj=q.tj, arT=a=>tj?a[1]:esc(a[0]);
-  if(q.mode==='mushaf'){ let pg=from>1?d[from-2][3]:d[0][3], h=`<p class="qar ${tj?'qtj':''}">`; for(let i=from-1;i<to;i++){ const a=d[i]; if(a[3]!==pg){ h+=`</p><div class="qpg" dir="ltr"><span>страница ${a[3]}</span></div><p class="qar ${tj?'qtj':''}">`; pg=a[3]; } h+=`<span class="qma" id="ay-${i+1}" data-a="qAyah" data-v="${i+1}">${arT(a)} <span class="qend">${AR_D(i+1)}</span></span> `; } return h+'</p>'; }
-  let h=''; for(let i=from-1;i<to;i++){ const a=d[i]; h+=`<div class="qay" id="ay-${i+1}"><div class="qah"><span class="qno">${i+1}</span>${a[5]?'<span class="qsj">сажда</span>':''}<span style="flex:1"></span><button class="qib" data-a="qPlay" data-v="${i+1}" aria-label="Слушать аят ${i+1}">${ic('play',16)}</button><button class="qib" data-a="qTafsir" data-v="${i+1}" aria-label="Тафсир">${ic('book',17)}</button><button class="qib ${S.qBm.includes(n+':'+(i+1))?'on':''}" data-a="qMark" data-v="${i+1}" aria-label="Закладка">${ic('bookmark',17)}</button></div><p class="qar ${tj?'qtj':''}" dir="rtl" lang="ar" style="--qfs:${q.fs}px">${arT(a)} <span class="qend">${AR_D(i+1)}</span></p>${q.tr?`<p class="qtr">${esc(a[2])}</p>`:''}</div>`; } return h; }
+function qChunk(n,from,to){ const q=qS(), d=QC[n].a, tj=q.tj;
+  if(q.mode==='mushaf'){ let pg=from>1?d[from-2][3]:d[0][3], h=`<p class="qar ${tj?'qtj':''}">`; for(let i=from-1;i<to;i++){ const a=d[i]; if(a[3]!==pg){ h+=`</p><div class="qpg" dir="ltr"><span>страница ${a[3]}</span></div><p class="qar ${tj?'qtj':''}">`; pg=a[3]; } h+=`<span class="qma" id="ay-${i+1}" data-a="qAyah" data-v="${i+1}"><span data-verse="${i+1}">${qText(n,i+1)}</span> <span class="qend">${AR_D(i+1)}</span></span> `; } return h+'</p>'; }
+  let h=''; for(let i=from-1;i<to;i++){ const a=d[i]; h+=`<div class="qay" id="ay-${i+1}"><div class="qah"><span class="qno">${i+1}</span>${a[5]?'<span class="qsj">сажда</span>':''}<span style="flex:1"></span><button class="qib" data-a="qPlay" data-v="${i+1}" aria-label="Слушать аят ${i+1}">${ic('play',16)}</button><button class="qib" data-a="qTafsir" data-v="${i+1}" aria-label="Тафсир">${ic('book',17)}</button><button class="qib ${S.qBm.includes(n+':'+(i+1))?'on':''}" data-a="qMark" data-v="${i+1}" aria-label="Закладка">${ic('bookmark',17)}</button></div><p class="qar ${tj?'qtj':''}" dir="rtl" lang="ar" style="--qfs:${q.fs}px"><span data-verse="${i+1}">${qText(n,i+1)}</span> <span class="qend">${AR_D(i+1)}</span></p>${q.tr?`<p class="qtr">${esc(a[2])}</p>`:''}</div>`; } return h; }
 function qMoreDown(k){ const n=QW.n, d=QC[n]; if(!d||QW.b>=d.a.length) return; const to=Math.min(d.a.length,Math.max(QW.b+40,k||0)), body=document.getElementById('qBody'); if(!body) return; body.insertAdjacentHTML('beforeend',qChunk(n,QW.b+1,to)); QW.b=to; if(to>=d.a.length){ const s=document.getElementById('qBot'); if(s) s.remove(); } }
 function qMoreUp(){ const n=QW.n, d=QC[n]; if(!d||QW.a<=1) return; const from=Math.max(1,QW.a-40), body=document.getElementById('qBody'); if(!body) return; const h0=document.documentElement.scrollHeight, y0=scrollY;
   const s=QI[n-1], bis=from===1&&s[6]?`<div class="qbis qar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:''; body.insertAdjacentHTML('afterbegin',bis+qChunk(n,from,QW.a-1)); QW.a=from;

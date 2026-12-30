@@ -1,6 +1,6 @@
 {
   "name": "namaz-android",
-  "version": "2.8.9",
+  "version": "2.8.10",
   "private": true,
   "description": "Android-обёртка Mihrab на Capacitor. Собирается в GitHub Actions (.github/workflows/android.yml).",
   "dependencies": {
