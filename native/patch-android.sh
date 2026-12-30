@@ -9,8 +9,10 @@ APP=android/app; RES=$APP/src/main/res; MAN=$APP/src/main/AndroidManifest.xml
 # Иконки и значок уведомления
 cp -r res/. "$RES/"
 
-# Звуки азана для каналов уведомлений (adhan_makkah → res/raw/makkah.mp3 и т.д.)
-mkdir -p "$RES/raw"; cp ../adhan/*.mp3 "$RES/raw/"
+# Удаляем прежние ресурсы азана при повторной сборке.
+mkdir -p "$RES/raw"
+rm -f "$RES/raw/"{makkah,aqsa,qatami,hamathani,imadi,slimane,afasy_fajr}.mp3
+cp ../adhan/aaqib.mp3 "$RES/raw/"
 
 # Разрешения: уведомления, точные будильники (пользователь включает сам), перезапуск после перезагрузки,
 # только приблизительная геопозиция (для времени намаза и киблы хватает города)

@@ -90,17 +90,8 @@ const CONFIG = {
   apiUrl: '',              // сервер бота (Netlify Functions): азан в Telegram, донат звёздами
   instagram: '',
 };
-// Голоса азана: источник и условия распространения уточняются, файлы в папке adhan/
-const ADHANS = [
-  {id:'makkah',ru:'Мекка, аль-Масджид аль-Харам',sub:'Классический азан Мекки',file:'adhan/makkah.mp3',credit:'Требует подтверждения'},
-  {id:'aqsa',ru:'Аль-Акса, Иерусалим',sub:'Азан мечети аль-Акса',file:'adhan/aqsa.mp3',credit:'Требует подтверждения'},
-  {id:'qatami',ru:'Насер аль-Катами',sub:'Мягкий, короткий',file:'adhan/qatami.mp3',credit:'Требует подтверждения'},
-  {id:'hamathani',ru:'Маджид аль-Хамазани',sub:'Протяжный',file:'adhan/hamathani.mp3',credit:'Требует подтверждения'},
-  {id:'imadi',ru:'Ахмад аль-Имади',sub:'Чистый и звонкий',file:'adhan/imadi.mp3',credit:'Требует подтверждения'},
-  {id:'slimane',ru:'Мухтар Хадж Слиман',sub:'Спокойный',file:'adhan/slimane.mp3',credit:'Требует подтверждения'}
-];
-// Для Фаджра — азан Мишари аль-Афаси со словами «ас-саляту хайрун мин ан-наум»
-const ADHAN_FAJR = {id:'afasy_fajr',ru:'Мишари аль-Афаси (Фаджр)',file:'adhan/afasy_fajr.mp3'};
+// Wikimedia Commons, CC0 1.0. See adhan/SOURCE.md.
+const ADHAN_TRACK={id:'aaqib',ru:'Aaqib Azeez',file:'adhan/aaqib.mp3'};
 const ASMA=[["الرَّحْمَنُ","Ар-Рахман","Милостивый — милость Его объемлет всё в этом мире"],["الرَّحِيمُ","Ар-Рахим","Милосердный — особая милость верующим в Вечной жизни"],["الْمَلِكُ","Аль-Малик","Царь, Властелин всего сущего"],["الْقُدُّوسُ","Аль-Куддус","Святой, Пречистый от всякого недостатка"],["السَّلاَمُ","Ас-Салям","Мир, Дарующий мир и безопасность"],["الْمُؤْمِنُ","Аль-Му'мин","Верный, Дарующий веру и безопасность"],["الْمُهَيْمِنُ","Аль-Мухаймин","Хранитель, Охраняющий и наблюдающий"],["الْعَزِيزُ","Аль-Азиз","Могущественный, Непобедимый"],["الْجَبَّارُ","Аль-Джаббар","Всепокоряющий, Исправляющий"],["الْمُتَكَبِّرُ","Аль-Мутакаббир","Превосходящий, Величественный"],["الْخَالِقُ","Аль-Халик","Творец"],["الْبَارِئُ","Аль-Бари","Создающий из ничего"],["الْمُصَوِّرُ","Аль-Мусаввир","Придающий облик"],["الْغَفَّارُ","Аль-Гаффар","Многопрощающий"],["الْقَهَّارُ","Аль-Каххар","Господствующий над всем"],["الْوَهَّابُ","Аль-Ваххаб","Дарующий без меры"],["الرَّزَّاقُ","Ар-Раззак","Наделяющий уделом"],["الْفَتَّاحُ","Аль-Фаттах","Открывающий двери блага"],["اَلْعَلِيْمُ","Аль-Алим","Всезнающий"],["الْقَابِضُ","Аль-Кабид","Сжимающий удел по Своей мудрости"],["الْبَاسِطُ","Аль-Басит","Расширяющий удел"],["الْخَافِضُ","Аль-Хафид","Принижающий"],["الرَّافِعُ","Ар-Рафи","Возвышающий"],["الْمُعِزُّ","Аль-Муизз","Дарующий честь и силу"],["المُذِلُّ","Аль-Музилль","Лишающий чести"],["السَّمِيعُ","Ас-Сами","Всеслышащий"],["الْبَصِيرُ","Аль-Басир","Всевидящий"],["الْحَكَمُ","Аль-Хакам","Судья"],["الْعَدْلُ","Аль-Адль","Справедливый"],["اللَّطِيفُ","Аль-Латиф","Добрый, Знающий тончайшее"],["الْخَبِيرُ","Аль-Хабир","Ведающий"],["الْحَلِيمُ","Аль-Халим","Выдержанный, Кроткий"],["الْعَظِيمُ","Аль-Азым","Великий"],["الْغَفُورُ","Аль-Гафур","Прощающий"],["الشَّكُورُ","Аш-Шакур","Благодарный, Щедро вознаграждающий"],["الْعَلِيُّ","Аль-Алий","Высочайший"],["الْكَبِيرُ","Аль-Кабир","Большой, Великий"],["الْحَفِيظُ","Аль-Хафиз","Хранитель"],["المُقيِت","Аль-Мукит","Питающий, Дающий силы"],["الْحسِيبُ","Аль-Хасиб","Достаточный, Ведущий счёт"],["الْجَلِيلُ","Аль-Джалиль","Величественный"],["الْكَرِيمُ","Аль-Карим","Щедрый"],["الرَّقِيبُ","Ар-Ракиб","Наблюдающий"],["الْمُجِيبُ","Аль-Муджиб","Отвечающий на мольбы"],["الْوَاسِعُ","Аль-Васи","Всеобъемлющий"],["الْحَكِيمُ","Аль-Хаким","Мудрый"],["الْوَدُودُ","Аль-Вадуд","Любящий"],["الْمَجِيدُ","Аль-Маджид","Славный"],["الْبَاعِثُ","Аль-Баис","Воскрешающий"],["الشَّهِيدُ","Аш-Шахид","Свидетель"],["الْحَقُّ","Аль-Хакк","Истина"],["الْوَكِيلُ","Аль-Вакиль","Попечитель, На Которого уповают"],["الْقَوِيُّ","Аль-Кавий","Сильный"],["الْمَتِينُ","Аль-Матин","Твёрдый, Непоколебимый"],["الْوَلِيُّ","Аль-Валий","Покровитель"],["الْحَمِيدُ","Аль-Хамид","Достохвальный"],["الْمُحْصِي","Аль-Мухси","Ведущий счёт всему"],["الْمُبْدِئُ","Аль-Мубди","Начинающий творение"],["الْمُعِيدُ","Аль-Муид","Возвращающий к жизни"],["الْمُحْيِي","Аль-Мухйи","Оживляющий"],["اَلْمُمِيتُ","Аль-Мумит","Умерщвляющий"],["الْحَيُّ","Аль-Хайй","Живой"],["الْقَيُّومُ","Аль-Кайюм","Вседержитель, Самосущий"],["الْوَاجِدُ","Аль-Ваджид","Находящий, Ни в чём не нуждающийся"],["الْمَاجِدُ","Аль-Маджид","Преславный"],["الْواحِدُ","Аль-Вахид","Единый"],["اَلاَحَدُ","Аль-Ахад","Единственный"],["الصَّمَدُ","Ас-Самад","Вечный, Самодостаточный"],["الْقَادِرُ","Аль-Кадир","Всемогущий"],["الْمُقْتَدِرُ","Аль-Муктадир","Всесильный"],["الْمُقَدِّمُ","Аль-Мукаддим","Выдвигающий вперёд"],["الْمُؤَخِّرُ","Аль-Муаххир","Отодвигающий назад"],["الأوَّلُ","Аль-Авваль","Первый"],["الآخِرُ","Аль-Ахир","Последний"],["الظَّاهِرُ","Аз-Захир","Явный"],["الْبَاطِنُ","Аль-Батын","Скрытый"],["الْوَالِي","Аль-Вали","Правитель"],["الْمُتَعَالِي","Аль-Мутаали","Возвышенный над всем"],["الْبَرُّ","Аль-Барр","Благой, Творящий добро"],["التَّوَابُ","Ат-Тавваб","Принимающий покаяние"],["الْمُنْتَقِمُ","Аль-Мунтакым","Воздающий по справедливости"],["العَفُوُّ","Аль-Афувв","Стирающий грехи"],["الرَّؤُوفُ","Ар-Рауф","Сострадательный"],["مَالِكُ الْمُلْكِ","Маликуль-Мульк","Владыка царства"],["ذُوالْجَلاَلِ وَالإكْرَامِ","Зуль-Джаляли валь-Икрам","Обладатель величия и щедрости"],["الْمُقْسِطُ","Аль-Муксит","Беспристрастный"],["الْجَامِعُ","Аль-Джами","Собирающий"],["الْغَنِيُّ","Аль-Ганий","Богатый, Ни в чём не нуждающийся"],["الْمُغْنِي","Аль-Мугни","Обогащающий"],["اَلْمَانِعُ","Аль-Мани","Удерживающий, Ограждающий"],["الضَّارَّ","Ад-Дарр","Посылающий испытание по Своей мудрости"],["النَّافِعُ","Ан-Нафи","Приносящий пользу"],["النُّورُ","Ан-Нур","Свет"],["الْهَادِي","Аль-Хади","Ведущий прямым путём"],["الْبَدِيعُ","Аль-Бади","Создающий невиданное"],["اَلْبَاقِي","Аль-Баки","Вечный"],["الْوَارِثُ","Аль-Варис","Наследующий всё"],["الرَّشِيدُ","Ар-Рашид","Направляющий к верному"],["الصَّبُورُ","Ас-Сабур","Терпеливый"]];
 /* ================================================================================ */
 
@@ -230,7 +221,7 @@ const KEY='namaz_v1';
 const DEF={ v:4, onboarded:false, city:'krasnodar', geo:null, qloc:null, method:'auto', madhab:'hanafi', adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},
   log:{}, pro:false, proUntil:null,  sound:true, vibro:true, theme:'desert', mode:'auto', dayTheme:'white', nightTheme:'desert', mode25:1, hero:'sky', az:false, fri:true, fast:{log:{},qada:0}, ach:{}, flags:{}, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['timeline','ayah','quran','sunnah','calendar'],style:'glass'},  khatm:[],
   tasbih:{n:0,target:33,phase:0,total:0,custom:[],customSel:null}, zk:{}, qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0,witr:0},
-  travel:false, remind:{on:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},before:0}, adhan:{voice:'',app:true}, notify:false, celebrate:false, updated:0 };
+  travel:false, remind:{on:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},before:0}, adhan:{app:true}, notify:false, celebrate:false, updated:0 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 const isLightT=id=>id==='white'||id==='sand';
 let S=load();
@@ -247,7 +238,7 @@ function migrate(raw){ const o=Object.assign(clone(DEF),raw); if((o.v||0)<3){ o.
  if(o.mode!=='manual')o.mode='auto';
  if(o.ui.lite==='on')o.ui.style='classic';
  delete o.ui.lite; delete o.autoNight;
- if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan=Object.assign(clone(DEF.adhan),o.adhan||{}); o.log=o.log||{}; o.logT=o.logT||{}; o.fast=Object.assign(clone(DEF.fast),o.fast||{}); o.fast.log=o.fast.log||{}; o.fastT=o.fastT||{}; for(const k of ['spack','beadSnd','bead23','snd3','soundSilent']) delete o[k]; return o; }
+ if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan={app:o.adhan?.app!==false}; o.log=o.log||{}; o.logT=o.logT||{}; o.fast=Object.assign(clone(DEF.fast),o.fast||{}); o.fast.log=o.fast.log||{}; o.fastT=o.fastT||{}; for(const k of ['spack','beadSnd','bead23','snd3','soundSilent']) delete o[k]; return o; }
 function save(){
  setTimeout(checkAch,60); S.updated=Date.now();
  try{natSync();}catch(e){errLog(e,'notifications');}
@@ -693,7 +684,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.8.8';
+const APPV='2.8.9';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -1482,15 +1473,17 @@ themes(){
     ${[['quick','Кнопки «После намаза» и «Кибла»'],['labels','Подписи в нижнем меню']].map(([k,l])=>`<button class="li" data-a="uiToggle" data-v="${k}"><span class="t" style="font-size:14px">${l}</span><span class="switch ${S.ui[k]?'on':''}"></span></button>`).join('')}
   </div>`; },
 remind(){ return SUB.adhan(); },
-adhan(){ const playing=ADH.id;
-  return topBar('Азан и уведомления',NATIVE?'голос и уведомления':'голос и напоминания')+`
-  <div class="h2" style="margin-top:6px">Голос азана</div>
-  <div class="list">${ADHANS.map(a=>`<div class="li" style="gap:10px">
-    <button class="playb ${playing===a.id?'on':''}" data-a="adhanPlay" data-v="${a.id}" aria-label="${playing===a.id?'Остановить':'Послушать'} ${esc(a.ru)}">${ic(playing===a.id?'stop':'play',16,2.2)}</button>
-    <button class="col tap" data-a="adhanVoice" data-v="${a.id}" style="flex:1;text-align:left;gap:1px"><span class="t">${esc(a.ru)}</span><span class="s">${esc(a.sub)}</span></button>
-    ${adhanCur().id===a.id?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</div>`).join('')}</div>
+adhan(){ const a=ADHAN_TRACK,playing=ADH.id===a.id;
+  return topBar('Азан и уведомления','время и напоминания')+`
+  <div class="h2" style="margin-top:6px">Запись азана</div>
+  <div class="list">
+    <button class="li" data-a="adhanPlay" data-v="${a.id}" aria-pressed="${playing}">
+      <span class="playb ${playing?'on':''}">${ic(playing?'stop':'play',16,2.2)}</span>
+      <span class="col" style="flex:1;text-align:left;gap:2px"><span class="t">${esc(a.ru)}</span>
+      <span class="s">${playing?'Остановить':'Послушать'} · 1:27</span></span></button>
+  </div>
+  <p class="muted" style="font-size:13px;margin:10px 4px;line-height:1.45">Для всех намазов используется одна запись. Отдельной версии для Фаджра пока нет.</p>
   <div class="list" style="margin-top:12px">
-    <button class="li" data-a="fajrAfasy"><span class="ico">${ic('moon',18)}</span><div class="col" style="flex:1"><span class="t">Особый азан на Фаджр</span><span class="s">Мишари аль-Афаси, со словами «молитва лучше сна»</span></div><span class="switch ${S.adhan.fajr!==false?'on':''}"></span></button>
     <button class="li" data-a="adhanApp"><span class="ico">${ic('sound',18)}</span><div class="col" style="flex:1"><span class="t">Азан в приложении</span><span class="s">Звучит, когда приложение открыто</span></div><span class="switch ${S.adhan.app?'on':''}"></span></button>
     ${NATIVE?`<button class="li" data-a="natNotif"><span class="ico">${ic('bell',18)}</span><div class="col" style="flex:1"><span class="t">Азан в уведомлениях</span><span class="s">Звучит, даже когда приложение закрыто</span></div><span class="switch ${S.nativeNotif!==false?'on':''}"></span></button>
     <button class="li" data-a="natExact"><span class="ico">${ic('clock',18)}</span><div class="col" style="flex:1"><span class="t">Точное время</span><span class="s">Разреши «Будильники», чтобы азан не опаздывал</span></div><span class="chev">${ic('chev',16)}</span></button>`
@@ -1503,8 +1496,8 @@ adhan(){ const playing=ADH.id;
   <div class="list">${PR.map(p=>`<button class="li" data-a="remToggle" data-v="${p.id}"><span class="t">${p.ru}</span><span class="s">${hm(times(today().y,today().m,today().d)[p.id])}</span><span class="switch im ${S.remind.on[p.id]?'on':''}"></span></button>`).join('')}</div>
   <div class="h2">Напомнить заранее</div>
   <div class="chips" style="justify-content:flex-start">${[0,5,10,15,30].map(n=>`<button class="chip ${S.remind.before===n?'on':''}" data-a="remBefore" data-v="${n}">${n===0?'Только азан':'за '+n+' мин'}</button>`).join('')}</div>
-  <p class="muted" style="font-size:12px;margin:16px 4px 0;line-height:1.45">${NATIVE?'Азан приходит уведомлением с выбранным голосом на 7 дней вперёд и обновляется, когда открываешь приложение. Громкость — как у уведомлений телефона.':'В веб-версии азан работает только при открытом приложении. Настройки старого бота здесь не изменяются.'}</p>
-  <p class="muted" style="font-size:11px;margin-top:10px">Сведения о записях — в разделе «Источники».</p>`; },
+  <p class="muted" style="font-size:12px;margin:16px 4px 0;line-height:1.45">${NATIVE?'Уведомления планируются на 7 дней и обновляются при открытии приложения. Громкость — как у уведомлений телефона.':'В веб-версии азан работает только при открытом приложении. Настройки старого бота здесь не изменяются.'}</p>
+  <p class="muted" style="font-size:11px;margin-top:10px">Запись опубликована на Wikimedia Commons под CC0 1.0.</p>`; },
 names(){
   return topBar('99 имён Аллаха','Аль-Асма уль-Хусна')+`
   <p class="muted" style="font-size:13px;margin:4px 2px 14px;line-height:1.45">«У Аллаха девяносто девять имён… кто запомнит их, войдёт в Рай» (аль-Бухари, Муслим).</p>
@@ -1561,12 +1554,12 @@ if(NATIVE){ TABS[3]=['quran','quran','Коран']; document.documentElement.cla
 VIEWS.quran=()=>SUB.quran().replace('<button class="back" data-a="back" aria-label="Назад">','<button class="back" style="visibility:hidden" tabindex="-1" aria-hidden="true">');
 function openExt(u){ if(tg&&tgv('6.1')) tg.openLink(u); else if(NATIVE&&NP('Browser')) NP('Browser').open({url:u}); else window.open(u,'_blank','noopener'); }
 let natSig='', natT=null;
-const ADH_SND={makkah:'makkah',aqsa:'aqsa',qatami:'qatami',hamathani:'hamathani',imadi:'imadi',slimane:'slimane',afasy_fajr:'afasy_fajr'};
-async function natChannels(LN){ const ch=[...Object.keys(ADH_SND).map(k=>({id:'adhan_'+k,name:'Азан · '+(k==='afasy_fajr'?ADHAN_FAJR.ru:(ADHANS.find(a=>a.id===k)||{}).ru||k),description:'Азан в начале намаза',importance:5,visibility:1,sound:ADH_SND[k]+'.mp3',vibration:true,lights:true,lightColor:'#FF7014'})),
+async function natChannels(LN){ const ch=[
+  {id:'adhan_'+ADHAN_TRACK.id,name:'Азан · '+ADHAN_TRACK.ru,description:'Азан в начале намаза',importance:5,visibility:1,sound:ADHAN_TRACK.id+'.mp3',vibration:true,lights:true,lightColor:'#FF7014'},
   {id:'remind',name:'Напоминания до намаза',description:'За несколько минут до намаза',importance:4,visibility:1,vibration:true}];
   for(const c of ch){ try{ await LN.createChannel(c); }catch(e){} } }
 async function nativeSchedule(force){ const LN=NP('LocalNotifications'); if(!LN) return;
-  const sig=JSON.stringify([S.nativeNotif!==false,S.remind,adhanCur().id,S.adhan.fajr,loc().lat,loc().lng,loc().tz,S.method,S.madhab,S.adj,today().key]); if(sig===natSig&&!force) return; natSig=sig;
+  const sig=JSON.stringify([S.nativeNotif!==false,S.remind,ADHAN_TRACK.id,loc().lat,loc().lng,loc().tz,S.method,S.madhab,S.adj,today().key]); if(sig===natSig&&!force) return; natSig=sig;
   try{ const pend=await LN.getPending(); if(pend.notifications.length) await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))}); }catch(e){ errLog(e,'nativeCancel'); }
   if(S.nativeNotif===false) return;
   let perm=await LN.checkPermissions(); if(perm.display!=='granted') perm=await LN.requestPermissions(); if(perm.display!=='granted') return;
@@ -1575,7 +1568,7 @@ async function nativeSchedule(force){ const LN=NP('LocalNotifications'); if(!LN)
   const list=[], now=Date.now(), L=loc(); let id=1000;
   for(let k=0;k<7;k++){ const d=new Date(now+k*864e5+ (L.tz-devTz())*36e5); const y=d.getFullYear(), m=d.getMonth()+1, dd=d.getDate(); const t=times(y,m,dd);
     for(const p of PR){ if(!S.remind.on[p.id]) continue; const at=Date.UTC(y,m-1,dd)-L.tz*36e5+Math.round(t[p.id]*60)*6e4;
-      const v=p.id==='fajr'&&S.adhan.fajr!==false?'afasy_fajr':adhanCur().id;
+      const v=ADHAN_TRACK.id;
       if(at>now+5e3) list.push({id:id++,title:`${p.ru} · ${hm(t[p.id])}`,body:'Время намаза. Пусть Аллах примет.',channelId:'adhan_'+v,schedule:{at:new Date(at),allowWhileIdle:true},smallIcon:'ic_stat_namaz',iconColor:'#FF7014',extra:{p:p.id}});
       const pre=at-S.remind.before*6e4; if(S.remind.before>0&&pre>now+5e3) list.push({id:id++,title:`Через ${S.remind.before} мин ${p.ru}`,body:hm(t[p.id])+' · '+placeShort(),channelId:'remind',schedule:{at:new Date(pre),allowWhileIdle:true},smallIcon:'ic_stat_namaz',iconColor:'#FF7014'}); } }
   try{ await LN.schedule({notifications:list}); }catch(e){ console.error(e); } }
@@ -1584,12 +1577,11 @@ async function natExactCheck(){ const LN=NP('LocalNotifications'); if(!LN||!LN.c
 
 /* ---------- азан ---------- */
 const ADH={el:null,id:null};
-function adhanCur(){ return ADHANS.find(a=>a.id===S.adhan.voice)||ADHANS[0]; }
-const adhanName=()=>adhanCur().ru;
+const adhanName=()=>ADHAN_TRACK.ru;
 function adhanStop(){ try{ if(ADH.el){ ADH.el.pause(); ADH.el.currentTime=0; } }catch(e){} ADH.id=null; const o=document.getElementById('adhanNow'); if(o) o.remove(); }
-function adhanPlay(id,auto){ adhanStop(); const a=id==='afasy_fajr'?ADHAN_FAJR:(ADHANS.find(x=>x.id===id)||adhanCur());
+function adhanPlay(auto=false){ adhanStop(); const a=ADHAN_TRACK;
   if(!ADH.el){ ADH.el=new Audio(); ADH.el.preload='auto'; ADH.el.addEventListener('ended',()=>{ ADH.id=null; const o=document.getElementById('adhanNow'); if(o) o.remove(); if(stack[stack.length-1]==='adhan') render(); }); }
-  ADH.el.src=a.file; ADH.id=a.id; const pr=ADH.el.play(); if(pr&&pr.catch) pr.catch(()=>{ ADH.id=null; if(!auto) toast('Нажми ещё раз, чтобы включить звук'); render(); });
+  ADH.el.src=GHS+a.file; ADH.id=a.id; const pr=ADH.el.play(); if(pr&&pr.catch) pr.catch(()=>{ ADH.id=null; if(!auto) toast('Нажми ещё раз, чтобы включить звук'); render(); });
   if(stack[stack.length-1]==='adhan') render(); }
 function adhanBanner(p,at){ const o=document.createElement('div'); o.id='adhanNow'; o.className='adhanNow';
   o.innerHTML=`<span class="gold">${ic('mosque',26)}</span><div class="col" style="flex:1"><b>${p.ru} · ${hm(at)}</b><span class="muted" style="font-size:12px">Время намаза</span></div><button class="btn ghost" data-a="adhanStop" style="height:40px;padding:0 16px;font-size:13px">Тише</button>`;
@@ -1597,7 +1589,7 @@ function adhanBanner(p,at){ const o=document.createElement('div'); o.id='adhanNo
 let adhanDone={};
 function adhanCheck(){ if(!S.adhan.app) return; if(NATIVE&&S.nativeNotif!==false) return; /* в Android азан звучит уведомлением */ const T=today(), t=times(T.y,T.m,T.d);
   for(const p of PR){ if(!S.remind.on[p.id]) continue; const m=Math.round(t[p.id]*60), k=T.key+p.id;
-    if(T.min>=m&&T.min<m+1.5&&!adhanDone[k]){ adhanDone[k]=1; adhanPlay(p.id==='fajr'&&S.adhan.fajr!==false?'afasy_fajr':adhanCur().id,true); adhanBanner(p,t[p.id]); hap('ok'); } } }
+    if(T.min>=m&&T.min<m+1.5&&!adhanDone[k]){ adhanDone[k]=1; adhanPlay(true); adhanBanner(p,t[p.id]); hap('ok'); } } }
 
 /* ---------- мечети и места для намаза: готовая база по тайлам + места от людей ---------- */
 // База мечетей и молельных комнат (OpenStreetMap) заранее собрана и лежит на сайте маленькими файлами 1°×1° (/mq/45_38.json).
@@ -1765,7 +1757,7 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('beads','<b>Тихий счёт.</b> В тасбихе и азкарах убрали щелчки при каждом нажатии. Вибрация и сигналы завершения остались.')}
+   ${li('sound','<b>Азан.</b> Теперь для всех намазов звучит одна запись Aaqib Azeez. Послушать её можно в профиле.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
 
@@ -1781,7 +1773,7 @@ function nameSheet(i){ const n=ASMA[i]; sheet(`<div class="col" style="align-ite
 let syncSig='', syncT=null;
 function syncServer(force){ if(!tg||!tg.initData||!CONFIG.apiUrl) return; const L=loc();
   const Mo=METHODS[curMethodKey()]||{}; let sMethod=S.method, sAdj=S.adj; if(Mo.off){ sMethod=Mo.base||'RU'; sAdj={}; PR.forEach(p=>{ sAdj[p.id]=(S.adj[p.id]||0)+(Mo.off[p.id]||0); }); }
-  const cfg={lat:+L.lat.toFixed(4),lng:+L.lng.toFixed(4),tz:L.tz,m:null,method:sMethod,madhab:S.madhab==='hanafi'?'hanafi':'shafii',adj:sAdj,on:S.remind.on,before:S.remind.before,notify:!!S.notify,voice:adhanCur().id,fajr:S.adhan.fajr!==false,place:placeShort(),az:!!S.az,fri:!!S.fri};
+  const cfg={lat:+L.lat.toFixed(4),lng:+L.lng.toFixed(4),tz:L.tz,m:null,method:sMethod,madhab:S.madhab==='hanafi'?'hanafi':'shafii',adj:sAdj,on:S.remind.on,before:S.remind.before,notify:!!S.notify,voice:ADHAN_TRACK.id,fajr:false,place:placeShort(),az:!!S.az,fri:!!S.fri};
   const sig=JSON.stringify(cfg); if(sig===syncSig&&!force) return; syncSig=sig; clearTimeout(syncT);
   syncT=setTimeout(()=>{ fetch(CONFIG.apiUrl+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,cfg})}).catch(()=>{ syncSig=''; }); },1200); }
 /* ---------- шторки ---------- */
@@ -1889,10 +1881,8 @@ const A={
  fastQada:(v,el)=>{ S.fast.qada=Math.max(0,(S.fast.qada||0)+(+el.dataset.d)); save(); render(); hap('light'); snd(+el.dataset.d<0?'mark2':'tap'); },
  homeScreen:()=>{ try{ tg.addToHomeScreen(); }catch(e){ toast('Не получилось — обнови Telegram'); } },
  pro:v=>push(v), paywall:()=>supportSheet(), support:()=>{ if(NATIVE) return; supportSheet(); hap('select'); },
- adhanPlay:v=>{ if(ADH.id===v){ adhanStop(); render(); } else adhanPlay(v); hap('light'); },
+ adhanPlay:v=>{ if(ADH.id===v){ adhanStop(); render(); } else adhanPlay(); hap('light'); },
  adhanStop:()=>{ adhanStop(); render(); },
- adhanVoice:v=>{ S.adhan.voice=v; save(); render(); hap('select'); snd('toggle'); },
- fajrAfasy:()=>{ S.adhan.fajr=S.adhan.fajr===false; save(); render(); hap('light'); snd('toggle'); },
  adhanApp:()=>{ S.adhan.app=!S.adhan.app; save(); render(); hap('light'); snd('toggle'); },
  notify:()=>{ const on=!S.notify; const done=()=>{ S.notify=on; save(); syncServer(true); render(); toast(on?'Бот будет присылать азан':'Уведомления от бота выключены'); hap('ok'); };
    if(on&&tg&&tgv('6.9')){ tg.requestWriteAccess(ok=>{ if(ok) done(); else toast('Разреши боту писать тебе, чтобы получать азан'); }); } else if(on&&!tg){ toast('Уведомления работают внутри Telegram'); } else done(); },
@@ -2058,8 +2048,8 @@ const FORMS={
    S.tasbih.custom.push({ru:v,n:0}); S.tasbih.customSel=S.tasbih.custom.length-1; S.tasbih.n=0; save(); closeSheet(); render(); },
  addr:()=>addrSearch(false)
 };
-const FX_TOGGLE=new Set(['toggle','uiToggle','remToggle','notify','natNotif','natExact','adhanApp','fajrAfasy','travel','toggleApply']);
-const FX_PICK=new Set(['fastQada','setCity','setMadhab','setMethod','setTheme','setHero','adhanVoice','target','useCustom','useStd','addKind','gzPick','gzAmt','gzFund','mqF','zkTab','zk','tbReset']);
+const FX_TOGGLE=new Set(['toggle','uiToggle','remToggle','notify','natNotif','natExact','adhanApp','travel','toggleApply']);
+const FX_PICK=new Set(['fastQada','setCity','setMadhab','setMethod','setTheme','setHero','target','useCustom','useStd','addKind','gzPick','gzAmt','gzFund','mqF','zkTab','zk','tbReset']);
 function afterFx(a,v,r,d){ const x=r.left+r.width/2, y=r.top+r.height/2;
   if(FX_TOGGLE.has(a)){ const n=document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${v}"]`:''} .switch`); if(n&&n.classList.contains('on')) fxBurst(x,y,8); else fxRing(x,y); }
   else if(FX_PICK.has(a)) fxRing(x,y);

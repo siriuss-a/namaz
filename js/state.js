@@ -3,7 +3,7 @@ const KEY='namaz_v1';
 const DEF={ v:4, onboarded:false, city:'krasnodar', geo:null, qloc:null, method:'auto', madhab:'hanafi', adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},
   log:{}, pro:false, proUntil:null,  sound:true, vibro:true, theme:'desert', mode:'auto', dayTheme:'white', nightTheme:'desert', mode25:1, hero:'sky', az:false, fri:true, fast:{log:{},qada:0}, ach:{}, flags:{}, ui:{jamaat:true,quick:true,tools:true,labels:true,w:['timeline','ayah','quran','sunnah','calendar'],style:'glass'},  khatm:[],
   tasbih:{n:0,target:33,phase:0,total:0,custom:[],customSel:null}, zk:{}, qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0,witr:0},
-  travel:false, remind:{on:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},before:0}, adhan:{voice:'',app:true}, notify:false, celebrate:false, updated:0 };
+  travel:false, remind:{on:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},before:0}, adhan:{app:true}, notify:false, celebrate:false, updated:0 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 const isLightT=id=>id==='white'||id==='sand';
 let S=load();
@@ -20,7 +20,7 @@ function migrate(raw){ const o=Object.assign(clone(DEF),raw); if((o.v||0)<3){ o.
  if(o.mode!=='manual')o.mode='auto';
  if(o.ui.lite==='on')o.ui.style='classic';
  delete o.ui.lite; delete o.autoNight;
- if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan=Object.assign(clone(DEF.adhan),o.adhan||{}); o.log=o.log||{}; o.logT=o.logT||{}; o.fast=Object.assign(clone(DEF.fast),o.fast||{}); o.fast.log=o.fast.log||{}; o.fastT=o.fastT||{}; for(const k of ['spack','beadSnd','bead23','snd3','soundSilent']) delete o[k]; return o; }
+ if(!Array.isArray(o.ui.w)) o.ui.w=['sunnah','calendar']; o.sun=o.sun||{}; o.adhan={app:o.adhan?.app!==false}; o.log=o.log||{}; o.logT=o.logT||{}; o.fast=Object.assign(clone(DEF.fast),o.fast||{}); o.fast.log=o.fast.log||{}; o.fastT=o.fastT||{}; for(const k of ['spack','beadSnd','bead23','snd3','soundSilent']) delete o[k]; return o; }
 function save(){
  setTimeout(checkAch,60); S.updated=Date.now();
  try{natSync();}catch(e){errLog(e,'notifications');}

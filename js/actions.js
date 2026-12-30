@@ -103,10 +103,8 @@ const A={
  fastQada:(v,el)=>{ S.fast.qada=Math.max(0,(S.fast.qada||0)+(+el.dataset.d)); save(); render(); hap('light'); snd(+el.dataset.d<0?'mark2':'tap'); },
  homeScreen:()=>{ try{ tg.addToHomeScreen(); }catch(e){ toast('Не получилось — обнови Telegram'); } },
  pro:v=>push(v), paywall:()=>supportSheet(), support:()=>{ if(NATIVE) return; supportSheet(); hap('select'); },
- adhanPlay:v=>{ if(ADH.id===v){ adhanStop(); render(); } else adhanPlay(v); hap('light'); },
+ adhanPlay:v=>{ if(ADH.id===v){ adhanStop(); render(); } else adhanPlay(); hap('light'); },
  adhanStop:()=>{ adhanStop(); render(); },
- adhanVoice:v=>{ S.adhan.voice=v; save(); render(); hap('select'); snd('toggle'); },
- fajrAfasy:()=>{ S.adhan.fajr=S.adhan.fajr===false; save(); render(); hap('light'); snd('toggle'); },
  adhanApp:()=>{ S.adhan.app=!S.adhan.app; save(); render(); hap('light'); snd('toggle'); },
  notify:()=>{ const on=!S.notify; const done=()=>{ S.notify=on; save(); syncServer(true); render(); toast(on?'Бот будет присылать азан':'Уведомления от бота выключены'); hap('ok'); };
    if(on&&tg&&tgv('6.9')){ tg.requestWriteAccess(ok=>{ if(ok) done(); else toast('Разреши боту писать тебе, чтобы получать азан'); }); } else if(on&&!tg){ toast('Уведомления работают внутри Telegram'); } else done(); },
@@ -272,8 +270,8 @@ const FORMS={
    S.tasbih.custom.push({ru:v,n:0}); S.tasbih.customSel=S.tasbih.custom.length-1; S.tasbih.n=0; save(); closeSheet(); render(); },
  addr:()=>addrSearch(false)
 };
-const FX_TOGGLE=new Set(['toggle','uiToggle','remToggle','notify','natNotif','natExact','adhanApp','fajrAfasy','travel','toggleApply']);
-const FX_PICK=new Set(['fastQada','setCity','setMadhab','setMethod','setTheme','setHero','adhanVoice','target','useCustom','useStd','addKind','gzPick','gzAmt','gzFund','mqF','zkTab','zk','tbReset']);
+const FX_TOGGLE=new Set(['toggle','uiToggle','remToggle','notify','natNotif','natExact','adhanApp','travel','toggleApply']);
+const FX_PICK=new Set(['fastQada','setCity','setMadhab','setMethod','setTheme','setHero','target','useCustom','useStd','addKind','gzPick','gzAmt','gzFund','mqF','zkTab','zk','tbReset']);
 function afterFx(a,v,r,d){ const x=r.left+r.width/2, y=r.top+r.height/2;
   if(FX_TOGGLE.has(a)){ const n=document.querySelector(`[data-a="${a}"]${v!=null?`[data-v="${v}"]`:''} .switch`); if(n&&n.classList.contains('on')) fxBurst(x,y,8); else fxRing(x,y); }
   else if(FX_PICK.has(a)) fxRing(x,y);
