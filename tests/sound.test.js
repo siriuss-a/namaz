@@ -14,8 +14,9 @@ test('У всех событий исходного набора есть вст
    assert.ok(b.length>500&&(b.toString('ascii',0,3)==='ID3'||b[0]===255),name);
   }
  }
- assert.equal(used.size,19);
- assert.equal(sandbox.kit.bead[0].length,5);
+ assert.equal(used.size,14);
+ assert.equal(sandbox.kit.bead,undefined);
+ assert.deepEqual(Object.keys(sandbox.files).sort(),[...used].sort());
 });
 test('Отключение блокирует отложенные звуки, одновременно играют максимум три',async()=>{
  let active=0,opened=0,decoded=0;
@@ -29,8 +30,9 @@ test('Отключение блокирует отложенные звуки, �
  sandbox.S.sound=true;
  const pending=sandbox.snd('tap');
  sandbox.stopUI();await pending;assert.equal(active,0);
- for(let i=0;i<30;i++)await sandbox.snd('bead');
- assert.equal(decoded,19);assert.equal(active,3);
+ await sandbox.snd('bead');assert.equal(active,0);
+ for(let i=0;i<30;i++)await sandbox.snd('tap');
+ assert.equal(decoded,14);assert.equal(active,3);
  sandbox.S.sound=false;sandbox.stopUI();await sandbox.snd('tap');
  assert.equal(active,0);
 });

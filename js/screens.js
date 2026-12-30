@@ -300,7 +300,7 @@ function tbTick(){
   const complete=tb.n===tb.target;
   const advance=complete&&series&&tb.phase<2;
   if(advance){ tb.phase++; tb.n=0; }
-  if(complete){ snd('done'); hap('ok'); setTimeout(()=>fxAt(document.getElementById('tb-n'),16,true),30); } else if(tb.n%33===0){ snd('mark'); hap('medium'); setTimeout(()=>fxAt(document.getElementById('tb-n'),10),30); } else { snd('bead'); hap('light'); }
+  if(complete){ snd('done'); hap('ok'); setTimeout(()=>fxAt(document.getElementById('tb-n'),16,true),30); } else if(tb.n%33===0){ snd('mark'); hap('medium'); setTimeout(()=>fxAt(document.getElementById('tb-n'),10),30); } else { hap('light'); }
   strip.classList.add('anim'); strip.style.transform=`translateY(${SP}px)`;
   bAnim=setTimeout(()=>{
     bAnim=null; strip.classList.remove('anim'); strip.style.transform='';
