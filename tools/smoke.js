@@ -165,7 +165,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   assert.equal(await page.evaluate(()=>{snd('bead');return !S.sound&&!uiVoices.size;}),true);
   await audioSwitch.click();
   await page.waitForFunction(()=>uiAudio?.state==='running');
-  assert.ok(await page.evaluate(()=>{snd('swipeIn');return S.sound&&uiVoices.size>0;}));
+  assert.ok(await page.evaluate(async()=>{await snd('swipeIn');return S.sound&&uiVoices.size>0;}));
   for (const a of ['city', 'drawer', 'feedback']) {
     where = 'действие ' + a;
     await page.evaluate(a => { go('home'); const f = A[a]; if (f) f(); }, a);

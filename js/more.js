@@ -384,8 +384,8 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('book','<b>Коран.</b> Цвета таджвида и тафсир загружаются при чтении. Без связи можно читать сохранённые суры без подсветки.')}
-   ${li('sound','<b>Азан.</b> Теперь для всех намазов звучит одна запись Aaqib Azeez. Послушать её можно в профиле.')}
+   ${li('book','<b>Таджвид.</b> Подсветка стала заметнее, а правила остаются под рукой при прокрутке аятов и мусхафа.')}
+   ${li('flame','<b>Отметки намазов.</b> У каждого огонька свой отскок и маленькие капли. Можно ставить несколько отметок подряд.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
 

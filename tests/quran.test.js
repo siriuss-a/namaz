@@ -26,3 +26,18 @@ test('Запоздавший ответ не заменяет разметку �
  assert.equal(vm.runInNewContext('qLive.n',ctx),2);
  assert.equal(vm.runInNewContext('qLive.rows[0]',ctx),'<i class=tg>نّ</i>');
 });
+test('Запасной запрос таджвида проверяет страницу и номер аята',async()=>{
+ const isolated={esc:s=>s, S:{q:{tj:true}}, navigator:{onLine:true}};
+ vm.runInNewContext(source.slice(source.indexOf('const AR_D='),source.indexOf('function qIndex()'))+';const QC={2:{a:[[]]}};',isolated);
+ const paths=[];
+ isolated.qRemote=async path=>{
+   paths.push(path);
+   if(path.startsWith('quran/')) throw Error('network');
+   return {verses:[verse],pagination:{current_page:1,total_records:1}};
+ };
+ const rows=await isolated.qFetchColors(2,null);
+ assert.equal(rows[0],'<i class=tg>نّ</i>');
+ assert.match(paths[1],/^verses\/by_chapter\/2\?/);
+ isolated.qRemote=async()=>({verses:[{...verse,verse_key:'2:2'}],pagination:{current_page:1,total_records:1}});
+ await assert.rejects(isolated.qFetchColors(2,null),/Verse key/);
+});

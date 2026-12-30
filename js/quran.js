@@ -70,7 +70,7 @@ async function qRemote(path){
 }
 const qClasses={ham_wasl:'w',laam_shamsiyah:'l',slnt:'s',madda_normal:'m',madda_permissible:'p',madda_obligatory:'o',madda_necessary:'n',ghunnah:'g',ikhafa:'f',ikhafa_shafawi:'F',idgham_ghunnah:'d',idgham_shafawi:'S',idgham_wo_ghunnah:'D',idgham_mutajanisayn:'j',idgham_mutaqaribayn:'q',iqlab:'i',qalaqah:'k'};
 function qColored(v,n,i){
-  const raw=v.text_uthmani_tajweed, end='<span class=end>'+AR_D(i)+'</span>';
+  const raw=v.text_uthmani_tajweed.trim(), end='<span class=end>'+AR_D(i)+'</span>';
   if(v.verse_key!==n+':'+i||!raw.endsWith(end)) throw Error('Verse key');
   let depth=0, html='';
   for(const part of raw.slice(0,-end.length).trim().split(/(<[^>]*>)/)){
@@ -89,21 +89,46 @@ function qText(n,i){
 }
 function qStatus(){
   if(qLive?.rows) return '';
-  return qLive?.failed?'Показан текст без цветов. <button data-a="qRetryColors">Повторить загрузку таджвида</button>':'Загружаем цвета таджвида…';
+  return qLive?.failed?'Цвета не загрузились. <button data-a="qRetryColors">Повторить</button>':'Загружаем цвета таджвида…';
+}
+async function qFetchColors(n,job){
+  const count=QC[n].a.length;
+  function checked(verses){
+    if(!Array.isArray(verses)||verses.length!==count) throw Error('Verse count');
+    return verses.map((v,j)=>qColored(v,n,j+1));
+  }
+  try{
+    const data=await qRemote('quran/verses/uthmani_tajweed?chapter_number='+n);
+    return checked(data.verses);
+  }catch(error){
+    if(job!==qLive||!qS().tj||navigator.onLine===false) throw error;
+    // Тот же источник, постраничный запрос. Проверяем номера до показа текста.
+    const all=[];
+    for(let page=1;all.length<count;page++){
+      if(job!==qLive||!qS().tj) throw error;
+      const data=await qRemote('verses/by_chapter/'+n+'?fields=text_uthmani_tajweed&per_page=50&page='+page);
+      if(!data.verses?.length||data.pagination?.current_page!==page||data.pagination.total_records!==count) throw error;
+      all.push(...data.verses);
+    }
+    return checked(all);
+  }
 }
 function qRequest(n){
   if(qLive?.n===n) return;
   const job=qLive={n};
-  qRemote('quran/verses/uthmani_tajweed?chapter_number='+n).then(({verses})=>{
+  qFetchColors(n,job).then(rows=>{
     if(job!==qLive) return;
-    if(!Array.isArray(verses)||verses.length!==QC[n].a.length) throw Error('Verse count');
-    job.rows=verses.map((v,j)=>qColored(v,n,j+1));
+    job.rows=rows;
     setTimeout(()=>{if(qLive===job){qLive=null;if(qN===n&&document.getElementById("qStatus")&&qS().tj)qRequest(n);}job.rows=null;},1800000);
   }).catch(()=>{job.failed=true;}).finally(()=>{
     const msg=document.getElementById('qStatus');
     if(job!==qLive||!msg||qN!==n||!qS().tj) return;
     msg.innerHTML=qStatus();
-    if(job.rows) document.querySelectorAll('#qBody [data-verse]').forEach(el=>{el.innerHTML=qText(n,+el.dataset.verse);});
+    if(job.rows){
+      const anchor=document.getElementById('ay-'+qTopAyah()), before=anchor?.getBoundingClientRect().top;
+      document.querySelectorAll('#qBody [data-verse]').forEach(el=>{el.innerHTML=qText(n,+el.dataset.verse);});
+      if(anchor&&scrollY>0) window.scrollBy(0,anchor.getBoundingClientRect().top-before);
+    }
   });
 }
 function qIndex(){ if(QI) return Promise.resolve(QI); return Promise.all([qGet('index.json'),qGet('tj.json?v=3').catch(()=>({}))]).then(([a,b])=>{ QI=a; QEX=b; return QI; }); }
@@ -140,8 +165,9 @@ SUB.sura=function(){ qFont(); const q=qS(), n=qN; if(!QI||!QC[n]){ qLoadAndRende
   return topBar(esc(s[0]),`${esc(s[2])} · ${s[3]} ${plural(s[3],'аят','аята','аятов')}`)+`
   <div class="qtools"><span class="mseg qmode" data-i="${mode==='mushaf'?1:0}"><button data-a="qMode" data-v="ayat" class="${mode!=='mushaf'?'on':''}">Аяты</button><button data-a="qMode" data-v="mushaf" class="${mode==='mushaf'?'on':''}">Мусхаф</button><i></i></span>
    <button class="qtg ${tj?'on':''}" data-a="qTj" aria-pressed="${tj}">Таджвид</button>${mode!=='mushaf'?`<button class="qtg ${q.tr?'on':''}" data-a="qTr" aria-pressed="${q.tr}">Перевод</button>`:''}
-   <span style="flex:1"></span><button class="qtg qfs" data-a="qFs" aria-label="Размер текста">Aa</button></div>
-  ${tj?`<div class="muted" role="status" id="qStatus">${qStatus()}</div><div class="qleg">${TJ_ORDER.filter(k=>!['s','j','q','F','S'].includes(k)).map(k=>`<button class="qlg" data-a="qRule" data-v="${k}"><i class="qc-${TJR[k][2]}"></i>${TJR[k][0]}</button>`).join('')}</div>`:''}
+   <span style="flex:1"></span><button class="qtg qfs" data-a="qFs" aria-label="Размер текста">Aa</button>
+  ${tj?`<div class="muted" role="status" id="qStatus">${qStatus()}</div><div class="qleg" role="group" aria-label="Правила таджвида">${TJ_ORDER.map(k=>`<button class="qlg" data-a="qRule" data-v="${k}"><i class="qc-${TJR[k][2]}"></i>${TJR[k][0]}</button>`).join('')}</div>`:''}
+  </div>
   <button class="card qplayall tap" data-a="qPlay" data-v="1" data-c="1">${ic('play',18)}<span>Слушать суру · ${esc((QREC.find(r=>r[0]===q.rec)||QREC[0])[1])}</span><span style="flex:1"></span><span class="qrp" id="qRepB" data-a="qRepSet">${(q.rep||1)>1?'повтор ×'+q.rep:'без повтора'}</span><span class="muted" data-a="qRec" style="font-size:12px;text-decoration:underline">чтец</span></button>
   ${body}
   <div class="qnav">${n>1?`<button class="btn ghost" data-a="qOpen" data-v="${n-1}">${ic('chev',16,2)}${esc(QI[n-2][0])}</button>`:'<span></span>'}${n<114?`<button class="btn ghost" data-a="qOpen" data-v="${n+1}">${esc(QI[n][0])}<span style="transform:scaleX(-1);display:flex">${ic('chev',16,2)}</span></button>`:''}</div>
@@ -206,9 +232,12 @@ function qMoreUp(){ const n=QW.n, d=QC[n]; if(!d||QW.a<=1) return; const from=Ma
   const t=document.getElementById('qTop'); if(t){ if(from<=1) t.remove(); else t.innerHTML=ic('chev',14,2)+'Аяты 1–'+(from-1); } }
 function qBindIO(){ if(qIO){ qIO.disconnect(); qIO=null; } const bot=document.getElementById('qBot'); if(!bot||!('IntersectionObserver' in window)) return; qIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ qMoreDown(); const b=document.getElementById('qBot'); if(!b&&qIO){ qIO.disconnect(); qIO=null; } } }),{rootMargin:'1400px 0px'}); qIO.observe(bot); }
 function qEnsure(i){ if(QW.n!==qN||!QC[qN]) return; if(i>QW.b) qMoreDown(i+5); else if(i<QW.a){ qJump=i; render(); } }
-function qTopAyah(){ const els=document.querySelectorAll('#view .qay,#view .qma'); for(const e of els){ if(e.getBoundingClientRect().bottom>110) return +e.id.slice(3); } return 0; }
-function qAfterRender(){ const top=stack[stack.length-1]; if(top!=='sura'&&qIO){ qIO.disconnect(); qIO=null; } if(top==='sura'&&QC[qN]){ qBindIO(); if(qJump){ const el=document.getElementById('ay-'+qJump); qJump=0; if(el){ const bar=document.querySelector('#view .qtools');
-    const inset=bar?bar.offsetHeight+parseFloat(getComputedStyle(bar).top)+12:96;
+function qInset(){
+  const bar=document.querySelector('#view .qtools');
+  return bar?bar.offsetHeight+parseFloat(getComputedStyle(bar).top)+12:96;
+}
+function qTopAyah(){ const inset=qInset(), els=document.querySelectorAll('#view .qay,#view .qma'); for(const e of els){ if(e.getBoundingClientRect().bottom>inset) return +e.id.slice(3); } return 0; }
+function qAfterRender(){ const top=stack[stack.length-1]; if(top!=='sura'&&qIO){ qIO.disconnect(); qIO=null; } if(top==='sura'&&QC[qN]){ qBindIO(); if(qJump){ const el=document.getElementById('ay-'+qJump); qJump=0; if(el){ const inset=qInset();
     const y=el.getBoundingClientRect().top+scrollY-inset; window.scrollTo(0,Math.max(0,y)); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1400); } } qpMark(); }
   const f=document.getElementById('qFind'); if(f&&!f._on){ f._on=1; f.addEventListener('input',()=>{ const q=f.value.trim().toLowerCase(); document.querySelectorAll('#qList .qli').forEach(b=>{ b.style.display=!q||b.dataset.f.includes(q)?'':'none'; }); }); } }
 let qScT=null; addEventListener('scroll',()=>{ if(stack[stack.length-1]!=='sura'||!QC[qN]) return; clearTimeout(qScT); qScT=setTimeout(()=>{ const k=qTopAyah(); if(k){ qS().last={n:qN,a:k}; save(); } },600); },{passive:true});

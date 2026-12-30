@@ -684,7 +684,7 @@ const daysLeft=n=>n===0?'сегодня':n===1?'завтра':'через '+n+' 
 const gDate=d=>d.getUTCDate()+' '+MN[d.getUTCMonth()]+(d.getUTCFullYear()!==now().getUTCFullYear()?' '+d.getUTCFullYear():'');
 
 /* ---------- боковое меню ---------- */
-const APPV='2.8.10';
+const APPV='2.8.11';
 const LOGO='<svg viewBox="0 0 544 544" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="lgbg" cx="46%" cy="40%" r="75%"><stop offset="0" stop-color="#2C2724"/><stop offset="1" stop-color="#1A1917"/></radialGradient><mask id="lgcut"><rect width="544" height="544" fill="#fff"/><circle cx="350.3" cy="225" r="153.6" fill="#000"/></mask></defs><rect width="544" height="544" fill="url(#lgbg)"/><circle cx="281.4" cy="268.5" r="182.8" fill="#FFF1E3" mask="url(#lgcut)"/><polygon points="433,202 349.7,282.7 314,393 397.3,312.3" fill="#FF7114"/><polygon points="314,393 397.3,312.3 373.5,297.5" fill="#E35A00"/><circle cx="373.5" cy="297.5" r="13" fill="#FFF1E3"/></svg>';
 let dOpen=null;
 const DSEC_IC={'Коран':'book','Намаз':'clock','Поклонение':'beads','Рядом и в пути':'compass','Садака':'heart','Приложение':'sliders'};
@@ -961,6 +961,19 @@ function softRender(){ const v=document.getElementById('view'), sub=stack[stack.
   nw.forEach((n,i)=>{ const o=old[i];
     if(o.id==='arch'&&n.id==='arch'){ const oc=o.querySelector('.archc'), nc=n.querySelector('.archc'); if(oc&&nc&&oc.innerHTML!==nc.innerHTML) oc.replaceWith(nc); return; }
     if(o.outerHTML===n.outerHTML) return;
+    // Оставляем активные SVG на месте, пока обновляются счётчик и остальные отметки.
+    if(o.id==='todayTracker'&&n.id===o.id&&o.children.length===n.children.length&&o.querySelector('.tr')&&n.querySelector('.tr')){
+      [...n.children].forEach((part,j)=>{
+        const current=o.children[j];
+        if(part.matches('.tr')&&current.matches('.tr')){
+          [...part.children].forEach((btn,k)=>{
+            const prev=current.children[k];
+            if(!prev.querySelector('.dot.bounce')||!btn.querySelector('.dot.bounce')||prev.dataset.v!==btn.dataset.v) prev.replaceWith(btn);
+          });
+        }else if(current.outerHTML!==part.outerHTML) current.replaceWith(part);
+      });
+      return;
+    }
     n.querySelectorAll('[data-keep]').forEach(k=>{ const ok=k.id&&o.querySelector('#'+k.id); if(ok) k.replaceWith(ok); });
     if(o.matches('[data-keep]')&&o.id===n.id) return;
     o.replaceWith(n); });
@@ -1011,6 +1024,8 @@ const placeShort=()=>S.city==='geo'?shortPlace(S.geo&&S.geo.ru):loc().ru;
 const initials=n=>esc(String(n).trim().slice(0,1).toUpperCase());
 
 /* ---------- экраны ---------- */
+// Перерисовка карточки не должна обрывать соседний отскок.
+const prayerStarts=new Map();
 function prayerDrop(id,done){
  const shape='M20.1 3.9 Q22 1.1 23.9 3.9 L34.2 19.8 C42.4 32.4 34 44 22 44 C10 44 1.6 32.4 9.8 19.8Z';
  return `<svg viewBox="0 0 44 48" width="44" height="46" aria-hidden="true">
@@ -1018,7 +1033,12 @@ function prayerDrop(id,done){
  ${done?`<defs><linearGradient id="gold-${id}" x2="0" y2="1"><stop stop-color="#ffe4a8"/><stop offset="1" stop-color="#e7a54c"/></linearGradient>
  <clipPath id="fill-${id}"><path d="${shape}"/></clipPath></defs>
  <g clip-path="url(#fill-${id})"><rect class="goldFill" x="0" y="0" width="44" height="48" fill="url(#gold-${id})"/></g>
- <path class="tickMark" d="M15.5 28.5 l4.4 4.3 8.8-9" pathLength="1" stroke="#291703" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"/>`:''}</svg>`;
+ <path class="tickMark" d="M15.5 28.5 l4.4 4.3 8.8-9" pathLength="1" stroke="#291703" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"/>
+ <g class="sparks" fill="#ffbf60">
+  <path style="--dx:-17px;--dy:-12px;--rot:-48deg" d="M22 5Q17 12 22 12Q27 12 22 5"/>
+  <path style="--dx:16px;--dy:-9px;--rot:52deg" d="M22 6Q18 12 22 12Q26 12 22 6"/>
+  <path style="--dx:6px;--dy:-18px;--rot:18deg" d="M22 7Q19 12 22 12Q25 12 22 7"/>
+ </g>`:''}</svg>`;
 }
 const VIEWS={
 home(){
@@ -1067,13 +1087,14 @@ home(){
   ${(()=>{ if(!cp||lg[cp.id]||ex) return ''; const left=Math.round(prayerEnd(t,cp.id)*60-P.min); return left>0&&left<=40?`<button class="banner tap warnb" data-a="mark" data-v="${cp.id}"><span>${ic('clock',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">До конца времени ${({fajr:'Фаджра',dhuhr:'Зухра',asr:'Асра',maghrib:'Магриба',isha:'Иши'})[cp.id]} ${left} мин</b><span style="font-size:12px;opacity:.85">Успей совершить — нажми, когда помолишься</span></div><span>${ic('check',20,2.4)}</span><i class="wl" style="width:${Math.round(left/40*100)}%"></i></button>`:''; })()}
   ${ram?ramadanCard(t,T):''}
   ${yCard(P)}
-  <div class="card" style="margin-top:14px">
+  <div id="todayTracker" class="card" style="margin-top:14px">
     <div class="between" style="margin-bottom:10px"><button class="tap daytl" data-a="dayOpen" aria-label="Отметки за день"><b>Сегодня</b><span style="display:flex;opacity:.5">${ic('chev',13,2)}</span></button><button class="muted tap" data-a="shareDay" aria-label="Карточка дня для сторис" style="display:flex;margin-left:auto;margin-right:12px">${ic('share',17)}</button><button class="muted tap" data-a="push" data-v="month" style="font-size:13px;display:flex;align-items:center;gap:4px">${done===5?'Все 5 — МашаАллах':done+' из 5'} · месяц<span style="display:flex">${ic('chev',13,2)}</span></button></div>
     <div class="todaybar"><i style="width:${done*20}%"></i></div>
     ${P.shifted?`<p class="muted" style="font-size:12px;margin:-4px 0 10px">День намаза длится до Фаджра — Ишу ещё можно отметить.</p>`:''}
     ${ex?`<div class="exb"><span class="ico">${ic('moon',20)}</span><div class="col" style="flex:1;gap:2px"><b style="font-size:14px">Освобождение от намаза</b><span class="muted" style="font-size:12px">Эти дни не ломают серию</span></div><button class="chip" data-a="exOff">Закончилось</button></div>`:`<div class="tr">${PR.map((p,i)=>{ const isDone=!!lg[p.id], started=t[p.id]*60<=P.min, isNext=!P.shifted&&!np.tomorrow&&np.i===i;
+      const elapsed=mono()-prayerStarts.get(p.id), moving=isDone&&elapsed<640&&!RM();
       return `<button data-a="mark" data-v="${p.id}" aria-pressed="${isDone}" aria-label="${p.ru}, ${hm(t[p.id])}${isDone?', выполнен':''}">
-        <span class="dot ${isDone?'done':''} ${isNext&&!isDone?'next':''} ${!started&&!isDone?'future':''}" id="dot-${p.id}">${prayerDrop(p.id,isDone)}</span>
+        <span class="dot ${isDone?'done':''} ${isNext&&!isDone?'next':''} ${!started&&!isDone?'future':''}${moving?' bounce':''}" ${moving?`style="--elapsed:-${elapsed}ms"`:''} id="dot-${p.id}">${prayerDrop(p.id,isDone)}</span>
         <span class="nm" ${isNext?'style="color:var(--gold)"':''}>${p.ru}</span><span class="tm">${hm(t[p.id])}</span>${S.travel&&p.rk===4?`<span class="rk">2 рак.</span>`:pfri&&p.id==='dhuhr'?`<span class="rk">джума</span>`:''}</button>`;}).join('')}</div>`}
     <div class="between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font-size:13px"><span class="muted">Восход</span><span>${hm(t.sunrise)}</span></div>
   </div>
@@ -1757,8 +1778,8 @@ function feedbackSheet(){
 function whatsNew(){ S.seenV=APPV; save(); const li=(i,t)=>`<li><span>${ic(i,18)}</span><div>${t}</div></li>`;
   sheet(`<div class="col" style="align-items:center;text-align:center;gap:6px;margin-bottom:16px"><span class="dlogo" style="width:64px;height:64px;border-radius:20px">${LOGO}</span><h2 class="h1" style="margin-top:6px">Что нового в ${APPV}</h2></div>
   <ul class="newv" style="list-style:none;padding:0;margin:0 0 6px">
-   ${li('book','<b>Коран.</b> Цвета таджвида и тафсир загружаются при чтении. Без связи можно читать сохранённые суры без подсветки.')}
-   ${li('sound','<b>Азан.</b> Теперь для всех намазов звучит одна запись Aaqib Azeez. Послушать её можно в профиле.')}
+   ${li('book','<b>Таджвид.</b> Подсветка стала заметнее, а правила остаются под рукой при прокрутке аятов и мусхафа.')}
+   ${li('flame','<b>Отметки намазов.</b> У каждого огонька свой отскок и маленькие капли. Можно ставить несколько отметок подряд.')}
   </ul><button class="btn gold" data-a="closeSheet">Бисмиллях</button>`); }
 function supportSheet(){ toast('Все функции Mihrab бесплатны'); }
 
@@ -1779,8 +1800,8 @@ function syncServer(force){ if(!tg||!tg.initData||!CONFIG.apiUrl) return; const 
   syncT=setTimeout(()=>{ fetch(CONFIG.apiUrl+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,cfg})}).catch(()=>{ syncSig=''; }); },1200); }
 /* ---------- шторки ---------- */
 let shT=null;
-function sheet(html){ clearTimeout(shT); const s=document.getElementById('sheet'), sb=s.querySelector('.sb'); s.classList.remove('closing'); sb.style.transform=''; sb.style.transition=''; s.querySelector('.sc').style.opacity='';
-  sb.innerHTML='<div class="grab"></div>'+html; sb.scrollTop=0; const was=s.classList.contains('open'); s.classList.add('open'); if(!was) snd('pop'); }
+function sheet(html,soundEvent='pop'){ clearTimeout(shT); const s=document.getElementById('sheet'), sb=s.querySelector('.sb'); s.classList.remove('closing'); sb.style.transform=''; sb.style.transition=''; s.querySelector('.sc').style.opacity='';
+  sb.innerHTML='<div class="grab"></div>'+html; sb.scrollTop=0; const was=s.classList.contains('open'); s.classList.add('open'); if(!was) snd(soundEvent); }
 function closeSheet(force){ const sh=document.getElementById('sheet'); if(!sh.classList.contains('open')) return; if(sh.classList.contains('locked')&&force!==true) return; if(wDirty){ wDirty=false; setTimeout(render,240); } setTimeout(maybeTour,700); sh.classList.remove('locked'); sh.classList.add('closing'); clearTimeout(shT);
   shT=setTimeout(()=>{ sh.classList.remove('open','closing'); const sb=sh.querySelector('.sb'); sb.style.transform=''; sb.style.transition=''; sh.querySelector('.sc').style.opacity=''; },230); if(AddMap){ try{AddMap.remove()}catch(e){} AddMap=null; } if(LMap){ try{LMap.remove()}catch(e){} LMap=null; mMe=null; mLine=null; } }
 const feat=(i,t,s)=>`<div class="feat"><span class="ico">${ic(i,18)}</span><div class="col" style="text-align:left"><b style="font-size:14px">${t}</b><span class="muted" style="font-size:12px">${s}</span></div></div>`;
@@ -1912,7 +1933,8 @@ const A={
  mark:v=>{ const P=pday(), T={key:P.key}; if(P.t[v]*60>P.min&&!(S.log[P.key]||{})[v]){ toast('Время этого намаза ещё не наступило'); hap('warn'); return; }
    const d=S.log[P.key]=S.log[P.key]||{}; d[v]=!d[v]; if(!d[v]) delete d[v]; save(); if(!d[v]) toastUndo('Отметка снята',()=>{ (S.log[P.key]=S.log[P.key]||{})[v]=true; save(); softRender(); });
    if(d[v]){ snd('mark2'); hap('medium'); } else { snd('tap'); hap('light'); }
-   softRender(); const el=document.getElementById('dot-'+v); if(el&&d[v]&&!RM()) el.classList.add('bounce');
+   if(d[v]&&!RM()) prayerStarts.set(v,mono()); else prayerStarts.delete(v);
+   softRender();
    if(doneCount(T.key)===5&&d[v]) setTimeout(()=>{if(doneCount(T.key)===5&&pday().key===T.key)allDone();},600); },
  zkTab:v=>{ zkTab=v; render(); hap('select'); snd('tap'); },
  zk:v=>{ const i=+v, z=AZKAR[zkTab][i], n=z.n||1, k=zkKey(), store=zkTab==='after'?zkCount:S.zk; const o=store[k]=store[k]||{}; o[i]=(o[i]||0)+1; if(o[i]>n) o[i]=0;
@@ -1960,15 +1982,22 @@ const A={
  qOpen:v=>{ const [n,a]=String(v).split(':').map(Number); if(!n) return; const same=stack[stack.length-1]==='sura'; qN=n; qJump=a||0; qS().last={n,a:a||1}; save(); closeSheet(); if(same){ render(); if(!qJump) window.scrollTo(0,0); } else push('sura'); },
  qRetry:()=>render(),
  qMoreUp:()=>{ qMoreUp(); hap('light'); },
- qMode:(v,el)=>{ const q=qS(); if(q.mode===v) return; const k=qTopAyah(); q.mode=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=v==='mushaf'?1:0; sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); } hap('select'); setTimeout(()=>{ qJump=k; render(); },200); },
- qRetryColors:()=>{qLive=null; document.getElementById("qStatus").textContent=qStatus(); qRequest(qN);},
- qTj:()=>{ const q=qS(), k=qTopAyah(); q.tj=!q.tj; save(); qJump=k; render(); hap('select'); },
- qTr:()=>{ const q=qS(), k=qTopAyah(); q.tr=!q.tr; save(); qJump=k; render(); hap('select'); },
- qFs:()=>{ const q=qS(), z=[24,28,32,36,40]; q.fs=z[(z.indexOf(q.fs)+1)%z.length]||28; toast('Размер текста: '+(z.indexOf(q.fs)+1)+' из '+z.length); save(); document.querySelectorAll('#view .qay .qar,#view .qmus').forEach(e=>e.style.setProperty('--qfs',q.fs+'px')); hap('light'); },
+ qMode:(v,el)=>{ snd('tap'); const q=qS(); if(q.mode===v) return; const k=qTopAyah(); q.mode=v; save(); const sg=el.closest('.mseg'); if(sg){ sg.dataset.i=v==='mushaf'?1:0; sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); } hap('select'); setTimeout(()=>{ qJump=k; render(); },200); },
+ qRetryColors:()=>{snd('tap');qLive=null; document.getElementById("qStatus").textContent=qStatus(); qRequest(qN);},
+ qTj:()=>{
+   const q=qS(), k=qTopAyah(), bar=document.querySelector('.qtools');
+   const pinned=bar&&bar.getBoundingClientRect().top<=parseFloat(getComputedStyle(bar).top)+1;
+   q.tj=!q.tj;
+   if(q.tj&&qLive?.failed) qLive=null;
+   save(); snd('tap'); hap('select');
+   qJump=pinned?k:0; render();
+ },
+ qTr:()=>{ snd('tap'); const q=qS(), k=qTopAyah(); q.tr=!q.tr; save(); qJump=k; render(); hap('select'); },
+ qFs:()=>{ snd('tap'); const q=qS(), z=[24,28,32,36,40]; q.fs=z[(z.indexOf(q.fs)+1)%z.length]||28; toast('Размер текста: '+(z.indexOf(q.fs)+1)+' из '+z.length); save(); document.querySelectorAll('#view .qay .qar,#view .qmus').forEach(e=>e.style.setProperty('--qfs',q.fs+'px')); hap('light'); },
  qPlay:(v,el)=>{ const i=+v; if(QP.on&&QP.n===qN&&QP.i===i&&QP.a&&!QP.a.paused&&!(el&&el.dataset.c)){ QP.a.pause(); return; } closeSheet(); qpPlay(qN,i,true); qS().last={n:qN,a:i}; save(); },
  qTafsir:v=>qTafsir(qN,+v),
  qMark:(v,el)=>{ const k=qN+':'+v, b=S.qBm=S.qBm||[], j=b.indexOf(k); if(j>=0) b.splice(j,1); else b.push(k); save(); if(el) el.classList.toggle('on',j<0); hap(j<0?'ok':'light'); toast(j<0?'Закладка добавлена':'Закладка убрана'); },
- qRule:v=>{ const r=TJR[v], e=QEX&&QEX[v]; if(!r) return; sheet(`<div class="row" style="gap:10px;align-items:center;margin-bottom:8px"><i class="qdot qc-${r[2]}"></i><div class="col"><h2 class="h1" style="margin:0;font-size:22px">${r[0]}</h2>${r[1]?`<span class="muted" style="font-size:12px">${r[1]}</span>`:''}</div></div><p style="font-size:15px;line-height:1.55;margin:0 0 12px">${r[3]}</p>${e?`<div class="qex" data-a="qOpen" data-v="${e[1]}"><span>Открыть пример</span><span class="muted" style="font-size:12px">${e[1].replace(':',', аят ')}</span></div>`:''}<button class="btn ghost" data-a="push" data-v="tajweed" style="margin-top:14px;height:44px">Все правила</button>`); },
+ qRule:v=>{ const r=TJR[v], e=QEX&&QEX[v]; if(!r) return; sheet(`<div class="row" style="gap:10px;align-items:center;margin-bottom:8px"><i class="qdot qc-${r[2]}"></i><div class="col"><h2 class="h1" style="margin:0;font-size:22px">${r[0]}</h2>${r[1]?`<span class="muted" style="font-size:12px">${r[1]}</span>`:''}</div></div><p style="font-size:15px;line-height:1.55;margin:0 0 12px">${r[3]}</p>${e?`<div class="qex" data-a="qOpen" data-v="${e[1]}"><span>Открыть пример</span><span class="muted" style="font-size:12px">${e[1].replace(':',', аят ')}</span></div>`:''}<button class="btn ghost" data-a="push" data-v="tajweed" style="margin-top:14px;height:44px">Все правила</button>`,'tap'); },
  qRec:()=>{ const q=qS(); sheet(`<h2 class="h1" style="margin-bottom:12px">Чтец</h2><div class="list">${QREC.map(([k,l])=>`<button class="li" data-a="qRecSet" data-v="${k}"><span class="t">${l}</span>${q.rec===k?`<span class="gold">${ic('check',18,2.2)}</span>`:''}</button>`).join('')}</div><p class="muted" style="font-size:12px;margin:12px 4px 0">Аудио — everyayah.com. Обучающее чтение аль-Хусари медленнее, его удобно повторять.</p>`); },
  qRecSet:v=>{ qS().rec=v; save(); closeSheet(); if(QP.on&&QP.a){ qpPlay(QP.n,QP.i,QP.cont); } else render(); hap('select'); },
  qAyah:v=>{ qS().last={n:qN,a:+v}; save(); qAyahSheet(qN,+v); },
@@ -2181,7 +2210,7 @@ async function qRemote(path){
 }
 const qClasses={ham_wasl:'w',laam_shamsiyah:'l',slnt:'s',madda_normal:'m',madda_permissible:'p',madda_obligatory:'o',madda_necessary:'n',ghunnah:'g',ikhafa:'f',ikhafa_shafawi:'F',idgham_ghunnah:'d',idgham_shafawi:'S',idgham_wo_ghunnah:'D',idgham_mutajanisayn:'j',idgham_mutaqaribayn:'q',iqlab:'i',qalaqah:'k'};
 function qColored(v,n,i){
-  const raw=v.text_uthmani_tajweed, end='<span class=end>'+AR_D(i)+'</span>';
+  const raw=v.text_uthmani_tajweed.trim(), end='<span class=end>'+AR_D(i)+'</span>';
   if(v.verse_key!==n+':'+i||!raw.endsWith(end)) throw Error('Verse key');
   let depth=0, html='';
   for(const part of raw.slice(0,-end.length).trim().split(/(<[^>]*>)/)){
@@ -2200,21 +2229,46 @@ function qText(n,i){
 }
 function qStatus(){
   if(qLive?.rows) return '';
-  return qLive?.failed?'Показан текст без цветов. <button data-a="qRetryColors">Повторить загрузку таджвида</button>':'Загружаем цвета таджвида…';
+  return qLive?.failed?'Цвета не загрузились. <button data-a="qRetryColors">Повторить</button>':'Загружаем цвета таджвида…';
+}
+async function qFetchColors(n,job){
+  const count=QC[n].a.length;
+  function checked(verses){
+    if(!Array.isArray(verses)||verses.length!==count) throw Error('Verse count');
+    return verses.map((v,j)=>qColored(v,n,j+1));
+  }
+  try{
+    const data=await qRemote('quran/verses/uthmani_tajweed?chapter_number='+n);
+    return checked(data.verses);
+  }catch(error){
+    if(job!==qLive||!qS().tj||navigator.onLine===false) throw error;
+    // Тот же источник, постраничный запрос. Проверяем номера до показа текста.
+    const all=[];
+    for(let page=1;all.length<count;page++){
+      if(job!==qLive||!qS().tj) throw error;
+      const data=await qRemote('verses/by_chapter/'+n+'?fields=text_uthmani_tajweed&per_page=50&page='+page);
+      if(!data.verses?.length||data.pagination?.current_page!==page||data.pagination.total_records!==count) throw error;
+      all.push(...data.verses);
+    }
+    return checked(all);
+  }
 }
 function qRequest(n){
   if(qLive?.n===n) return;
   const job=qLive={n};
-  qRemote('quran/verses/uthmani_tajweed?chapter_number='+n).then(({verses})=>{
+  qFetchColors(n,job).then(rows=>{
     if(job!==qLive) return;
-    if(!Array.isArray(verses)||verses.length!==QC[n].a.length) throw Error('Verse count');
-    job.rows=verses.map((v,j)=>qColored(v,n,j+1));
+    job.rows=rows;
     setTimeout(()=>{if(qLive===job){qLive=null;if(qN===n&&document.getElementById("qStatus")&&qS().tj)qRequest(n);}job.rows=null;},1800000);
   }).catch(()=>{job.failed=true;}).finally(()=>{
     const msg=document.getElementById('qStatus');
     if(job!==qLive||!msg||qN!==n||!qS().tj) return;
     msg.innerHTML=qStatus();
-    if(job.rows) document.querySelectorAll('#qBody [data-verse]').forEach(el=>{el.innerHTML=qText(n,+el.dataset.verse);});
+    if(job.rows){
+      const anchor=document.getElementById('ay-'+qTopAyah()), before=anchor?.getBoundingClientRect().top;
+      document.querySelectorAll('#qBody [data-verse]').forEach(el=>{el.innerHTML=qText(n,+el.dataset.verse);});
+      if(anchor&&scrollY>0) window.scrollBy(0,anchor.getBoundingClientRect().top-before);
+    }
   });
 }
 function qIndex(){ if(QI) return Promise.resolve(QI); return Promise.all([qGet('index.json'),qGet('tj.json?v=3').catch(()=>({}))]).then(([a,b])=>{ QI=a; QEX=b; return QI; }); }
@@ -2251,8 +2305,9 @@ SUB.sura=function(){ qFont(); const q=qS(), n=qN; if(!QI||!QC[n]){ qLoadAndRende
   return topBar(esc(s[0]),`${esc(s[2])} · ${s[3]} ${plural(s[3],'аят','аята','аятов')}`)+`
   <div class="qtools"><span class="mseg qmode" data-i="${mode==='mushaf'?1:0}"><button data-a="qMode" data-v="ayat" class="${mode!=='mushaf'?'on':''}">Аяты</button><button data-a="qMode" data-v="mushaf" class="${mode==='mushaf'?'on':''}">Мусхаф</button><i></i></span>
    <button class="qtg ${tj?'on':''}" data-a="qTj" aria-pressed="${tj}">Таджвид</button>${mode!=='mushaf'?`<button class="qtg ${q.tr?'on':''}" data-a="qTr" aria-pressed="${q.tr}">Перевод</button>`:''}
-   <span style="flex:1"></span><button class="qtg qfs" data-a="qFs" aria-label="Размер текста">Aa</button></div>
-  ${tj?`<div class="muted" role="status" id="qStatus">${qStatus()}</div><div class="qleg">${TJ_ORDER.filter(k=>!['s','j','q','F','S'].includes(k)).map(k=>`<button class="qlg" data-a="qRule" data-v="${k}"><i class="qc-${TJR[k][2]}"></i>${TJR[k][0]}</button>`).join('')}</div>`:''}
+   <span style="flex:1"></span><button class="qtg qfs" data-a="qFs" aria-label="Размер текста">Aa</button>
+  ${tj?`<div class="muted" role="status" id="qStatus">${qStatus()}</div><div class="qleg" role="group" aria-label="Правила таджвида">${TJ_ORDER.map(k=>`<button class="qlg" data-a="qRule" data-v="${k}"><i class="qc-${TJR[k][2]}"></i>${TJR[k][0]}</button>`).join('')}</div>`:''}
+  </div>
   <button class="card qplayall tap" data-a="qPlay" data-v="1" data-c="1">${ic('play',18)}<span>Слушать суру · ${esc((QREC.find(r=>r[0]===q.rec)||QREC[0])[1])}</span><span style="flex:1"></span><span class="qrp" id="qRepB" data-a="qRepSet">${(q.rep||1)>1?'повтор ×'+q.rep:'без повтора'}</span><span class="muted" data-a="qRec" style="font-size:12px;text-decoration:underline">чтец</span></button>
   ${body}
   <div class="qnav">${n>1?`<button class="btn ghost" data-a="qOpen" data-v="${n-1}">${ic('chev',16,2)}${esc(QI[n-2][0])}</button>`:'<span></span>'}${n<114?`<button class="btn ghost" data-a="qOpen" data-v="${n+1}">${esc(QI[n][0])}<span style="transform:scaleX(-1);display:flex">${ic('chev',16,2)}</span></button>`:''}</div>
@@ -2317,9 +2372,12 @@ function qMoreUp(){ const n=QW.n, d=QC[n]; if(!d||QW.a<=1) return; const from=Ma
   const t=document.getElementById('qTop'); if(t){ if(from<=1) t.remove(); else t.innerHTML=ic('chev',14,2)+'Аяты 1–'+(from-1); } }
 function qBindIO(){ if(qIO){ qIO.disconnect(); qIO=null; } const bot=document.getElementById('qBot'); if(!bot||!('IntersectionObserver' in window)) return; qIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ qMoreDown(); const b=document.getElementById('qBot'); if(!b&&qIO){ qIO.disconnect(); qIO=null; } } }),{rootMargin:'1400px 0px'}); qIO.observe(bot); }
 function qEnsure(i){ if(QW.n!==qN||!QC[qN]) return; if(i>QW.b) qMoreDown(i+5); else if(i<QW.a){ qJump=i; render(); } }
-function qTopAyah(){ const els=document.querySelectorAll('#view .qay,#view .qma'); for(const e of els){ if(e.getBoundingClientRect().bottom>110) return +e.id.slice(3); } return 0; }
-function qAfterRender(){ const top=stack[stack.length-1]; if(top!=='sura'&&qIO){ qIO.disconnect(); qIO=null; } if(top==='sura'&&QC[qN]){ qBindIO(); if(qJump){ const el=document.getElementById('ay-'+qJump); qJump=0; if(el){ const bar=document.querySelector('#view .qtools');
-    const inset=bar?bar.offsetHeight+parseFloat(getComputedStyle(bar).top)+12:96;
+function qInset(){
+  const bar=document.querySelector('#view .qtools');
+  return bar?bar.offsetHeight+parseFloat(getComputedStyle(bar).top)+12:96;
+}
+function qTopAyah(){ const inset=qInset(), els=document.querySelectorAll('#view .qay,#view .qma'); for(const e of els){ if(e.getBoundingClientRect().bottom>inset) return +e.id.slice(3); } return 0; }
+function qAfterRender(){ const top=stack[stack.length-1]; if(top!=='sura'&&qIO){ qIO.disconnect(); qIO=null; } if(top==='sura'&&QC[qN]){ qBindIO(); if(qJump){ const el=document.getElementById('ay-'+qJump); qJump=0; if(el){ const inset=qInset();
     const y=el.getBoundingClientRect().top+scrollY-inset; window.scrollTo(0,Math.max(0,y)); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1400); } } qpMark(); }
   const f=document.getElementById('qFind'); if(f&&!f._on){ f._on=1; f.addEventListener('input',()=>{ const q=f.value.trim().toLowerCase(); document.querySelectorAll('#qList .qli').forEach(b=>{ b.style.display=!q||b.dataset.f.includes(q)?'':'none'; }); }); } }
 let qScT=null; addEventListener('scroll',()=>{ if(stack[stack.length-1]!=='sura'||!QC[qN]) return; clearTimeout(qScT); qScT=setTimeout(()=>{ const k=qTopAyah(); if(k){ qS().last={n:qN,a:k}; save(); } },600); },{passive:true});

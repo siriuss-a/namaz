@@ -58,6 +58,19 @@ function softRender(){ const v=document.getElementById('view'), sub=stack[stack.
   nw.forEach((n,i)=>{ const o=old[i];
     if(o.id==='arch'&&n.id==='arch'){ const oc=o.querySelector('.archc'), nc=n.querySelector('.archc'); if(oc&&nc&&oc.innerHTML!==nc.innerHTML) oc.replaceWith(nc); return; }
     if(o.outerHTML===n.outerHTML) return;
+    // Оставляем активные SVG на месте, пока обновляются счётчик и остальные отметки.
+    if(o.id==='todayTracker'&&n.id===o.id&&o.children.length===n.children.length&&o.querySelector('.tr')&&n.querySelector('.tr')){
+      [...n.children].forEach((part,j)=>{
+        const current=o.children[j];
+        if(part.matches('.tr')&&current.matches('.tr')){
+          [...part.children].forEach((btn,k)=>{
+            const prev=current.children[k];
+            if(!prev.querySelector('.dot.bounce')||!btn.querySelector('.dot.bounce')||prev.dataset.v!==btn.dataset.v) prev.replaceWith(btn);
+          });
+        }else if(current.outerHTML!==part.outerHTML) current.replaceWith(part);
+      });
+      return;
+    }
     n.querySelectorAll('[data-keep]').forEach(k=>{ const ok=k.id&&o.querySelector('#'+k.id); if(ok) k.replaceWith(ok); });
     if(o.matches('[data-keep]')&&o.id===n.id) return;
     o.replaceWith(n); });
@@ -108,6 +121,8 @@ const placeShort=()=>S.city==='geo'?shortPlace(S.geo&&S.geo.ru):loc().ru;
 const initials=n=>esc(String(n).trim().slice(0,1).toUpperCase());
 
 /* ---------- экраны ---------- */
+// Перерисовка карточки не должна обрывать соседний отскок.
+const prayerStarts=new Map();
 function prayerDrop(id,done){
  const shape='M20.1 3.9 Q22 1.1 23.9 3.9 L34.2 19.8 C42.4 32.4 34 44 22 44 C10 44 1.6 32.4 9.8 19.8Z';
  return `<svg viewBox="0 0 44 48" width="44" height="46" aria-hidden="true">
@@ -115,7 +130,12 @@ function prayerDrop(id,done){
  ${done?`<defs><linearGradient id="gold-${id}" x2="0" y2="1"><stop stop-color="#ffe4a8"/><stop offset="1" stop-color="#e7a54c"/></linearGradient>
  <clipPath id="fill-${id}"><path d="${shape}"/></clipPath></defs>
  <g clip-path="url(#fill-${id})"><rect class="goldFill" x="0" y="0" width="44" height="48" fill="url(#gold-${id})"/></g>
- <path class="tickMark" d="M15.5 28.5 l4.4 4.3 8.8-9" pathLength="1" stroke="#291703" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"/>`:''}</svg>`;
+ <path class="tickMark" d="M15.5 28.5 l4.4 4.3 8.8-9" pathLength="1" stroke="#291703" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"/>
+ <g class="sparks" fill="#ffbf60">
+  <path style="--dx:-17px;--dy:-12px;--rot:-48deg" d="M22 5Q17 12 22 12Q27 12 22 5"/>
+  <path style="--dx:16px;--dy:-9px;--rot:52deg" d="M22 6Q18 12 22 12Q26 12 22 6"/>
+  <path style="--dx:6px;--dy:-18px;--rot:18deg" d="M22 7Q19 12 22 12Q25 12 22 7"/>
+ </g>`:''}</svg>`;
 }
 const VIEWS={
 home(){
@@ -164,13 +184,14 @@ home(){
   ${(()=>{ if(!cp||lg[cp.id]||ex) return ''; const left=Math.round(prayerEnd(t,cp.id)*60-P.min); return left>0&&left<=40?`<button class="banner tap warnb" data-a="mark" data-v="${cp.id}"><span>${ic('clock',22)}</span><div class="col" style="flex:1"><b style="font-size:14px">До конца времени ${({fajr:'Фаджра',dhuhr:'Зухра',asr:'Асра',maghrib:'Магриба',isha:'Иши'})[cp.id]} ${left} мин</b><span style="font-size:12px;opacity:.85">Успей совершить — нажми, когда помолишься</span></div><span>${ic('check',20,2.4)}</span><i class="wl" style="width:${Math.round(left/40*100)}%"></i></button>`:''; })()}
   ${ram?ramadanCard(t,T):''}
   ${yCard(P)}
-  <div class="card" style="margin-top:14px">
+  <div id="todayTracker" class="card" style="margin-top:14px">
     <div class="between" style="margin-bottom:10px"><button class="tap daytl" data-a="dayOpen" aria-label="Отметки за день"><b>Сегодня</b><span style="display:flex;opacity:.5">${ic('chev',13,2)}</span></button><button class="muted tap" data-a="shareDay" aria-label="Карточка дня для сторис" style="display:flex;margin-left:auto;margin-right:12px">${ic('share',17)}</button><button class="muted tap" data-a="push" data-v="month" style="font-size:13px;display:flex;align-items:center;gap:4px">${done===5?'Все 5 — МашаАллах':done+' из 5'} · месяц<span style="display:flex">${ic('chev',13,2)}</span></button></div>
     <div class="todaybar"><i style="width:${done*20}%"></i></div>
     ${P.shifted?`<p class="muted" style="font-size:12px;margin:-4px 0 10px">День намаза длится до Фаджра — Ишу ещё можно отметить.</p>`:''}
     ${ex?`<div class="exb"><span class="ico">${ic('moon',20)}</span><div class="col" style="flex:1;gap:2px"><b style="font-size:14px">Освобождение от намаза</b><span class="muted" style="font-size:12px">Эти дни не ломают серию</span></div><button class="chip" data-a="exOff">Закончилось</button></div>`:`<div class="tr">${PR.map((p,i)=>{ const isDone=!!lg[p.id], started=t[p.id]*60<=P.min, isNext=!P.shifted&&!np.tomorrow&&np.i===i;
+      const elapsed=mono()-prayerStarts.get(p.id), moving=isDone&&elapsed<640&&!RM();
       return `<button data-a="mark" data-v="${p.id}" aria-pressed="${isDone}" aria-label="${p.ru}, ${hm(t[p.id])}${isDone?', выполнен':''}">
-        <span class="dot ${isDone?'done':''} ${isNext&&!isDone?'next':''} ${!started&&!isDone?'future':''}" id="dot-${p.id}">${prayerDrop(p.id,isDone)}</span>
+        <span class="dot ${isDone?'done':''} ${isNext&&!isDone?'next':''} ${!started&&!isDone?'future':''}${moving?' bounce':''}" ${moving?`style="--elapsed:-${elapsed}ms"`:''} id="dot-${p.id}">${prayerDrop(p.id,isDone)}</span>
         <span class="nm" ${isNext?'style="color:var(--gold)"':''}>${p.ru}</span><span class="tm">${hm(t[p.id])}</span>${S.travel&&p.rk===4?`<span class="rk">2 рак.</span>`:pfri&&p.id==='dhuhr'?`<span class="rk">джума</span>`:''}</button>`;}).join('')}</div>`}
     <div class="between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font-size:13px"><span class="muted">Восход</span><span>${hm(t.sunrise)}</span></div>
   </div>
